@@ -1,0 +1,5 @@
+ 100.0 ->  102.0   rentabilidad = +2.00%
+ 102.0 ->   99.0   rentabilidad = -2.94%
+  99.0 ->  101.0   rentabilidad = +2.02%
+ 101.0 ->  105.0   rentabilidad = +3.96%
+Rentabilidad total: 5.00%

@@ -1,0 +1,67 @@
+\capejercicios{V}
+
+Estos ejercicios juntan los cuatro pilares. Para el VaR en la práctica regulatoria, véase
+\cite{jorion2006}.
+
+\ejercicio{Actualizar una volatilidad}
+La varianza EWMA de ayer era $0.0001$ (volatilidad diaria del $1\,\%$) y hoy el activo cae un
+$3\,\%$. Con $\lambda=0.94$, ¿cuál es la nueva volatilidad diaria? ¿Y anualizada?
+(Capítulo~\ref{cap:volatilidad}.)
+
+\ejercicio{VaR y ES normales}
+Una cartera de un millón de euros tiene una volatilidad diaria del $1.5\,\%$. Suponiendo
+rentabilidades normales de media cero, calcula el VaR y el ES al $99\,\%$ a un día, y el VaR a diez
+días con la regla de la raíz del tiempo. ¿Por qué esta última regla puede quedarse corta?
+(Capítulo~\ref{cap:var}.)
+
+\ejercicio{¿Es significativo este Sharpe?}
+Una estrategia muestra un Sharpe anual de $0.8$ con cuatro años de datos diarios. ¿Cuál es su
+error estándar aproximado? ¿Es significativamente distinto de cero al $5\,\%$? ¿Cuántos años harían
+falta? (Capítulo~\ref{cap:sharpe}.)
+
+\ejercicio{Recuperarse de una caída}
+¿Qué rentabilidad hace falta para recuperar una caída del $10\,\%$, del $20\,\%$, del $50\,\%$ y
+del $80\,\%$? (Capítulo~\ref{cap:sharpe}.)
+
+\ejercicio{Veinte acciones}
+Veinte acciones con volatilidad del $25\,\%$ y correlación $0.3$ entre cada par. ¿Qué volatilidad
+tiene la cartera equiponderada? ¿Cuál es el límite con infinitas acciones?
+(Capítulo~\ref{cap:carteras}.)
+
+\ejercicio{Cincuenta pruebas}
+Un analista prueba 50 variantes con cinco años de datos y presenta la mejor, con Sharpe $1.2$.
+¿Qué Sharpe máximo cabía esperar por azar? ¿Cuál es la probabilidad deflactada de una ventaja
+real, comparada con la que se obtendría ignorando las pruebas? (Capítulo~\ref{cap:sobreajuste}.)
+
+\ejercicio{Tamaño de Kelly}
+Una estrategia tiene Sharpe $0.5$ y volatilidad del $20\,\%$. ¿Qué apalancamiento recomienda Kelly?
+¿Qué fracción del crecimiento máximo conserva medio Kelly y con qué volatilidad?
+(Capítulo~\ref{cap:tamano}.)
+
+\section*{Soluciones}
+
+\solucion{1} $\sigma^2=0.94\cdot0.0001+0.06\cdot0.03^2=0.000148$, así que $\sigma=1.22\,\%$ diaria y
+$1.22\,\%\cdot\sqrt{252}=19.3\,\%$ anual. Un solo día malo ha subido la estimación un $22\,\%$.
+
+\solucion{2} $z_{0.99}=2.326$: VaR $=2.326\cdot1.5\,\%\cdot10^6=34\,895$ euros. ES normal
+$=\sigma\,\varphi(z)/0.01=1.5\,\%\cdot2.665\cdot10^6=39\,978$ euros. A diez días,
+$34\,895\cdot\sqrt{10}=110\,348$ euros. La regla supone rentabilidades independientes y normales;
+con volatilidad agrupada y colas gruesas, el riesgo a varios días suele ser mayor.
+
+\solucion{3} $\mathrm{EE}\approx1/\sqrt4=0.5$; $t=0.8/0.5=1.6$, $p\approx0.11$: no es
+significativo. Hace falta $T>(1.96/0.8)^2\approx6$ años.
+
+\solucion{4} $1/(1-d)-1$: $11.1\,\%$, $25\,\%$, $100\,\%$ y $400\,\%$. Las caídas grandes cuestan
+mucho más de recuperar de lo que costó sufrirlas.
+
+\solucion{5} $\sigma_p=\sqrt{0.0625/20+(19/20)\cdot0.3\cdot0.0625}=14.5\,\%$. Límite:
+$25\,\%\sqrt{0.3}=13.7\,\%$. Con veinte acciones ya se ha obtenido casi todo el beneficio.
+
+\solucion{6} $\mathrm{SR}_0\approx(1/\sqrt5)\,[(1-\gamma)\Phi^{-1}(1-1/50)+\gamma\,
+\Phi^{-1}(1-1/(50e))]=1.02$. Probabilidad deflactada: $\Phi((1.2-1.02)\sqrt5)=66\,\%$. Ignorando
+las pruebas: $\Phi(1.2\sqrt5)=99.6\,\%$. El mismo resultado pasa de «casi seguro» a «poco más que
+una moneda al aire».
+
+\solucion{7} $\mu-r=\mathrm{SR}\cdot\sigma=10\,\%$; $f^*=0.10/0.04=2.5$ veces. Crecimiento máximo
+$\mathrm{SR}^2/2=0.125$; medio Kelly ($f=1.25$) da $1.25\cdot0.1-1.25^2\cdot0.04/2=0.094$, el
+$75\,\%$, con volatilidad $1.25\cdot20\,\%=25\,\%$ en lugar de $50\,\%$.

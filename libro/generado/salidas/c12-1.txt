@@ -1,0 +1,4 @@
+suma:       0.045
+media:      0.01125
+producto:   1.04529447
+exp(suma de logs): 1.04529447

@@ -1,0 +1,114 @@
+\chapter{El libro de órdenes: bid, ask y spread}
+\label{cap:libro}
+\idcap{c06}
+
+En el capítulo~\ref{cap:intro} dijimos que en cada instante hay dos precios, el bid y el ask.
+¿De dónde salen? En casi todas las bolsas modernas salen de una estructura de datos llamada
+\emph{libro de órdenes}. Entenderla es entender qué es, mecánicamente, un precio.
+
+\section{Órdenes limitadas y órdenes de mercado}
+
+\begin{definicion}[orden limitada]
+Una \textbf{orden limitada} es una instrucción del tipo «compro hasta 100 acciones a un precio
+máximo de 49.95» o «vendo 200 acciones a un precio mínimo de 50.05». Si no hay nadie dispuesto a
+cruzarse con ella en ese momento, la orden \emph{espera} en el libro.
+\end{definicion}
+
+\begin{definicion}[orden de mercado]
+Una \textbf{orden de mercado} es una instrucción del tipo «compro 300 acciones ya, al precio que
+sea». Se ejecuta inmediatamente contra las órdenes limitadas que están esperando, empezando por
+las de mejor precio.
+\end{definicion}
+
+\begin{definicion}[libro de órdenes]
+El \textbf{libro de órdenes} es la lista de todas las órdenes limitadas pendientes de un activo,
+ordenadas por precio. El lado comprador ordena de mayor a menor precio y su primera línea es el
+\textbf{bid}; el lado vendedor ordena de menor a mayor y su primera línea es el \textbf{ask}. La
+cantidad disponible en cada precio se llama \textbf{profundidad}.
+\end{definicion}
+
+Quien envía órdenes limitadas \emph{aporta liquidez}: ofrece a los demás la posibilidad de
+comerciar. Quien envía órdenes de mercado \emph{consume liquidez}: la aprovecha a cambio de
+pagar la horquilla. Entre órdenes al mismo precio, la mayoría de los mercados aplica la
+\textbf{prioridad precio-tiempo}: se ejecuta primero la que llegó antes.
+
+\section{Un libro de órdenes en Python}
+
+Representemos un libro sencillo con dos listas de pares (precio, cantidad):
+
+\begin{python}
+compras = [(49.98, 300), (49.97, 500), (49.96, 800), (49.95, 1200),
+           (49.94, 1500)]
+ventas  = [(50.02, 200), (50.03, 400), (50.04, 700), (50.05, 1000),
+           (50.06, 1600)]
+
+bid, ask = compras[0][0], ventas[0][0]
+mid = (bid + ask) / 2
+print(f"bid = {bid}, ask = {ask}, mid = {mid:.2f}")
+print(f"horquilla = {ask - bid:.2f} ({(ask - bid) / mid:.3%} del mid)")
+\end{python}
+
+La figura~\ref{fig:c06-libro} muestra la profundidad de este libro. Ahora, ¿qué pasa si alguien
+envía una orden de mercado para comprar 1000 acciones? La primera línea del lado vendedor solo
+tiene 200, así que la orden \emph{recorre el libro}: compra 200 a 50.02, 400 a 50.03 y las 400
+restantes a 50.04.
+
+\begin{python}
+def comprar_a_mercado(ventas, cantidad):
+    """Ejecuta una compra a mercado; devuelve el precio medio pagado."""
+    pendiente, coste = cantidad, 0.0
+    for precio, disponible in ventas:
+        q = min(pendiente, disponible)
+        coste += q * precio
+        pendiente -= q
+        if pendiente == 0:
+            return coste / cantidad
+    raise ValueError("no hay liquidez suficiente en el libro")
+
+for q in [100, 1000, 2000, 3500]:
+    p = comprar_a_mercado(ventas, q)
+    print(f"{q:5d} acciones: precio medio {p:.4f}, "
+          f"coste frente al mid {(p - mid) / mid:.4%}")
+\end{python}
+
+\figura{c06-libro}{Profundidad del libro de órdenes del ejemplo: barras azules a la izquierda
+(órdenes de compra) y naranjas a la derecha (órdenes de venta). El hueco entre ambas es la
+horquilla.}
+
+Este pequeño experimento contiene tres ideas que reaparecerán una y otra vez:
+
+\begin{enumerate}
+\item \textbf{El precio depende de la cantidad.} No existe «el precio» de una acción, sino una
+  función que da el precio medio en función de cuánto quieres comprar.
+\item \textbf{Tu orden mueve el precio.} Tras comprar 1000 acciones, el nuevo ask es 50.04: has
+  consumido las dos primeras líneas. Esto es el \emph{impacto de mercado}, que estudiaremos en el
+  capítulo~\ref{cap:formacion}.
+\item \textbf{El libro es finito.} Si pides más de lo que hay, la función lanza un error. En un
+  mercado real no se lanza ningún error: simplemente pagas precios cada vez peores, o tu orden
+  se queda a medias.
+\end{enumerate}
+
+\section{Por qué existe la horquilla}
+
+Quien deja una orden limitada de compra a 49.98 está ofreciendo a todo el mundo una opción
+gratuita: la de venderle a 49.98. Si llega una noticia que hace bajar el valor de la acción a
+49.50, el primero en enterarse le venderá a 49.98 y él perderá. Este riesgo de cruzarse con
+alguien mejor informado se llama \textbf{selección adversa}, y la horquilla es en buena parte la
+compensación por asumirlo \cite{harris2003}. El resto compensa el coste de mantener inventario y
+los costes operativos.
+
+Por eso la horquilla es más estrecha en activos muy negociados y con poca información privada
+(grandes índices, divisas principales), y más ancha en activos pequeños, en momentos de
+incertidumbre o justo antes de anuncios importantes.
+
+\begin{aviso}
+Muchas bases de datos gratuitas solo ofrecen el último precio negociado o el precio de cierre, y
+no el bid y el ask. Un análisis que supone que se puede comprar y vender exactamente a ese precio
+ignora la horquilla y sobreestima los resultados, especialmente en estrategias que operan mucho.
+\end{aviso}
+
+\begin{clave}
+El bid y el ask son las mejores órdenes limitadas que esperan en el libro. Una orden de mercado
+paga la horquilla y, si es grande, recorre el libro y mueve el precio. La horquilla remunera a
+quien aporta liquidez por el riesgo de cruzarse con alguien mejor informado.
+\end{clave}

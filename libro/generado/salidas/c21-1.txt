@@ -1,0 +1,3 @@
+varianza explicada por los 5 primeros: [0.469 0.016 0.015 0.015 0.015]
+todos los pesos del 1.er componente > 0: True
+correlación con las betas: 0.992

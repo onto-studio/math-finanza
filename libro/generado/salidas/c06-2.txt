@@ -1,0 +1,4 @@
+  100 acciones: precio medio 50.0200, coste frente al mid 0.0400%
+ 1000 acciones: precio medio 50.0320, coste frente al mid 0.0640%
+ 2000 acciones: precio medio 50.0395, coste frente al mid 0.0790%
+ 3500 acciones: precio medio 50.0474, coste frente al mid 0.0949%

@@ -1,0 +1,114 @@
+\chapter{Estructurar un análisis: funciones, comprobaciones y pruebas}
+\label{cap:estructura}
+\idcap{c32}
+
+Los capítulos anteriores han mostrado errores que no producen mensajes. La única defensa general
+contra ellos es organizar el código de forma que los errores \emph{sí} produzcan mensajes. Este
+capítulo reúne cuatro hábitos que cuestan poco y evitan mucho.
+
+\section{Hábito 1: funciones pequeñas y sin efectos ocultos}
+
+Una \textbf{función pura} recibe datos, devuelve un resultado y no modifica nada fuera de ella. Es
+fácil de probar porque su resultado depende solo de sus argumentos.
+
+\begin{python}
+import numpy as np
+import pandas as pd
+
+def rentabilidad_estrategia(precios, senal, coste_pb=0.0):
+    """Rentabilidades diarias netas de una estrategia.
+
+    precios: Series de precios de cierre.
+    senal:   Series con la posición deseada (-1..1) calculada AL CIERRE
+             de cada día; se aplica a partir del día siguiente.
+    """
+    r = precios.pct_change()
+    posicion = senal.shift(1)                  # sin anticipación
+    rotacion = posicion.diff().abs()
+    return (posicion * r - rotacion * coste_pb / 1e4).dropna()
+\end{python}
+
+La documentación dice qué entra, qué sale y en qué momento se conoce la señal. Escribirla obliga a
+pensar en ello.
+
+\section{Hábito 2: comprobaciones con assert}
+
+\py{assert condición, "mensaje"} detiene el programa si la condición es falsa. Es la forma más
+barata de convertir un error silencioso en uno ruidoso.
+
+\begin{python}
+def comprobar_precios(p):
+    assert isinstance(p.index, pd.DatetimeIndex), "el índice no son fechas"
+    assert p.index.is_monotonic_increasing, "fechas desordenadas"
+    assert p.index.is_unique, "fechas duplicadas"
+    assert (p.dropna() > 0).all(), "precios no positivos"
+    n = int(p.isna().sum())
+    assert n == 0, f"hay {n} precios ausentes"
+    return p
+
+dias = pd.bdate_range("2024-01-01", periods=5)
+buenos = pd.Series([10.0, 10.2, 10.1, 10.4, 10.3], index=dias)
+comprobar_precios(buenos)
+print("precios correctos")
+\end{python}
+
+\begin{pythonerror}
+desordenados = buenos.iloc[[0, 2, 1, 3, 4]]
+comprobar_precios(desordenados)
+\end{pythonerror}
+
+\section{Hábito 3: probar con datos cuya respuesta conoces}
+
+Es la idea que recorre todo el libro: \textbf{antes de aplicar un método a datos reales, aplícalo a
+datos simulados donde conoces la verdad}. Si un estimador de volatilidad no recupera el $20\,\%$ en
+datos simulados con volatilidad del $20\,\%$, no te dirá la verdad sobre datos reales. Si una
+estrategia gana dinero en un paseo aleatorio puro, tiene un error.
+
+\begin{python}
+rng = np.random.default_rng(32)
+dias = pd.bdate_range("2010-01-01", periods=5000)
+paseo = pd.Series(100 * np.exp(np.cumsum(rng.normal(0, 0.01, 5000))),
+                  index=dias)
+# Señal de cruce de medias móviles: no debería ganar en un paseo aleatorio
+senal = np.sign(paseo.rolling(20).mean() - paseo.rolling(100).mean())
+r = rentabilidad_estrategia(paseo, senal)
+t = r.mean() / r.std() * np.sqrt(len(r))
+print(f"estadístico t en un paseo aleatorio: {t:.2f}")
+assert abs(t) < 3, "la estrategia 'gana' en ruido puro: revisa el código"
+\end{python}
+
+\section{Hábito 4: una prueba automática contra la anticipación}
+
+La prueba que anunciamos en el capítulo~\ref{cap:temporales}: modificar los datos futuros no debe
+cambiar el pasado.
+
+\begin{python}
+def prueba_anticipacion(funcion_senal, precios, corte=0.5):
+    """Falla si la señal hasta `corte` depende de precios posteriores."""
+    k = int(len(precios) * corte)
+    original = funcion_senal(precios)
+    alterados = precios.copy()
+    alterados.iloc[k + 1:] *= 2.0           # cambio brusco en el futuro
+    nueva = funcion_senal(alterados)
+    a, b = original.iloc[:k + 1], nueva.iloc[:k + 1]
+    iguales = np.allclose(a, b, equal_nan=True)
+    assert iguales, "¡la señal mira el futuro!"
+    return "sin anticipación"
+
+senal_ok = lambda p: p.rolling(20).mean()
+senal_mal = lambda p: p.rolling(20, center=True).mean()
+print(prueba_anticipacion(senal_ok, paseo))
+try:
+    prueba_anticipacion(senal_mal, paseo)
+except AssertionError as e:
+    print("detectado:", e)
+\end{python}
+
+Guardadas en un fichero y ejecutadas con una herramienta como \py{pytest} cada vez que cambias el
+código, estas pruebas te avisan en cuanto un cambio introduce un error.
+
+\begin{clave}
+Funciones pequeñas y documentadas; \py{assert} para cada supuesto sobre los datos; pruebas con
+datos simulados cuya respuesta conoces; y una prueba automática de anticipación. Un análisis sin
+comprobaciones no es un análisis terminado.
+\end{clave}

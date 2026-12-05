@@ -1,0 +1,4 @@
+ 1 año : vol. anualizada 20.00%, vol. total 20.00%, P(perder) 38.4%
+ 5 años: vol. anualizada  8.94%, vol. total 44.72%, P(perder) 25.1%
+10 años: vol. anualizada  6.32%, vol. total 63.25%, P(perder) 17.2%
+30 años: vol. anualizada  3.65%, vol. total 109.54%, P(perder) 5.0%

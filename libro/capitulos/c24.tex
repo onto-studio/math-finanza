@@ -1,0 +1,132 @@
+\chapter{Python mínimo: tipos, funciones y números decimales}
+\label{cap:python}
+\idcap{c24}
+
+Hemos usado Python desde el primer capítulo, leyendo el código como una receta. Ahora lo
+aprendemos de verdad, con un objetivo concreto: escribir análisis que no fallen en silencio. Un
+error que detiene el programa con un mensaje es una bendición; el peligroso es el que deja que el
+programa termine y produzca un número equivocado.
+
+\section{Valores, tipos y variables}
+
+Todo valor en Python tiene un \textbf{tipo}: \py{int} (enteros), \py{float} (números decimales),
+\py{str} (texto), \py{bool} (\py{True}/\py{False}), \py{list} (listas ordenadas y modificables),
+\py{tuple} (listas no modificables) y \py{dict} (diccionarios: pares clave-valor). Una
+\textbf{variable} es un nombre que apunta a un valor; se crea con \py{=}.
+
+\begin{python}
+precio = 101.25                      # float
+acciones = 300                       # int
+ticker = "ACME"                      # str
+cartera = {"ACME": 300, "BETA": 120} # dict
+print(type(precio).__name__, type(acciones).__name__, type(cartera).__name__)
+print(f"{ticker}: {acciones} acciones x {precio} = {acciones * precio:,.2f}")
+print(cartera["BETA"])
+\end{python}
+
+Las cadenas \py{f"..."} (\emph{f-strings}) insertan valores entre llaves; tras los dos puntos va
+el formato: \py{.2f} son dos decimales, \py{,} separa miles, \py{.2\%} muestra un porcentaje.
+
+Python sí avisa cuando mezclas tipos incompatibles. Este error es de los buenos:
+
+\begin{pythonerror}
+"El precio es " + precio
+\end{pythonerror}
+
+\section{Control de flujo y funciones}
+
+\begin{python}
+def rentabilidades(precios):
+    """Lista de rentabilidades simples entre precios consecutivos."""
+    resultado = []
+    for i in range(1, len(precios)):
+        resultado.append(precios[i] / precios[i - 1] - 1)
+    return resultado
+
+r = rentabilidades([100, 105, 99.75])
+for x in r:
+    if x > 0:
+        print(f"sube {x:.2%}")
+    else:
+        print(f"baja {x:.2%}")
+\end{python}
+
+La sangría (cuatro espacios) no es decorativa: define qué líneas están dentro del \py{for}, del
+\py{if} o de la función. \py{range(1, n)} produce $1, 2, \dots, n-1$: el último valor
+\emph{no} se incluye, una convención de Python que evita muchos errores de «uno de más» una vez se
+interioriza.
+
+\section{Los números decimales no son exactos}
+
+Este es el primer error silencioso del libro, y está en el corazón del ordenador:
+
+\begin{python}
+print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)
+\end{python}
+
+Los ordenadores guardan los \py{float} en binario, con 53 dígitos binarios de precisión. Igual que
+$1/3$ no tiene una expresión decimal finita, $0.1$ no tiene una expresión binaria finita, y se
+guarda redondeado \cite{goldberg1991}. El error es minúsculo (del orden de $10^{-16}$ relativo),
+pero hace que las comparaciones exactas fallen. Por eso, en el capítulo~\ref{cap:formacion},
+comparábamos precios con un margen \py{1e-9}.
+
+\begin{aviso}
+Nunca compares números decimales con \py{==}. Usa \py{math.isclose(a, b)} o, con arrays,
+\py{np.isclose} y \py{np.allclose}. Y para dinero contable (céntimos que deben cuadrar
+exactamente) usa enteros (céntimos) o el módulo \py{decimal}.
+\end{aviso}
+
+\begin{python}
+import math
+print(math.isclose(0.1 + 0.2, 0.3))
+
+# Sumar un céntimo un millón de veces
+total = 0.0
+for _ in range(1_000_000):
+    total += 0.01
+print(f"{total:.10f}")       # debería ser exactamente 10000
+\end{python}
+
+\section{Mutabilidad: dos nombres, un mismo objeto}
+
+Las listas y diccionarios son \emph{mutables}: se pueden modificar. Asignar una lista a otra
+variable no la copia; crea un segundo nombre para el mismo objeto.
+
+\begin{python}
+pesos = [0.5, 0.3, 0.2]
+pesos_nuevos = pesos          # ¡no es una copia!
+pesos_nuevos[0] = 0.6
+print(pesos)                  # el original también ha cambiado
+
+pesos = [0.5, 0.3, 0.2]
+pesos_nuevos = pesos.copy()   # ahora sí
+pesos_nuevos[0] = 0.6
+print(pesos)
+\end{python}
+
+Una variante de este problema es célebre por su crueldad: un valor por defecto mutable en una
+función se crea \emph{una sola vez} y se comparte entre todas las llamadas.
+
+\begin{python}
+def registrar(operacion, historial=[]):      # MAL
+    historial.append(operacion)
+    return historial
+
+print(registrar("compra"))
+print(registrar("venta"))     # ¡arrastra la compra de la llamada anterior!
+
+def registrar(operacion, historial=None):    # BIEN
+    if historial is None:
+        historial = []
+    historial.append(operacion)
+    return historial
+
+print(registrar("compra"), registrar("venta"))
+\end{python}
+
+\begin{clave}
+Python avisa de los errores de tipo, pero no de los de lógica. Dos trampas silenciosas básicas:
+los decimales no son exactos (no compares con \py{==}) y asignar un objeto mutable no lo copia
+(usa \py{.copy()} y nunca pongas listas como valores por defecto).
+\end{clave}

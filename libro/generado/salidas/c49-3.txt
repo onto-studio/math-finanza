@@ -1,0 +1,4 @@
+Sharpe neto: 0.59 +/- 0.32 (EE, 9.5 años)
+máxima caída: -12.0%
+Sharpe máximo esperado por azar con 6 pruebas: 0.42
+P(ventaja real) deflactada: 70.3%

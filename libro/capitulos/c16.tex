@@ -1,0 +1,92 @@
+\chapter{La ley de los grandes números y el teorema central del límite}
+\label{cap:tcl}
+\idcap{c16}
+
+Dos teoremas justifican casi toda la estadística: el primero dice que las medias de muchos datos
+se acercan a la esperanza; el segundo, cómo se distribuye el error que cometemos. Ambos tienen
+condiciones, y en finanzas esas condiciones a veces fallan.
+
+\section{La ley de los grandes números}
+
+\begin{definicion}[ley de los grandes números]
+Si $X_1, X_2,\dots$ son variables independientes con la misma distribución y esperanza $\mu$,
+la media muestral $\bar X_n = \frac1n\sum_{i=1}^n X_i$ se acerca a $\mu$ cuando $n$ crece.
+\end{definicion}
+
+Es lo que justifica interpretar la probabilidad como frecuencia y la esperanza como promedio a
+largo plazo. La figura~\ref{fig:c16-lgn} muestra la media acumulada de lanzamientos de un dado:
+oscila mucho al principio y se estabiliza alrededor de $3.5$.
+
+\figura[0.78]{c16-lgn}{Media acumulada de los lanzamientos de un dado en cinco secuencias
+simuladas. Todas convergen a $3.5$, pero tras 100 lanzamientos todavía pueden estar lejos.}
+
+La ley no dice nada sobre la \emph{velocidad}. Para saber cuántos datos necesitamos usamos la
+varianza de la media: si las $X_i$ son independientes con varianza $\sigma^2$, por la fórmula del
+capítulo~\ref{cap:varianza},
+\[ \Var(\bar X_n) = \frac{1}{n^2}\sum_{i=1}^n\Var(X_i) = \frac{\sigma^2}{n},
+   \qquad \sigma_{\bar X_n} = \frac{\sigma}{\sqrt n}. \]
+El error de una media decrece con la \textbf{raíz cuadrada} del número de datos: para dividir el
+error por 10 necesitas 100 veces más datos.
+
+\section{El teorema central del límite}
+
+\begin{definicion}[teorema central del límite]
+Si $X_1,\dots,X_n$ son independientes, con la misma distribución, media $\mu$ y varianza finita
+$\sigma^2$, la distribución de la media estandarizada
+\[ \frac{\bar X_n - \mu}{\sigma/\sqrt n} \]
+se acerca a la normal estándar cuando $n$ crece, \emph{sea cual sea la distribución de las
+$X_i$}.
+\end{definicion}
+
+Es un resultado asombroso: la suma de muchos efectos pequeños e independientes es normal, aunque
+cada efecto no lo sea. La figura~\ref{fig:c16-tcl} lo muestra con una distribución muy poco normal
+(la exponencial, muy asimétrica): la media de 30 valores ya tiene forma de campana.
+
+\figura{c16-tcl}{Teorema central del límite. Histogramas de 20\,000 medias de $n$ valores de una
+distribución exponencial, para $n=1$, $5$ y $30$, con la densidad normal que predice el teorema.}
+
+Si la rentabilidad de un año es la suma de 252 rentabilidades diarias, el teorema sugiere que las
+rentabilidades anuales deberían ser aproximadamente normales aunque las diarias no lo sean. Es
+parcialmente cierto: las rentabilidades de horizontes largos son menos «colagruesas» que las
+diarias \cite{cont2001}.
+
+\section{Cuándo falla}
+
+El teorema exige dos cosas que en finanzas no siempre se cumplen:
+
+\begin{itemize}
+\item \textbf{Varianza finita.} Con colas suficientemente gruesas la varianza es infinita y el
+  teorema no se aplica: las medias no se vuelven normales, y pueden estar dominadas por un solo
+  valor extremo. Mandelbrot propuso exactamente esto para los precios del algodón
+  \cite{mandelbrot1963}. La t de Student con $\nu\le2$ ya tiene varianza infinita.
+\item \textbf{Independencia.} Si la volatilidad se agrupa en el tiempo, las rentabilidades no son
+  independientes (aunque estén incorreladas), y la convergencia es mucho más lenta.
+\end{itemize}
+
+\begin{python}
+import numpy as np
+
+rng = np.random.default_rng(8)
+for nombre, gen in [("normal", lambda n: rng.normal(size=n)),
+                    ("t(3)",   lambda n: rng.standard_t(3, size=n)),
+                    ("Cauchy", lambda n: rng.standard_cauchy(size=n))]:
+    medias = [gen(10 ** k).mean() for k in range(2, 7)]
+    print(f"{nombre:7s}", "  ".join(f"{m:+.4f}" for m in medias))
+\end{python}
+
+Cada fila muestra la media de $10^2$, $10^3$, \dots, $10^6$ datos. Con la normal y la t(3) (que
+tiene varianza finita, aunque colas gruesas) la media se acerca a cero. La distribución de
+Cauchy ---una t con un grado de libertad--- no tiene ni siquiera esperanza: su media muestral no
+converge a nada, por muchos datos que uses.
+
+\begin{aviso}
+Si tus datos pueden tener colas muy gruesas, la media muestral es un estimador inestable: un solo
+dato extremo la mueve mucho. Compruébalo siempre recalculando sin los valores más extremos y
+mirando cuánto cambia el resultado.
+\end{aviso}
+
+\begin{clave}
+Con datos independientes y varianza finita, la media converge a la esperanza con un error
+$\sigma/\sqrt n$ que se distribuye aproximadamente como una normal. Las colas muy gruesas o la
+dependencia temporal debilitan o anulan ambos resultados.
+\end{clave}

@@ -1,0 +1,113 @@
+\chapter{Medir el riesgo: VaR y Expected Shortfall}
+\label{cap:var}
+\idcap{c43}
+
+La volatilidad mide la dispersión típica, pero a un gestor de riesgos le importan sobre todo los
+días malos: ¿cuánto puedo perder en un mal día?, ¿y en uno muy malo? Dos medidas responden a esas
+preguntas, y la diferencia entre ellas es importante.
+
+\section{Valor en riesgo}
+
+\begin{definicion}[valor en riesgo]
+El \textbf{valor en riesgo} (VaR) al nivel $\alpha$ (por ejemplo, $99\,\%$) y horizonte de un día es
+la pérdida que solo se supera con probabilidad $1-\alpha$. Es el cuantil $1-\alpha$ de la
+distribución de resultados, cambiado de signo:
+$\Prob(\text{pérdida} > \mathrm{VaR}_\alpha) = 1-\alpha$.
+\end{definicion}
+
+Un VaR diario al $99\,\%$ de un millón de euros significa: «en un día de cada cien perderemos más
+de un millón». Es una frase clara, y por eso el VaR se convirtió en el estándar regulatorio
+\cite{jorion2006}. Pero no dice \emph{cuánto} más se pierde ese día de cada cien.
+
+\section{Expected Shortfall}
+
+\begin{definicion}[Expected Shortfall]
+El \textbf{Expected Shortfall} (ES, o VaR condicional) al nivel $\alpha$ es la pérdida media en los
+días en que se supera el VaR:
+$\mathrm{ES}_\alpha = \E[\text{pérdida}\mid\text{pérdida}>\mathrm{VaR}_\alpha]$.
+\end{definicion}
+
+El VaR dice dónde empieza la cola; el ES, cuánto pesa la cola (figura~\ref{fig:c43-var}). Dos
+carteras pueden tener el mismo VaR y colas muy distintas: una que pierde poco más allá del VaR y
+otra que, en esos días, pierde diez veces más. El VaR no las distingue; el ES sí.
+
+\figura[0.78]{c43-var}{Histograma de rentabilidades diarias simuladas con colas gruesas. El VaR al
+$99\,\%$ es el umbral que deja a su izquierda el $1\,\%$ de los días; el ES es la media de esos
+días, más a la izquierda.}
+
+\section{Tres formas de calcularlos}
+
+\begin{python}
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(43)
+nu = 3
+r = rng.standard_t(nu, 2500) * 0.01 * np.sqrt((nu - 2) / nu)  # vol 1%
+alfa = 0.99
+
+# 1) Histórico: cuantil empírico de los datos
+var_h = -np.quantile(r, 1 - alfa)
+es_h = -r[r <= -var_h].mean()
+# 2) Paramétrico normal: suponer r ~ N(media, sd)
+m, s = r.mean(), r.std(ddof=1)
+var_n = -(m + s * stats.norm.ppf(1 - alfa))
+es_n = -(m - s * stats.norm.pdf(stats.norm.ppf(1 - alfa)) / (1 - alfa))
+# 3) Monte Carlo con un modelo ajustado (aquí, t de Student)
+nu_e, loc, esc = stats.t.fit(r)
+sim = stats.t.rvs(nu_e, loc, esc, size=1_000_000, random_state=rng)
+var_mc = -np.quantile(sim, 1 - alfa)
+es_mc = -sim[sim <= -var_mc].mean()
+
+for nombre, v, e in [("histórico", var_h, es_h), ("normal", var_n, es_n),
+                     ("Monte Carlo t", var_mc, es_mc)]:
+    print(f"{nombre:14s} VaR99 = {v:.2%}   ES99 = {e:.2%}")
+\end{python}
+
+Con colas gruesas, el método normal subestima sobre todo el ES. El histórico es sencillo y no supone
+ninguna distribución, pero solo conoce las pérdidas que ya han ocurrido en la ventana de datos: si
+en ella no hubo una crisis, el riesgo de crisis es cero. El Monte Carlo es tan bueno como el modelo
+que se simula.
+
+\section{Por qué el ES es mejor medida: la subaditividad}
+
+Una medida de riesgo razonable debería premiar la diversificación: el riesgo de una cartera no
+debería superar la suma de los riesgos de sus partes. A esta propiedad se la llama
+\textbf{subaditividad}, y es una de las condiciones de las medidas de riesgo \emph{coherentes}
+\cite{artzner1999}. El ES la cumple; el VaR, no siempre.
+
+\begin{ejemplo}
+Dos bonos independientes de 100 euros; cada uno impaga con probabilidad del $4\,\%$, y entonces se
+pierde todo. El VaR al $95\,\%$ de cada bono es 0: la probabilidad de pérdida ($4\,\%$) es menor que
+el $5\,\%$. Pero con los dos bonos, la probabilidad de que al menos uno impague es
+$1-0.96^2 = 7.84\,\%>5\,\%$, y el VaR al $95\,\%$ de la cartera es 100. Según el VaR, diversificar
+ha creado riesgo.
+\end{ejemplo}
+
+\begin{python}
+p = 0.04
+perdidas = np.array([0, 100, 200])
+probs = np.array([(1 - p)**2, 2 * p * (1 - p), p**2])
+
+def var_discreto(perd, pr, nivel):
+    acum = np.cumsum(pr)
+    return perd[np.searchsorted(acum, nivel)]
+
+print("VaR95 de un bono:   ", var_discreto(np.array([0, 100]),
+                                           np.array([1 - p, p]), 0.95))
+print("VaR95 de la cartera:", var_discreto(perdidas, probs, 0.95))
+\end{python}
+
+\section{Comprobar un modelo de riesgo}
+
+Un VaR al $99\,\%$ debe superarse aproximadamente un $1\,\%$ de los días. Contar las
+\textbf{excepciones} en datos posteriores a la estimación es la forma básica de validarlo: con 250
+días esperamos unas $2.5$; si observamos 8, el modelo subestima el riesgo. Como los días de pérdida
+grande se agrupan (capítulo~\ref{cap:analogia}), conviene además comprobar que las excepciones no
+llegan todas juntas.
+
+\begin{clave}
+El VaR es el umbral de la cola; el ES, su peso medio. El ES detecta colas gruesas que el VaR no ve
+y respeta la diversificación. Calcula ambos con más de un método, desconfía del normal y comprueba
+el modelo contando excepciones.
+\end{clave}

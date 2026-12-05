@@ -1,0 +1,2 @@
+curtosis de r: 4.04;  de r/sigma_ewma: 3.10
+desviación típica de z: 1.039

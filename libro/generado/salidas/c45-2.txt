@@ -1,0 +1,5 @@
+1/N        Sharpe fuera de muestra: 0.30
+1/vol      Sharpe fuera de muestra: 0.32
+mín. var   Sharpe fuera de muestra: 0.47
+media-var  Sharpe fuera de muestra: 0.17
+óptimo teórico:      0.78

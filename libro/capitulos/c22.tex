@@ -1,0 +1,111 @@
+\chapter{Cálculo: derivadas, exponenciales y series de Taylor}
+\label{cap:calculo}
+\idcap{c22}
+
+El cálculo estudia cómo cambian las cosas. En finanzas lo necesitamos para tres tareas: medir
+sensibilidades (cuánto cambia un precio si cambia otra variable), aproximar funciones complicadas
+por otras sencillas y calcular áreas, que son probabilidades y esperanzas.
+
+\section{La derivada}
+
+\begin{definicion}[derivada]
+La \textbf{derivada} de una función $f$ en un punto $x$ es la pendiente de su gráfica en ese
+punto:
+\[ f'(x) = \frac{\dd f}{\dd x} = \lim_{h\to0}\frac{f(x+h)-f(x)}{h}. \]
+Mide cuánto cambia $f$ por cada unidad que cambia $x$, para cambios muy pequeños.
+\end{definicion}
+
+La duración de un bono (capítulo~\ref{cap:bonos}) es, salvo el signo y la división por el
+precio, la derivada del precio respecto al rendimiento. Las «griegas» de las opciones
+(capítulo~\ref{cap:bs}) son derivadas del precio de la opción respecto a distintas variables.
+
+Las reglas que necesitaremos son pocas:
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Función & Derivada \\
+\midrule
+$x^n$ & $n\,x^{n-1}$ \\
+$e^{x}$ & $e^{x}$ (la única función que es su propia derivada) \\
+$\log x$ & $1/x$ \\
+$a\,f(x)+b\,g(x)$ & $a\,f'(x)+b\,g'(x)$ \\
+$f(g(x))$ & $f'(g(x))\,g'(x)$ \quad (regla de la cadena) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Por ejemplo, la derivada de $e^{-rT}$ respecto a $T$ es $-r\,e^{-rT}$ por la regla de la cadena.
+Cuando no hay fórmula se puede derivar numéricamente con una diferencia pequeña:
+
+\begin{python}
+import numpy as np
+
+def derivada(f, x, h=1e-5):
+    return (f(x + h) - f(x - h)) / (2 * h)   # diferencia centrada
+
+print(derivada(np.exp, 1.0), np.exp(1.0))
+print(derivada(np.log, 2.0), 1 / 2.0)
+\end{python}
+
+La \textbf{segunda derivada} $f''(x)$ es la derivada de la derivada: mide cómo cambia la
+pendiente, es decir, la curvatura. Si $f''>0$ la función es \textbf{convexa} (curvada hacia
+arriba, como el precio de un bono o el valor de una opción); si $f''<0$, \textbf{cóncava} (como el
+logaritmo).
+
+\section{Series de Taylor}
+
+Cerca de un punto, cualquier función suave se parece a un polinomio. La \textbf{aproximación de
+Taylor} de segundo orden alrededor de $x$ es
+\[ f(x+h) \approx f(x) + f'(x)\,h + \tfrac12 f''(x)\,h^2. \]
+El primer término corrige por la pendiente y el segundo por la curvatura. Con
+$f(x)=\log(1+x)$ alrededor de $0$, como $f'(0)=1$ y $f''(0)=-1$,
+\[ \log(1+R) \approx R - \tfrac12 R^2. \]
+Esta línea explica dos cosas que vimos sin justificar: que las rentabilidades logarítmica y
+simple coinciden para movimientos pequeños, y el lastre de volatilidad. Tomando esperanzas,
+$\E[\log(1+R)] \approx \E[R] - \tfrac12\E[R^2] \approx \mu - \tfrac12\sigma^2$: el crecimiento
+del capital a largo plazo es la media menos la mitad de la varianza.
+
+\figura[0.78]{c22-taylor}{La función $\log(1+R)$ y sus aproximaciones de Taylor de primer orden
+($R$) y segundo orden ($R-R^2/2$) alrededor de cero. La de segundo orden es excelente para
+movimientos de hasta un $\pm30\,\%$.}
+
+\begin{python}
+for R in [0.01, 0.05, 0.20, 0.50]:
+    print(f"R = {R:4.2f}: log(1+R) = {np.log1p(R):.5f}   "
+          f"R - R^2/2 = {R - R**2 / 2:.5f}")
+\end{python}
+
+La aproximación de primer orden, $f(x+h)\approx f(x)+f'(x)h$, es la que usamos con la duración:
+reemplazar una curva por su recta tangente. La de segundo orden añade la convexidad. Y en la parte
+IV veremos que el lema de Itô, la pieza central del cálculo estocástico, es «solo» una serie de
+Taylor de segundo orden en la que el término $h^2$ no se puede despreciar.
+
+\section{La integral}
+
+\begin{definicion}[integral]
+La \textbf{integral} $\int_a^b f(x)\dd x$ es el área bajo la gráfica de $f$ entre $a$ y $b$. Se
+calcula como el límite de sumas de rectángulos de anchura $\Delta x$ cada vez más estrechos:
+$\int_a^b f(x)\dd x \approx \sum_i f(x_i)\,\Delta x$.
+\end{definicion}
+
+Es el sumatorio continuo. El \textbf{teorema fundamental del cálculo} dice que integrar y derivar
+son operaciones inversas. Para nosotros, las integrales aparecen sobre todo como probabilidades
+(áreas bajo una densidad) y esperanzas.
+
+\begin{python}
+from scipy import stats
+
+x = np.linspace(-1.96, 1.96, 100_001)
+dx = x[1] - x[0]
+area = (stats.norm.pdf(x) * dx).sum()        # suma de rectángulos
+print(f"P(-1.96 < Z < 1.96) ~ {area:.5f}")
+exacto = stats.norm.cdf(1.96) - stats.norm.cdf(-1.96)
+print(f"valor exacto:          {exacto:.5f}")
+\end{python}
+
+\begin{clave}
+La derivada mide sensibilidad (duración, griegas); la segunda derivada, curvatura (convexidad).
+La serie de Taylor aproxima funciones por polinomios y explica que el crecimiento a largo plazo
+sea $\mu-\sigma^2/2$. La integral es un área, y las probabilidades son áreas.
+\end{clave}

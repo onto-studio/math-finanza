@@ -1,0 +1,2 @@
+Precio a plazo justo: 101.5113
+Ganancia sin riesgo en T por acción comprada: 1.4962

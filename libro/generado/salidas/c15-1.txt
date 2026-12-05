@@ -1,0 +1,5 @@
+P(|Z| > 1) = 3.17e-01  -> una vez cada            3 días
+P(|Z| > 2) = 4.55e-02  -> una vez cada           22 días
+P(|Z| > 3) = 2.70e-03  -> una vez cada          370 días
+P(|Z| > 4) = 6.33e-05  -> una vez cada       15,787 días
+P(|Z| > 5) = 5.73e-07  -> una vez cada    1,744,278 días

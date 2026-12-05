@@ -1,0 +1,3 @@
+histórico      VaR99 = 2.48%   ES99 = 3.62%
+normal         VaR99 = 2.25%   ES99 = 2.57%
+Monte Carlo t  VaR99 = 2.53%   ES99 = 3.72%

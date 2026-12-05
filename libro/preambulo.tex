@@ -1,0 +1,183 @@
+% ---------------------------------------------------------------------------
+%  Preámbulo de «Todo lo que necesitas para entender los mercados»
+%  Compilar con XeLaTeX (ver Makefile).
+% ---------------------------------------------------------------------------
+\usepackage[paperwidth=170mm,paperheight=240mm,
+            inner=19mm,outer=15mm,top=18mm,bottom=20mm,
+            headsep=6mm,footskip=10mm]{geometry}
+
+% --- idioma y tipografía -----------------------------------------------------
+\usepackage[spanish,es-nodecimaldot,es-noshorthands,es-tabla]{babel}
+\spanishplainpercent
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[math-style=ISO,bold-style=ISO]{unicode-math}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{Inter}[Scale=0.92]
+\setmonofont{JetBrains Mono}[Scale=0.86]
+\setmathfont{TeX Gyre Pagella Math}
+\usepackage{microtype}
+\linespread{1.05}
+\setlength{\parskip}{0.2em}
+\frenchspacing
+\setlength{\emergencystretch}{2.5em}
+\clubpenalty=10000 \widowpenalty=10000
+
+% --- colores ----------------------------------------------------------------
+\usepackage[table]{xcolor}
+\definecolor{tinta}{HTML}{1B2A41}
+\definecolor{acento}{HTML}{C0392B}
+\definecolor{gris}{HTML}{5F6B7A}
+\definecolor{fondo}{HTML}{F4F6F8}
+\definecolor{pFin}{HTML}{1F6FB2}   % Parte I   finanzas
+\definecolor{pMat}{HTML}{2E8B57}   % Parte II  matemáticas
+\definecolor{pPro}{HTML}{8E44AD}   % Parte III programación
+\definecolor{pFis}{HTML}{D35400}   % Parte IV  física
+\definecolor{pPra}{HTML}{B03A2E}   % Parte V   práctica
+\colorlet{parte}{tinta}
+
+% --- utilidades --------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,parsep=1pt}
+\usepackage[font=small,labelfont={sf,bf,color=parte},format=hang]{caption}
+\usepackage{float}
+\usepackage{etoolbox}
+\usepackage{tikz}
+\usepackage{emptypage}
+
+% --- encabezados de capítulo y sección ----------------------------------------
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily}
+  {\color{parte}\fontsize{11}{12}\selectfont\bfseries CAPÍTULO \thechapter}
+  {2pt}
+  {\color{tinta}\fontsize{21}{25}\selectfont\bfseries\raggedright}
+  [\vspace{1pt}{\color{parte}\titlerule[1.2pt]}]
+\titlespacing*{\chapter}{0pt}{0pt}{10pt}
+\titleformat{\section}{\normalfont\sffamily\large\bfseries\color{tinta}}
+  {\color{parte}\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\sffamily\normalsize\bfseries\color{tinta}}
+  {}{0em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\setcounter{secnumdepth}{1}
+\setcounter{tocdepth}{0}
+
+% --- cabeceras y pies ---------------------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancyhead[LE]{\sffamily\footnotesize\color{gris}\nombreparte}
+\fancyhead[RO]{\sffamily\footnotesize\color{gris}\leftmark}
+\fancyfoot[LE,RO]{\sffamily\small\bfseries\color{parte}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[LE,RO]{\sffamily\small\bfseries\color{parte}\thepage}}
+\newcommand{\nombreparte}{}
+
+% --- enlaces -------------------------------------------------------------------
+\usepackage[hidelinks,unicode,pdfusetitle,bookmarksnumbered]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{doi:#1}}}
+\newcommand{\repo}{https://github.com/ontoterrorist/Math-Slop-finanza}
+\newcommand{\colabbase}{https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks}
+
+% --- cajas ----------------------------------------------------------------------
+\usepackage[most]{tcolorbox}
+\tcbset{base/.style={enhanced,breakable,boxrule=0pt,arc=1.5pt,left=7pt,right=7pt,
+        top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,
+        coltitle=white,attach title to upper={\ },before skip=7pt,after skip=7pt}}
+\newtcolorbox{definicion}[1][]{base,colback=fondo,borderline west={2.5pt}{0pt}{parte},
+   title={\color{parte}Definición\ifstrempty{#1}{}{ · #1}.},coltitle=parte,
+   attach title to upper={\ }}
+\newtcolorbox{ejemplo}[1][]{base,colback=white,borderline west={2.5pt}{0pt}{gris!60},
+   title={\color{gris}Compruébalo\ifstrempty{#1}{}{ · #1}.},attach title to upper={\ }}
+\newtcolorbox{aviso}[1][]{base,colback=acento!6,borderline west={2.5pt}{0pt}{acento},
+   title={\color{acento}\ifstrempty{#1}{Cuidado}{#1}.},attach title to upper={\ }}
+\newtcolorbox{clave}{base,colback=parte!7,borderline west={2.5pt}{0pt}{parte},
+   title={\color{parte}Idea clave.},attach title to upper={\ }}
+
+% --- código Python (con salidas reales) ------------------------------------------
+\usepackage{listings}
+\lstdefinestyle{py}{language=Python,basicstyle=\ttfamily\small,
+  columns=fullflexible,keepspaces=true,showstringspaces=false,
+  keywordstyle=\color{pPro}\bfseries,commentstyle=\color{gris}\itshape,
+  stringstyle=\color{pMat!80!black},
+  morekeywords={True,False,None,as,with,lambda,yield},
+  backgroundcolor=\color{fondo},frame=leftline,framerule=2pt,rulecolor=\color{pPro!60},
+  xleftmargin=6pt,framexleftmargin=6pt,framesep=4pt,aboveskip=6pt,belowskip=2pt,
+  breaklines=true,breakatwhitespace=true,
+  postbreak=\mbox{\textcolor{gris}{$\hookrightarrow$}\space},
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ñ}{{\~N}}1
+           {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1 {σ}{{$\sigma$}}1 {μ}{{$\mu$}}1}
+\lstdefinestyle{salida}{basicstyle=\ttfamily\small\color{tinta},columns=fullflexible,
+  keepspaces=true,frame=leftline,framerule=2pt,rulecolor=\color{gris!40},
+  xleftmargin=6pt,framexleftmargin=6pt,aboveskip=0pt,belowskip=6pt,
+  breaklines=true,showstringspaces=false,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+           {É}{{\'E}}1 {Ó}{{\'O}}1 {¿}{{?`}}1 {¡}{{!`}}1}
+\lstnewenvironment{python}{\lstset{style=py}}{}
+\lstnewenvironment{pythonerror}{\lstset{style=py}}{}
+\newcounter{bloque}
+\newcommand{\capid}{}
+\newcommand{\idcap}[1]{\renewcommand{\capid}{#1}\setcounter{bloque}{0}%
+  \noindent{\sffamily\footnotesize\color{gris}Código de este capítulo en Google Colab:
+  \href{\colabbase/#1.ipynb}{\color{pPro}\texttt{notebooks/#1.ipynb}}}\par\medskip}
+\newcommand{\salidabloque}{\stepcounter{bloque}%
+  \IfFileExists{generado/salidas/\capid-\thebloque.txt}%
+    {\lstinputlisting[style=salida]{generado/salidas/\capid-\thebloque.txt}}{\vspace{4pt}}}
+\AddToHook{env/python/after}{\salidabloque}
+\AddToHook{env/pythonerror/after}{\salidabloque}
+\newcommand{\py}[1]{\texttt{\small #1}}
+
+% --- figuras -------------------------------------------------------------------------
+\newcommand{\figura}[3][0.86]{%  \figura[ancho]{archivo}{pie}
+  \begin{figure}[htbp]\centering
+  \includegraphics[width=#1\linewidth]{figuras/#2.pdf}
+  \caption{#3}\label{fig:#2}\end{figure}}
+
+% --- matemáticas ---------------------------------------------------------------------
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Corr}{\operatorname{Corr}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Prob}{\mathbb{P}}
+
+% --- partes ----------------------------------------------------------------------------
+%  \parte{color}{numeral}{PILAR}{título}{descripción}
+\newcommand{\parte}[5]{%
+  \clearpage\colorlet{parte}{#1}\renewcommand{\nombreparte}{Parte #2 · #3}%
+  \thispagestyle{empty}\phantomsection
+  \addcontentsline{toc}{part}{Parte #2 · #3: #4}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[#1] (current page.north west) rectangle ([yshift=-95mm]current page.north east);
+    \node[anchor=south west,text=white,font=\sffamily\bfseries\fontsize{72}{72}\selectfont,opacity=.35]
+      at ([xshift=14mm,yshift=-92mm]current page.north west) {#2};
+    \node[anchor=north west,text=white,font=\sffamily\bfseries\large] at ([xshift=20mm,yshift=-22mm]current page.north west) {PARTE #2};
+    \node[anchor=north west,text=white,font=\sffamily\bfseries\fontsize{30}{32}\selectfont] at ([xshift=20mm,yshift=-32mm]current page.north west) {#3};
+    \node[anchor=north west,text width=120mm,align=left,font=\sffamily\bfseries\fontsize{20}{24}\selectfont,text=tinta]
+      at ([xshift=20mm,yshift=-110mm]current page.north west) {#4};
+    \fill[#1] ([xshift=20mm,yshift=-138mm]current page.north west) rectangle ++(30mm,-1.5pt);
+    \node[anchor=north west,text width=120mm,align=left,font=\large]
+      at ([xshift=20mm,yshift=-146mm]current page.north west) {#5};
+  \end{tikzpicture}
+  \clearpage}
+
+% número total de páginas (lo escribe el Makefile tras la primera compilación)
+\InputIfFileExists{generado/numpaginas}{}{\newcommand{\numpaginas}{---}}
+
+% ---------------------------------------------------------------- ejercicios
+\newcounter{ejer}
+\newcommand{\capejercicios}[1]{%
+  \chapter*{Ejercicios de la parte #1}%
+  \addcontentsline{toc}{chapter}{Ejercicios de la parte #1}%
+  \markboth{Ejercicios de la parte #1}{Ejercicios de la parte #1}%
+  \setcounter{ejer}{0}}
+\newcommand{\ejercicio}[1]{\par\medskip\refstepcounter{ejer}%
+  \noindent{\sffamily\bfseries\color{parte}\theejer.\ #1.}\enspace}
+\newcommand{\solucion}[1]{\par\medskip\noindent
+  {\sffamily\bfseries\color{parte}#1.}\enspace}

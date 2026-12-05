@@ -1,0 +1,111 @@
+\chapter{Distribuciones: normal, lognormal y colas gruesas}
+\label{cap:distribuciones}
+\idcap{c15}
+
+Las rentabilidades pueden tomar cualquier valor real, no solo valores aislados como un dado.
+Para describirlas necesitamos distribuciones continuas. Tres bastan para casi todo: la normal, la
+lognormal y alguna con colas más gruesas que la normal.
+
+\section{Densidades}
+
+\begin{definicion}[densidad de probabilidad]
+Una variable continua se describe con una \textbf{función de densidad} $f(x)\ge0$: la probabilidad
+de que $X$ caiga entre $a$ y $b$ es el área bajo $f$ entre esos dos puntos,
+$\Prob(a\le X\le b) = \int_a^b f(x)\dd x$. El área total es $1$. La esperanza es
+$\E[X]=\int x f(x)\dd x$.
+\end{definicion}
+
+El símbolo $\int$ es la integral, la versión continua del sumatorio (capítulo~\ref{cap:calculo});
+de momento basta con leerlo como «área bajo la curva». La densidad no es una probabilidad: puede
+ser mayor que $1$. Lo que es una probabilidad es el área.
+
+\section{La distribución normal}
+
+\begin{definicion}[distribución normal]
+Una variable $X$ sigue una \textbf{distribución normal} con media $\mu$ y desviación típica
+$\sigma$, y se escribe $X\sim N(\mu,\sigma^2)$, si su densidad es
+\[ f(x) = \frac{1}{\sigma\sqrt{2\pi}}\exp\!\Big(-\frac{(x-\mu)^2}{2\sigma^2}\Big). \]
+Si $\mu=0$ y $\sigma=1$ se llama \textbf{normal estándar}, y se denota $Z$.
+\end{definicion}
+
+Toda normal se reduce a la estándar: $Z = (X-\mu)/\sigma$ mide a cuántas desviaciones típicas
+está $X$ de su media. Las tres reglas que conviene memorizar: el $68.3\,\%$ de la probabilidad
+está a menos de $1\sigma$ de la media, el $95.4\,\%$ a menos de $2\sigma$ y el $99.7\,\%$ a menos de
+$3\sigma$. La normal aparece por todas partes por el teorema central del límite
+(capítulo~\ref{cap:tcl}).
+
+\begin{python}
+import numpy as np
+from scipy import stats
+
+for k in [1, 2, 3, 4, 5]:
+    p_fuera = 2 * stats.norm.sf(k)       # sf(x) = P(Z > x)
+    print(f"P(|Z| > {k}) = {p_fuera:.2e}  -> una vez cada "
+          f"{1 / p_fuera:12,.0f} días")
+\end{python}
+
+Según la normal, un movimiento de más de $5\sigma$ debería ocurrir una vez cada $1.7$ millones de
+días: unos siete mil años de sesiones bursátiles. En los mercados reales ocurren varias veces por
+década.
+
+\section{Colas gruesas}
+
+Mandelbrot observó ya en 1963 que los cambios de precio tienen muchos más valores extremos de los
+que predice la normal \cite{mandelbrot1963}; es uno de los «hechos estilizados» más robustos de
+las rentabilidades financieras \cite{cont2001}.
+
+\begin{definicion}[colas gruesas y curtosis]
+Una distribución tiene \textbf{colas gruesas} si los valores extremos son mucho más probables que
+en una normal con la misma varianza. Se mide con la \textbf{curtosis}
+$\E[(X-\mu)^4]/\sigma^4$, que vale $3$ en la normal; el \emph{exceso de curtosis} es la curtosis
+menos $3$.
+\end{definicion}
+
+Un modelo sencillo de colas gruesas es la \textbf{t de Student} con $\nu$ grados de libertad:
+cuanto menor es $\nu$, más gruesas son las colas; con $\nu\to\infty$ se convierte en la normal. La
+figura~\ref{fig:c15-colas} compara una normal y una t con 3 grados de libertad reescalada para
+tener la misma varianza. En escala lineal apenas se distinguen; en escala logarítmica, la
+diferencia en las colas es de órdenes de magnitud.
+
+\figura{c15-colas}{Densidad normal y t de Student ($\nu=3$) con la misma varianza. Izquierda:
+escala lineal, donde se parecen. Derecha: escala logarítmica, donde la t asigna a los valores
+extremos probabilidades cientos o miles de veces mayores.}
+
+\begin{python}
+nu = 3
+escala = np.sqrt((nu - 2) / nu)   # para que la t tenga varianza 1
+for k in [3, 5, 7]:
+    p_n = 2 * stats.norm.sf(k)
+    p_t = 2 * stats.t.sf(k / escala, nu)
+    print(f"P(|X| > {k} sigma): normal {p_n:.1e}   t(3) {p_t:.1e}"
+          f"   cociente {p_t / p_n:,.0f}")
+\end{python}
+
+\begin{aviso}
+Un modelo de riesgo basado en la normal no está ligeramente equivocado en los extremos: está
+equivocado por factores de cientos o miles, precisamente en los escenarios que más importan.
+\end{aviso}
+
+\section{La distribución lognormal}
+
+Un precio no puede ser negativo, así que no puede seguir una normal. Pero su logaritmo sí.
+
+\begin{definicion}[distribución lognormal]
+Una variable positiva $S$ es \textbf{lognormal} si $\log S$ sigue una distribución normal. Si
+$\log S\sim N(m, s^2)$, entonces $\E[S] = e^{m + s^2/2}$ y la mediana de $S$ es $e^{m}$.
+\end{definicion}
+
+Si las rentabilidades logarítmicas son normales, el precio $S_T = S_0e^{r}$ es lognormal. La
+distribución es asimétrica (figura~\ref{fig:c15-lognormal}): tiene una cola larga a la derecha, y
+su media es mayor que su mediana. La diferencia, el factor $e^{s^2/2}$, es el mismo lastre de
+volatilidad del capítulo~\ref{cap:rentabilidades} visto desde otro ángulo: la media la arrastran
+unos pocos resultados muy buenos, mientras que el resultado típico es la mediana.
+
+\figura[0.7]{c15-lognormal}{Densidad lognormal de un precio inicial 100 al cabo de un año con
+volatilidad del $40\,\%$ y $m=\log 100$: la mediana es 100, pero la media es $100\,e^{0.08}\approx108.3$.}
+
+\begin{clave}
+La normal es la referencia, pero subestima drásticamente los extremos de los mercados reales,
+cuyas colas son gruesas. Los precios se modelan como lognormales: su logaritmo es normal, son
+siempre positivos y su media supera a su mediana.
+\end{clave}

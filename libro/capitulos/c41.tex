@@ -1,0 +1,106 @@
+\chapter{Dónde se rompe la analogía}
+\label{cap:analogia}
+\idcap{c41}
+
+La física nos ha dado el paseo aleatorio, la difusión, la ecuación del calor, Monte Carlo, la
+entropía y las matrices aleatorias. Pero un precio no es una partícula de polen. Este capítulo
+reúne los puntos en los que la analogía falla, y por qué esos fallos son exactamente donde se pierde
+(o se gana) el dinero.
+
+\section{1. Las colas son gruesas}
+
+Ya lo vimos en el capítulo~\ref{cap:distribuciones}: los movimientos extremos son cientos o miles
+de veces más frecuentes de lo que predice la normal \cite{mandelbrot1963,cont2001}. Una partícula
+de polen recibe billones de choques independientes por segundo y el teorema central del límite
+funciona a la perfección. Un precio recibe noticias, y unas pocas noticias enormes dominan.
+
+\section{2. La volatilidad se agrupa}
+
+Las moléculas del agua no recuerdan los choques anteriores; los mercados sí. Tras un día de grandes
+movimientos suelen venir más días de grandes movimientos. Las rentabilidades están casi
+incorreladas, pero sus valores absolutos tienen una autocorrelación positiva y persistente. Engle
+propuso modelarlo haciendo que la varianza de hoy dependa de los movimientos de ayer
+\cite{engle1982}, y Bollerslev generalizó el modelo \cite{bollerslev1986}.
+
+\begin{definicion}[modelo GARCH(1,1)]
+En el \textbf{modelo GARCH(1,1)}, la rentabilidad es $r_t=\sigma_t Z_t$, con $Z_t$ normal estándar,
+y la varianza evoluciona según
+\[ \sigma_t^2 = \omega + \alpha\,r_{t-1}^2 + \beta\,\sigma_{t-1}^2. \]
+Con $\alpha+\beta<1$ la varianza vuelve a largo plazo hacia $\omega/(1-\alpha-\beta)$.
+\end{definicion}
+
+\begin{python}
+import numpy as np
+
+def simular_garch(n, omega, alpha, beta, rng):
+    r = np.zeros(n)
+    s2 = omega / (1 - alpha - beta)            # varianza de largo plazo
+    for t in range(n):
+        r[t] = np.sqrt(s2) * rng.standard_normal()
+        s2 = omega + alpha * r[t]**2 + beta * s2
+    return r
+
+def autocorr(x, k):
+    x = x - x.mean()
+    return (x[k:] * x[:-k]).sum() / (x * x).sum()
+
+rng = np.random.default_rng(41)
+r = simular_garch(20_000, 1e-6, 0.08, 0.91, rng)
+iid = rng.normal(0, r.std(), r.size)
+for nombre, x in [("GARCH", r), ("normal i.i.d.", iid)]:
+    kurt = ((x - x.mean())**4).mean() / x.var()**2
+    print(f"{nombre:14s} curtosis {kurt:5.2f}  "
+          f"acf(r,1) {autocorr(x, 1):+.3f}"
+          f"  acf(|r|,1) {autocorr(np.abs(x), 1):+.3f}")
+\end{python}
+
+Un modelo con perturbaciones normales en cada instante genera rentabilidades con colas gruesas
+(curtosis claramente superior a 3) por el mero hecho de que la volatilidad cambia: los periodos de calma
+aportan muchos valores pequeños y los turbulentos, valores grandes. La figura~\ref{fig:c41-garch}
+lo muestra.
+
+\figura{c41-garch}{Rentabilidades diarias simuladas con un GARCH(1,1) (arriba) y con una normal de
+la misma varianza (abajo). Las del GARCH muestran rachas de calma y de turbulencia; las normales,
+una textura uniforme. La varianza total es la misma.}
+
+\section{3. Los parámetros no son constantes}
+
+La viscosidad del agua no cambia de un año a otro. La volatilidad de un mercado, sus correlaciones
+y su rentabilidad esperada sí. En las crisis, las correlaciones entre activos tienden a subir
+justamente cuando la diversificación más se necesita. Un modelo calibrado con datos de un periodo
+describe ese periodo.
+
+\section{4. Las partículas no leen los periódicos}
+
+Un grano de polen no cambia de comportamiento porque alguien publique un estudio sobre el
+movimiento browniano. Los inversores sí. Si se descubre una regularidad rentable, los inversores la
+explotan y la regularidad tiende a desaparecer. Y los precios afectan a quienes los observan: una
+caída provoca ventas forzosas (llamadas de margen, límites de riesgo) que provocan más caídas. A
+esta retroalimentación entre precios y participantes se la llama \textbf{reflexividad}. Ningún
+modelo de partículas independientes puede capturarla.
+
+\section{5. La cobertura continua no existe}
+
+Black-Scholes supone que se puede reajustar la cobertura en cada instante, sin costes y con
+liquidez infinita. En la realidad se ajusta a intervalos discretos, cada ajuste cuesta horquilla e
+impacto (capítulos~\ref{cap:libro}--\ref{cap:costes}), y los precios saltan sin pasar por los
+valores intermedios. El resultado de la cobertura no es exactamente cero, sino una variable
+aleatoria cuya dispersión crece con el tamaño de los saltos y de los intervalos de ajuste. La
+sonrisa de volatilidad (capítulo~\ref{cap:bs}) es, en parte, el precio que el mercado pone a estas
+imperfecciones.
+
+\section{Entonces, ¿para qué sirve la física?}
+
+Para tener un punto de partida preciso. La difusión dice cuánto riesgo esperar si no pasa nada
+especial; las desviaciones de la difusión (colas, agrupamiento, cocientes de varianzas distintos de
+1) son la información interesante. Black-Scholes es falso y, aun así, es el lenguaje en que se
+cotizan todas las opciones del mundo: el mercado introduce sus correcciones como una volatilidad
+implícita distinta para cada opción. Monte Carlo y las matrices aleatorias son herramientas que
+funcionan aunque el modelo sea imperfecto. Y la entropía de Kelly recuerda que la información, y no
+la esperanza, es lo que permite crecer.
+
+\begin{clave}
+Los precios no son partículas: tienen colas gruesas, volatilidad agrupada, parámetros cambiantes,
+participantes que aprenden y reaccionan, y mercados donde operar cuesta y los precios saltan. Los
+modelos físicos son la línea de base; el riesgo real vive en las desviaciones respecto a ella.
+\end{clave}

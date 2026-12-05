@@ -1,0 +1,1 @@
+media: 0.020   (calculada con 2 de 250 valores)

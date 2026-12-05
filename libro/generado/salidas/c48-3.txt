@@ -1,0 +1,2 @@
+exposición fija   Sharpe 0.10, curtosis 10.4
+objetivo de vol.  Sharpe 0.42, curtosis 3.0

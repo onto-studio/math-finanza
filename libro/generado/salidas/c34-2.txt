@@ -1,0 +1,3 @@
+paseo      VR(5) = 0.998   VR(20) = 0.970
+inercia    VR(5) = 1.379   VR(20) = 1.409
+reversión  VR(5) = 0.729   VR(20) = 0.658

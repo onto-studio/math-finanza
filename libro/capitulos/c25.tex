@@ -1,0 +1,119 @@
+\chapter{NumPy: arrays, vectorización y broadcasting}
+\label{cap:numpy}
+\idcap{c25}
+
+Las listas de Python son flexibles pero lentas para el cálculo numérico. NumPy \cite{harris2020}
+ofrece el \emph{array}: una tabla de números del mismo tipo, guardados de forma compacta, sobre
+la que las operaciones se aplican a todos los elementos a la vez. Casi todo el código numérico de
+este libro es NumPy.
+
+\section{Crear arrays}
+
+\begin{python}
+import numpy as np
+
+a = np.array([100.0, 101.5, 99.8, 102.3])
+print(a.dtype, a.shape, a.ndim)
+print(np.zeros(3), np.ones(2), np.arange(0, 1, 0.25))
+print(np.linspace(0, 1, 5))   # 5 puntos, ambos extremos incluidos
+
+M = np.array([[1, 2, 3],
+              [4, 5, 6]])
+print(M.shape)                       # (filas, columnas)
+\end{python}
+
+Un array tiene un \textbf{tipo} (\py{dtype}) común a todos sus elementos y una \textbf{forma}
+(\py{shape}): $(4,)$ es un vector de 4 elementos; $(2,3)$, una matriz de 2 filas y 3 columnas.
+
+\section{Vectorización}
+
+Las operaciones aritméticas y las funciones de NumPy actúan elemento a elemento, sin bucles:
+
+\begin{python}
+precios = np.array([100.0, 102.0, 99.0, 101.0, 105.0])
+r = precios[1:] / precios[:-1] - 1      # todas las rentabilidades de golpe
+print(np.round(r, 4))
+print(np.round(np.diff(np.log(precios)), 4))   # log-rentabilidades
+print(np.cumprod(1 + r))                       # valor acumulado
+\end{python}
+
+\py{precios[1:]} son todos los precios salvo el primero, y \py{precios[:-1]} todos salvo el
+último; dividirlos elemento a elemento da cada precio entre el anterior. Este estilo, llamado
+\textbf{vectorización}, es más corto, más legible y decenas de veces más rápido que un bucle.
+
+\begin{python}
+import time
+x = np.random.default_rng(0).normal(size=2_000_000)
+
+t0 = time.perf_counter()
+s = 0.0
+for v in x:
+    s += v * v
+t_bucle = time.perf_counter() - t0
+
+t0 = time.perf_counter()
+s2 = (x * x).sum()
+t_vec = time.perf_counter() - t0
+print(f"mismo resultado: {np.isclose(s, s2)};"
+      f" vectorizado {t_bucle / t_vec:.0f} veces más rápido")
+\end{python}
+
+(La cifra exacta depende del ordenador en que se ejecute; el orden de magnitud, no.)
+
+\section{Indexación y máscaras}
+
+Se accede a los elementos con corchetes, empezando en cero; los índices negativos cuentan desde el
+final. En una matriz, \py{M[i, j]} es el elemento de la fila \py{i} y la columna \py{j}, y
+\py{M[:, j]} toda la columna \py{j}. Una comparación produce un array de valores lógicos
+---una \textbf{máscara}--- que sirve para seleccionar:
+
+\begin{python}
+r = np.array([0.012, -0.031, 0.004, -0.008, 0.027, -0.002])
+print(r[0], r[-1], r[1:3])
+negativos = r < 0
+print(negativos)
+print("días de caída:", negativos.sum(), " media de esos días:",
+      r[negativos].mean().round(4))
+print("peor día:", r.argmin(), r.min())
+\end{python}
+
+\section{El eje de una operación}
+
+En una matriz, las funciones de agregación (\py{sum}, \py{mean}, \py{std}\dots) aceptan un
+argumento \py{axis}. Con datos organizados como \textbf{una fila por día y una columna por
+activo} ---la convención de este libro y de pandas---, \py{axis=0} recorre las filas (resume en el
+tiempo, un resultado por activo) y \py{axis=1} recorre las columnas (un resultado por día).
+
+\begin{python}
+R = np.array([[0.01, 0.02, -0.01],     # día 1: tres activos
+              [0.00, -0.01, 0.02],     # día 2
+              [0.02, 0.01, 0.00]])     # día 3
+print("media por activo:", R.mean(axis=0))
+print("media por día:   ", R.mean(axis=1))
+\end{python}
+
+\section{Broadcasting}
+
+¿Qué pasa al operar dos arrays de formas distintas? NumPy aplica unas reglas llamadas
+\textbf{broadcasting}: compara las formas de derecha a izquierda, y dos dimensiones son compatibles
+si son iguales o si una de ellas vale $1$ (que se «estira» para igualar a la otra).
+
+\begin{python}
+pesos = np.array([0.5, 0.3, 0.2])     # forma (3,)
+print(R * pesos)                      # (3,3) * (3,): cada fila por los pesos
+print("rentabilidad diaria de la cartera:", (R * pesos).sum(axis=1))
+print("lo mismo con @:                   ", R @ pesos)
+
+medias = R.mean(axis=0)               # (3,)
+print("rentabilidades centradas:\n", R - medias)
+\end{python}
+
+Restar \py{medias} (forma $(3,)$) a \py{R} (forma $(3,3)$) resta a cada fila el vector de medias:
+justo lo que queríamos, centrar cada activo. El broadcasting es muy cómodo, y por esa misma razón
+es la mayor fuente de errores silenciosos de NumPy, como veremos en el capítulo siguiente.
+
+\begin{clave}
+Un array tiene tipo y forma. Las operaciones son elemento a elemento y sin bucles. Con una fila
+por día y una columna por activo, \py{axis=0} resume en el tiempo. El broadcasting estira las
+dimensiones de tamaño 1 para combinar formas distintas.
+\end{clave}

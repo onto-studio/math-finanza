@@ -1,0 +1,123 @@
+\chapter{Monte Carlo: integrar tirando dados}
+\label{cap:montecarlo}
+\idcap{c38}
+
+El método de Monte Carlo nació en Los Álamos en los años cuarenta, entre físicos que necesitaban
+calcular integrales imposibles sobre el comportamiento de neutrones \cite{metropolis1949}. La idea
+es de una simplicidad desconcertante: para calcular una esperanza, simula muchas veces y haz la
+media. Boyle la llevó a la valoración de opciones en 1977 \cite{boyle1977}, y hoy es la herramienta
+más versátil de las finanzas cuantitativas \cite{glasserman2003}.
+
+\section{La idea}
+
+Por la ley de los grandes números (capítulo~\ref{cap:tcl}), si $X_1,\dots,X_N$ son simulaciones
+independientes de una variable $X$, entonces
+\[ \E[f(X)] \approx \frac1N\sum_{i=1}^N f(X_i), \]
+con un error estándar de $\sigma_f/\sqrt N$, donde $\sigma_f$ es la desviación típica de $f(X)$.
+Como toda integral se puede escribir como una esperanza, Monte Carlo es un método general de
+integración.
+
+\begin{ejemplo}
+El área de un círculo de radio 1 es $\pi$. Si lanzamos puntos al azar en el cuadrado
+$[-1,1]^2$, de área 4, la fracción que cae dentro del círculo tiende a $\pi/4$.
+\end{ejemplo}
+
+\begin{python}
+import numpy as np
+
+rng = np.random.default_rng(38)
+for N in [100, 10_000, 1_000_000]:
+    x, y = rng.uniform(-1, 1, (2, N))
+    dentro = (x**2 + y**2 <= 1)
+    est = 4 * dentro.mean()
+    ee = 4 * dentro.std() / np.sqrt(N)
+    print(f"N = {N:>9,}: pi ~ {est:.5f} +/- {ee:.5f}  (error real "
+          f"{abs(est - np.pi):.5f})")
+\end{python}
+
+Cada factor 100 en el número de simulaciones divide el error por 10: es la ley $1/\sqrt N$. Es una
+convergencia lenta, pero tiene una virtud inmensa: no depende de la dimensión del problema. Un
+método de rejilla en 50 dimensiones es inviable; Monte Carlo converge igual de rápido en 1 que en
+50.
+
+\section{Valorar una opción}
+
+El argumento de Black-Scholes implica que el precio de un derivado es el valor esperado descontado
+de su pago, calculado como si el subyacente rindiera en promedio el tipo sin riesgo $r$ en lugar de
+$\mu$ (la llamada \emph{valoración neutral al riesgo}):
+\[ C = e^{-rT}\,\E\big[\max(S_T-K,0)\big], \qquad
+   S_T = S_0\exp\!\big((r-\tfrac12\sigma^2)T+\sigma\sqrt T Z\big). \]
+
+\begin{python}
+from scipy.stats import norm
+
+def bs_call(S, K, r, s, T):
+    d1 = (np.log(S / K) + (r + s**2 / 2) * T) / (s * np.sqrt(T))
+    d2 = d1 - s * np.sqrt(T)
+    return S * norm.cdf(d1) - K * np.exp(-r * T) * norm.cdf(d2)
+
+S0, K, r, sigma, T = 100.0, 100.0, 0.05, 0.20, 1.0
+Z = rng.standard_normal(1_000_000)
+ST = S0 * np.exp((r - 0.5 * sigma**2) * T + sigma * np.sqrt(T) * Z)
+pago = np.exp(-r * T) * np.maximum(ST - K, 0)
+ee = pago.std() / np.sqrt(len(pago))
+print(f"Monte Carlo: {pago.mean():.4f} +/- {ee:.4f}")
+print(f"Black-Scholes: {bs_call(S0, K, r, sigma, T):.4f}")
+\end{python}
+
+Para una call europea tenemos fórmula y Monte Carlo no aporta nada. Su valor está en los casos sin
+fórmula: opciones que dependen de la media del precio (asiáticas), de su máximo, de varios activos,
+o modelos con volatilidad variable. Basta con cambiar la simulación y el pago.
+
+\begin{python}
+# Opción asiática: paga max(media de los precios diarios - K, 0)
+pasos, N = 252, 100_000
+dt = T / pasos
+Z = rng.standard_normal((N, pasos))
+logS = np.log(S0) + np.cumsum((r - 0.5 * sigma**2) * dt
+                              + sigma * np.sqrt(dt) * Z, axis=1)
+media = np.exp(logS).mean(axis=1)
+pago = np.exp(-r * T) * np.maximum(media - K, 0)
+print(f"call asiática: {pago.mean():.4f} +/- {pago.std() / np.sqrt(N):.4f}")
+\end{python}
+
+La asiática vale bastante menos que la europea: la media de los precios es menos volátil que el
+precio final, y ya sabemos que menos volatilidad significa una opción más barata.
+
+\section{Reducir la varianza}
+
+Como el error es $\sigma_f/\sqrt N$, hay dos formas de reducirlo: aumentar $N$ o reducir
+$\sigma_f$. La segunda suele ser mucho más barata. La técnica más sencilla son las
+\textbf{variables antitéticas}: por cada $Z$ simulada se usa también $-Z$. Los dos pagos están
+correlacionados negativamente y su media varía menos.
+
+\begin{python}
+Z = rng.standard_normal(500_000)
+def pago_call(z):
+    ST = S0 * np.exp((r - 0.5 * sigma**2) * T + sigma * np.sqrt(T) * z)
+    return np.exp(-r * T) * np.maximum(ST - K, 0)
+simple = pago_call(np.r_[Z, rng.standard_normal(500_000)])
+antitetico = 0.5 * (pago_call(Z) + pago_call(-Z))
+print(f"error simple:     {simple.std() / np.sqrt(simple.size):.5f}")
+ee_a = antitetico.std() / np.sqrt(antitetico.size)
+print(f"error antitético: {ee_a:.5f}")
+\end{python}
+
+Con el mismo número de simulaciones, el error se reduce sensiblemente
+(figura~\ref{fig:c38-mc}).
+
+\figura[0.72]{c38-mc}{Error absoluto del precio de una call por Monte Carlo frente al número de
+simulaciones, en escala logarítmica, promediado sobre 200 repeticiones. Ambos métodos siguen la
+pendiente $-1/2$ de la ley $1/\sqrt N$; las variables antitéticas la desplazan hacia abajo.}
+
+\begin{aviso}
+Un resultado de Monte Carlo sin su error estándar no es un resultado. Informa siempre del
+intervalo de confianza, y comprueba el método en un caso con solución exacta (como la call europea)
+antes de usarlo en uno sin ella.
+\end{aviso}
+
+\begin{clave}
+Monte Carlo calcula esperanzas como medias de simulaciones, con error $\sigma/\sqrt N$ e
+independiente de la dimensión. En finanzas valora derivados como esperanzas neutrales al riesgo
+descontadas, y sus errores se reducen mejor bajando la varianza que aumentando $N$.
+\end{clave}

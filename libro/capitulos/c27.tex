@@ -1,0 +1,118 @@
+\chapter{pandas: Series, DataFrames e índices de fechas}
+\label{cap:pandas}
+\idcap{c27}
+
+Los datos financieros casi siempre llegan como tablas con fechas: un precio por día y por activo.
+pandas \cite{mckinney2010,mckinney2022} añade a los arrays de NumPy lo que les falta para este
+trabajo: etiquetas. Cada fila tiene una fecha y cada columna un nombre, y las operaciones usan
+esas etiquetas. Es una gran ventaja y, como veremos en el capítulo siguiente, una fuente de
+sorpresas.
+
+\section{Series y DataFrame}
+
+\begin{definicion}[Series y DataFrame]
+Una \textbf{Series} es un array unidimensional con un \textbf{índice}: una etiqueta para cada
+valor. Un \textbf{DataFrame} es una tabla de columnas (cada una, una Series) que comparten el
+mismo índice.
+\end{definicion}
+
+\begin{python}
+import numpy as np
+import pandas as pd
+
+fechas = pd.date_range("2024-01-01", periods=6, freq="B")  # días hábiles
+precios = pd.DataFrame({
+    "ACME": [100.0, 101.0, 99.5, 102.0, 103.5, 103.0],
+    "BETA": [50.0, 50.5, 50.2, 49.8, 50.9, 51.2],
+}, index=fechas)
+print(precios)
+print(precios.index.dtype, precios.shape)
+\end{python}
+
+\py{freq="B"} genera días hábiles (de lunes a viernes): el 6 y 7 de enero de 2024 eran sábado y
+domingo y no aparecen. Un índice de fechas permite seleccionar por fecha y agregar por periodos.
+
+\section{Seleccionar: loc e iloc}
+
+Hay dos formas de seleccionar, y conviene no mezclarlas: \py{.loc} selecciona por
+\emph{etiqueta} y \py{.iloc} por \emph{posición}.
+
+\begin{python}
+print(precios.loc["2024-01-03", "ACME"])        # por etiqueta
+print(precios.iloc[2, 0])                        # por posición: lo mismo
+print(precios.loc["2024-01-04":"2024-01-08"])    # rango de fechas
+print(precios["BETA"].iloc[-1])                  # último precio de BETA
+\end{python}
+
+\begin{aviso}
+Con \py{.loc}, los rangos \emph{incluyen} el extremo final («del 4 al 8 de enero» incluye el 8);
+con \py{.iloc}, como en Python y NumPy, lo \emph{excluyen}. Es intencionado ---con fechas, el
+extremo incluido es lo natural---, pero obliga a saber siempre cuál estás usando.
+\end{aviso}
+
+\section{Rentabilidades y operaciones por columna}
+
+Las operaciones se aplican a todas las columnas a la vez y conservan las etiquetas:
+
+\begin{python}
+r = precios.pct_change().dropna()          # rentabilidades simples
+print(r.round(4))
+print("media diaria por activo:\n", r.mean().round(5))
+print("volatilidad anualizada:\n", (r.std() * np.sqrt(252)).round(4))
+\end{python}
+
+\py{pct\_change} calcula $P_t/P_{t-1}-1$; la primera fila queda vacía (\py{NaN}) porque no hay
+precio anterior, y \py{dropna} la elimina. Recuerda que \py{r.std()} de pandas divide por $n-1$
+(capítulo~\ref{cap:varianza}).
+
+\section{Leer datos}
+
+En la práctica los datos se leen de ficheros. El formato más común es CSV (valores separados por
+comas). Para que este ejemplo funcione sin ficheros externos, simulamos uno en memoria:
+
+\begin{python}
+import io
+csv = io.StringIO("""fecha,cierre,volumen
+2024-03-01,10.5,12000
+2024-03-04,10.7,15000
+2024-03-05,10.6,9000
+""")
+df = pd.read_csv(csv, parse_dates=["fecha"], index_col="fecha")
+print(df)
+print(df.index.dtype)
+\end{python}
+
+Las opciones \py{parse\_dates} e \py{index\_col} convierten la columna de fechas en un índice de
+fechas de verdad. Sin ellas, las fechas serían texto: se ordenarían alfabéticamente y no
+servirían para agregar por meses.
+
+\begin{aviso}
+Las fechas escritas como \texttt{01/02/2024} son ambiguas: 1 de febrero en España, 2 de enero en
+Estados Unidos. pandas interpreta por defecto el formato estadounidense (mes primero). Indica
+siempre el formato: \py{pd.to\_datetime(x, format="\%d/\%m/\%Y")}. Si no lo haces, las fechas con
+día mayor que 12 se interpretan bien y las demás mal, y los datos quedan mezclados sin que salte
+ningún error.
+\end{aviso}
+
+\begin{python}
+fechas_txt = pd.Series(["01/02/2024", "15/02/2024"])
+print(pd.to_datetime(fechas_txt, format="%d/%m/%Y").dt.strftime("%d %b %Y")
+      .tolist())
+\end{python}
+
+\section{Agrupar y resumir}
+
+\begin{python}
+rng = np.random.default_rng(27)
+dias = pd.date_range("2023-01-02", "2023-12-29", freq="B")
+r_diaria = pd.Series(rng.normal(0.0004, 0.01, len(dias)), index=dias)
+mensual = (1 + r_diaria).groupby(r_diaria.index.month).prod() - 1
+print(mensual.round(4).head(4))
+print(f"rentabilidad del año: {(1 + r_diaria).prod() - 1:.2%}")
+\end{python}
+
+\begin{clave}
+pandas etiqueta filas y columnas. Con fechas en el índice se selecciona con \py{.loc} (etiqueta,
+extremo incluido) o \py{.iloc} (posición, extremo excluido). Al leer datos, convierte las fechas
+explícitamente y con formato.
+\end{clave}

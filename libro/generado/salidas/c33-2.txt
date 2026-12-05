@@ -1,0 +1,2 @@
+fracción de paseos que pasan >90% del tiempo arriba o abajo: 0.408
+fracción que pasa entre el 40% y el 60% arriba: 0.128

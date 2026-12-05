@@ -1,0 +1,5 @@
+S_T =  70.0   call =   0.0   put =  30.0
+S_T =  90.0   call =   0.0   put =  10.0
+S_T = 100.0   call =   0.0   put =   0.0
+S_T = 110.0   call =  10.0   put =   0.0
+S_T = 130.0   call =  30.0   put =   0.0

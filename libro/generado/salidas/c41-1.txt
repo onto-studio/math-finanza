@@ -1,0 +1,2 @@
+GARCH          curtosis  4.72  acf(r,1) +0.007  acf(|r|,1) +0.204
+normal i.i.d.  curtosis  3.03  acf(r,1) -0.006  acf(|r|,1) +0.010

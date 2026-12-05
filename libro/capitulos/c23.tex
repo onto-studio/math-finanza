@@ -1,0 +1,108 @@
+\chapter{Optimización: la cartera de mínima varianza}
+\label{cap:optimizacion}
+\idcap{c23}
+
+Elegir una cartera es un problema de optimización: hacer mínimo el riesgo, o máxima la
+rentabilidad por unidad de riesgo, respetando ciertas restricciones. Este capítulo presenta la
+herramienta matemática ---derivadas igualadas a cero y multiplicadores de Lagrange--- y su
+resultado más famoso, la frontera eficiente de Markowitz \cite{markowitz1952}.
+
+\section{Mínimos y máximos}
+
+En un mínimo de una función suave la pendiente es cero: si no lo fuera, moverse un poco en la
+dirección de bajada reduciría el valor. Por tanto los candidatos a mínimo o máximo de $f$
+cumplen $f'(x)=0$, y la segunda derivada decide: si $f''(x)>0$ es un mínimo.
+
+\begin{ejemplo}
+Dos activos con volatilidades $\sigma_1=0.20$, $\sigma_2=0.10$ y correlación $\rho=0.2$. Con un
+peso $w$ en el primero y $1-w$ en el segundo, la varianza es
+$f(w) = w^2\sigma_1^2 + (1-w)^2\sigma_2^2 + 2w(1-w)\rho\sigma_1\sigma_2$. Derivando e igualando a
+cero,
+\[ w^* = \frac{\sigma_2^2 - \rho\sigma_1\sigma_2}{\sigma_1^2+\sigma_2^2-2\rho\sigma_1\sigma_2}
+       = \frac{0.01-0.004}{0.04+0.01-0.008} \approx 0.143. \]
+La cartera de mínima varianza pone un $14.3\,\%$ en el activo más volátil: aunque sea más
+arriesgado, su baja correlación reduce el riesgo del conjunto.
+\end{ejemplo}
+
+Con muchas variables, la condición es que todas las derivadas parciales (el \textbf{gradiente})
+sean cero.
+
+\section{Restricciones: multiplicadores de Lagrange}
+
+En una cartera, los pesos deben sumar 1. Para minimizar $f(\mathbf{w})$ sujeto a una restricción
+$g(\mathbf{w})=0$, el método de \textbf{Lagrange} introduce un número auxiliar $\lambda$ y busca
+los puntos donde se anulan las derivadas de
+$\mathcal{L}(\mathbf{w},\lambda) = f(\mathbf{w}) - \lambda\,g(\mathbf{w})$. Aplicado a la
+varianza $\mathbf{w}^\top\Sigma\mathbf{w}$ con la restricción $\mathbf{1}^\top\mathbf{w}=1$, da
+\[ \mathbf{w}_{\text{mv}} = \frac{\Sigma^{-1}\mathbf{1}}{\mathbf{1}^\top\Sigma^{-1}\mathbf{1}}, \]
+donde $\mathbf{1}$ es un vector de unos. Es la \textbf{cartera de mínima varianza}: solo depende
+de las covarianzas, no de las rentabilidades esperadas.
+
+\begin{python}
+import numpy as np
+
+vol = np.array([0.20, 0.25, 0.10, 0.15])
+corr = np.array([[1.0, 0.6, 0.1, 0.3],
+                 [0.6, 1.0, 0.2, 0.4],
+                 [0.1, 0.2, 1.0, 0.1],
+                 [0.3, 0.4, 0.1, 1.0]])
+Sigma = np.outer(vol, vol) * corr
+uno = np.ones(4)
+x = np.linalg.solve(Sigma, uno)
+w_mv = x / x.sum()
+print("pesos de mínima varianza:", np.round(w_mv, 3))
+print(f"volatilidad: {np.sqrt(w_mv @ Sigma @ w_mv):.2%}")
+\end{python}
+
+\section{La frontera eficiente}
+
+Si además fijamos una rentabilidad esperada objetivo $\mu_p = \mathbf{w}^\top\boldsymbol{\mu}$,
+el mismo método da, para cada objetivo, la cartera de mínima varianza que lo alcanza. El conjunto
+de esas carteras es la \textbf{frontera eficiente} (figura~\ref{fig:c23-frontera}): ninguna
+cartera ofrece más rentabilidad esperada con el mismo riesgo. Con un activo sin riesgo, la mejor
+combinación es la que maximiza la ratio de Sharpe, la \emph{cartera tangente}, cuyos pesos son
+proporcionales a $\Sigma^{-1}(\boldsymbol{\mu}-r_f\mathbf{1})$.
+
+\begin{python}
+mu = np.array([0.07, 0.09, 0.03, 0.06])
+rf = 0.02
+x = np.linalg.solve(Sigma, mu - rf)
+w_tan = x / x.sum()
+mu_t, vol_t = w_tan @ mu, np.sqrt(w_tan @ Sigma @ w_tan)
+print("pesos de la cartera tangente:", np.round(w_tan, 3))
+print(f"rentabilidad {mu_t:.2%}, volatilidad {vol_t:.2%}, "
+      f"Sharpe {(mu_t - rf) / vol_t:.3f}")
+\end{python}
+
+\figura[0.78]{c23-frontera}{Frontera eficiente de los cuatro activos del ejemplo (curva), los
+activos individuales (puntos), la cartera de mínima varianza y la cartera tangente con la recta
+que la une con el activo sin riesgo ($r_f=2\,\%$).}
+
+\section{El problema: optimizar el error}
+
+La teoría es elegante; la práctica, traicionera. El optimizador no sabe que $\boldsymbol\mu$ y
+$\Sigma$ son estimaciones con error (capítulo~\ref{cap:estimacion}). Buscará los activos cuya
+rentabilidad esperada se ha sobreestimado y cuyo riesgo se ha subestimado, y concentrará en ellos
+la cartera. Es un \emph{maximizador de errores}.
+
+\begin{python}
+rng = np.random.default_rng(99)
+for _ in range(3):
+    mu_ruido = mu + rng.normal(0, 0.02, 4)   # error de estimación típico
+    x = np.linalg.solve(Sigma, mu_ruido - rf)
+    print("pesos tangente con mu estimada:", np.round(x / x.sum(), 2))
+\end{python}
+
+Un error de dos puntos en las rentabilidades esperadas ---muy inferior al que cometemos en la
+realidad--- cambia los pesos de forma drástica, con posiciones cortas y apalancadas que nadie
+mantendría. Las defensas habituales son: usar solo covarianzas (la cartera de mínima varianza),
+añadir restricciones (pesos positivos, límites por activo), \textbf{contraer} la matriz de
+covarianzas hacia una estructura más simple \cite{ledoit2004} o limpiar sus valores propios
+(capítulo~\ref{cap:matrices}).
+
+\begin{clave}
+Optimizar es igualar derivadas a cero, con multiplicadores de Lagrange si hay restricciones. La
+cartera de mínima varianza es $\Sigma^{-1}\mathbf{1}$ normalizada, y la tangente,
+$\Sigma^{-1}(\boldsymbol\mu-r_f)$ normalizada. Con parámetros estimados, el optimizador amplifica
+los errores: hay que protegerse de él.
+\end{clave}

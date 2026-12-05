@@ -1,0 +1,105 @@
+\chapter{Acciones: propiedad, dividendos y valoración}
+\label{cap:acciones}
+\idcap{c04}
+
+Un bono promete pagos fijos. Una acción no promete nada: da derecho a una parte de lo que la
+empresa gane, sea mucho, poco o nada. Esa incertidumbre es la que hace a las acciones más
+arriesgadas que los bonos y, a cambio, más rentables a largo plazo.
+
+\section{Qué es una acción}
+
+\begin{definicion}[acción]
+Una \textbf{acción} es una fracción de la propiedad de una empresa. Da derecho a votar en la junta
+de accionistas y a recibir una parte de los beneficios que la empresa decida repartir, llamados
+\textbf{dividendos}. Si la empresa quiebra, los accionistas cobran los últimos, después de todos
+los acreedores (bonistas incluidos), y normalmente no cobran nada.
+\end{definicion}
+
+El accionista tiene \textbf{responsabilidad limitada}: puede perder todo lo invertido, pero no
+más. Su ganancia potencial, en cambio, no tiene techo. Esta asimetría ---pérdida acotada,
+ganancia ilimitada--- es la misma que tiene una opción de compra, y no es casualidad: en el
+modelo de Merton, una acción es literalmente una opción sobre los activos de la empresa
+\cite{merton1973}.
+
+\section{De dónde sale la rentabilidad de una acción}
+
+La rentabilidad de una acción en un periodo tiene dos componentes: la variación del precio y el
+dividendo cobrado,
+\[ R = \underbrace{\frac{P_1 - P_0}{P_0}}_{\text{plusvalía}} + \underbrace{\frac{D}{P_0}}_{\text{rentabilidad por dividendo}}. \]
+
+\begin{ejemplo}
+Compras a 40 euros, cobras un dividendo de 1.20 y al año la acción cotiza a 42. La rentabilidad
+es $(42-40)/40 + 1.20/40 = 5\,\% + 3\,\% = 8\,\%$.
+\end{ejemplo}
+
+Cuando una empresa paga un dividendo, el dinero sale de la caja de la empresa y entra en el
+bolsillo del accionista. Por eso, el día en que la acción deja de dar derecho a ese dividendo
+(la \emph{fecha ex-dividendo}), el precio cae aproximadamente en la cuantía del dividendo. Nadie
+se ha hecho más rico ni más pobre: el valor solo ha cambiado de sitio. Si analizas una serie de
+precios sin tener esto en cuenta, verás caídas que no son pérdidas; volveremos a ello en el
+capítulo~\ref{cap:datos}.
+
+\section{Valorar una acción: el modelo de descuento de dividendos}
+
+Si un bono vale el valor presente de sus pagos, una acción debería valer el valor presente de
+todos sus dividendos futuros. El problema es que esos dividendos son inciertos y, en principio,
+infinitos. El caso más sencillo que admite una fórmula es el de un dividendo que crece a una
+tasa constante $g$ para siempre.
+
+\begin{definicion}[modelo de Gordon]
+Si el próximo dividendo es $D_1$, crece a una tasa constante $g$ y los inversores exigen una
+rentabilidad $k > g$, el valor de la acción es
+\[ P_0 = \sum_{t=1}^{\infty} \frac{D_1(1+g)^{t-1}}{(1+k)^t} = \frac{D_1}{k-g}. \]
+\end{definicion}
+
+La suma infinita se reduce a una fracción gracias a la fórmula de la serie geométrica: cada
+término es el anterior multiplicado por $(1+g)/(1+k) < 1$. Comprobémoslo sumando muchos términos:
+
+\begin{python}
+D1, k, g = 2.0, 0.08, 0.03
+
+formula = D1 / (k - g)
+suma = sum(D1 * (1 + g) ** (t - 1) / (1 + k) ** t
+           for t in range(1, 2001))
+print(f"Fórmula de Gordon:   {formula:.6f}")
+print(f"Suma de 2000 años:   {suma:.6f}")
+# ¿Qué parte del valor viene de los primeros 10 años?
+diez = sum(D1 * (1 + g) ** (t - 1) / (1 + k) ** t for t in range(1, 11))
+print(f"Primeros 10 años:    {diez / formula:.1%} del valor")
+\end{python}
+
+El último número es revelador: con estos parámetros, menos de la mitad del valor de la acción
+procede de los dividendos de la próxima década. El resto depende de lo que pase después, que es
+justo lo que peor conocemos.
+
+\begin{aviso}[El denominador es frágil]
+La fórmula $D_1/(k-g)$ es extremadamente sensible cuando $k$ y $g$ están cerca. Con $D_1=2$ y
+$k=8\,\%$, pasar de $g=3\,\%$ a $g=4\,\%$ sube el valor de 40 a 50 euros, un $25\,\%$, por un
+cambio de un punto en una hipótesis que nadie conoce con esa precisión. Desconfía de cualquier
+valoración que dependa de pequeñas diferencias entre dos tasas estimadas.
+\end{aviso}
+
+\section{Múltiplos: la valoración rápida}
+
+En la práctica se usan mucho los \textbf{múltiplos}, cocientes entre el precio y alguna magnitud
+contable. El más conocido es el \textbf{PER} (\emph{price-earnings ratio}): precio dividido por
+beneficio por acción. Un PER de 15 significa que pagas 15 euros por cada euro de beneficio
+anual. El modelo de Gordon da una interpretación: si la empresa reparte una fracción $b$ de su
+beneficio $E$, entonces $D_1 = bE_1$ y $P_0/E_1 = b/(k-g)$. Un PER alto indica que el mercado
+espera un crecimiento $g$ alto, o exige una rentabilidad $k$ baja, o ambas cosas.
+
+\section{Acción frente a bono: la prima de riesgo}
+
+Como el accionista cobra después que el bonista y sus pagos son inciertos, exige una rentabilidad
+esperada mayor. La diferencia entre la rentabilidad esperada de las acciones y la de los bonos sin
+riesgo se llama \textbf{prima de riesgo}. Que exista una prima no significa que las acciones
+ganen siempre más que los bonos: significa que lo hacen \emph{en promedio}, a cambio de periodos,
+a veces largos, en los que pierden mucho más. Cuantificar esa incertidumbre es el objeto de la
+parte II del libro.
+
+\begin{clave}
+Una acción es un derecho residual sobre los beneficios de una empresa. Su rentabilidad combina
+plusvalía y dividendos. Su valor teórico es el valor presente de dividendos futuros inciertos,
+y como la mayor parte de ese valor depende del futuro lejano, cualquier valoración es muy
+sensible a sus hipótesis.
+\end{clave}

@@ -1,0 +1,2 @@
+covarianza de cambios consecutivos: -0.000397
+horquilla estimada: 0.0398  (real: 0.04)

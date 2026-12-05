@@ -1,0 +1,6 @@
+Kelly (f = 2.67):
+  riqueza mediana x10.4, percentil 5 x0.29
+  máxima caída mediana -84%
+medio Kelly (f = 1.33):
+  riqueza mediana x6.1, percentil 5 x1.10
+  máxima caída mediana -55%

@@ -1,0 +1,3 @@
+Precio con y = 4%: 1000.00
+Precio con y = 5%: 956.71
+Rendimiento si cuesta 950: 5.1600%

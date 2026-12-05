@@ -1,0 +1,115 @@
+\chapter{Varianza, covarianza y correlación}
+\label{cap:varianza}
+\idcap{c14}
+
+La esperanza dice dónde está el centro de una distribución. Ahora necesitamos medir cuánto se
+dispersan los valores alrededor de ese centro ---el riesgo--- y cómo se mueven dos variables
+juntas ---la diversificación---.
+
+\section{Varianza y desviación típica}
+
+\begin{definicion}[varianza y desviación típica]
+La \textbf{varianza} de una variable aleatoria $X$ con media $\mu=\E[X]$ es el valor esperado de
+su desviación al cuadrado:
+\[ \Var(X) = \E\big[(X-\mu)^2\big] = \E[X^2]-\mu^2. \]
+La \textbf{desviación típica} es su raíz cuadrada, $\sigma = \sqrt{\Var(X)}$, y tiene las mismas
+unidades que $X$. En finanzas, la desviación típica de las rentabilidades se llama
+\textbf{volatilidad}.
+\end{definicion}
+
+Se eleva al cuadrado para que las desviaciones por arriba y por abajo no se cancelen. Dos
+propiedades fundamentales: sumar una constante no cambia la varianza, y multiplicar por $a$ la
+multiplica por $a^2$:
+\[ \Var(aX + b) = a^2\Var(X), \qquad \sigma_{aX+b} = |a|\,\sigma_X. \]
+Si inviertes el doble, la volatilidad de tu resultado en euros se duplica.
+
+\section{Covarianza y correlación}
+
+\begin{definicion}[covarianza]
+La \textbf{covarianza} entre $X$ e $Y$ es
+\[ \Cov(X,Y) = \E\big[(X-\mu_X)(Y-\mu_Y)\big]. \]
+Es positiva si $X$ e $Y$ tienden a estar a la vez por encima (o por debajo) de su media, y
+negativa si cuando una está por encima la otra suele estar por debajo. $\Cov(X,X)=\Var(X)$.
+\end{definicion}
+
+La covarianza depende de las unidades. Para tener una medida comparable se normaliza:
+
+\begin{definicion}[correlación]
+La \textbf{correlación} es la covarianza dividida por el producto de las desviaciones típicas:
+\[ \rho_{XY} = \Corr(X,Y) = \frac{\Cov(X,Y)}{\sigma_X\,\sigma_Y}, \qquad -1\le\rho\le1. \]
+\end{definicion}
+
+$\rho=1$ significa que $Y$ es exactamente una recta creciente de $X$; $\rho=-1$, decreciente;
+$\rho=0$, que no hay relación \emph{lineal}. Si $X$ e $Y$ son independientes, su correlación es
+cero; lo contrario no es cierto.
+
+\begin{aviso}
+Correlación cero no significa independencia. Si $X$ es simétrica alrededor de cero e $Y=X^2$,
+$Y$ depende totalmente de $X$ y sin embargo $\Corr(X,Y)=0$. En finanzas, las rentabilidades de
+días consecutivos tienen correlación casi nula, pero sus \emph{tamaños} $|r_t|$ están muy
+correlacionados: la volatilidad se agrupa (capítulo~\ref{cap:analogia}).
+\end{aviso}
+
+\begin{python}
+import numpy as np
+
+rng = np.random.default_rng(5)
+x = rng.normal(size=100_000)
+y = x ** 2
+print(f"Corr(x, x^2)       = {np.corrcoef(x, y)[0, 1]:+.4f}")
+print(f"Corr(|x|, x^2)     = {np.corrcoef(np.abs(x), y)[0, 1]:+.4f}")
+\end{python}
+
+\section{La varianza de una suma}
+
+Esta es probablemente la fórmula más importante de todo el libro:
+\[ \Var(X+Y) = \Var(X) + \Var(Y) + 2\,\Cov(X,Y). \]
+Y, con pesos, $\Var(aX+bY) = a^2\Var(X) + b^2\Var(Y) + 2ab\,\Cov(X,Y)$. De ella salen dos
+resultados clave.
+
+\subsection{La regla de la raíz del tiempo}
+Si las rentabilidades logarítmicas diarias $r_1,\dots,r_T$ son independientes y todas tienen
+varianza $\sigma^2$, las covarianzas son cero y la varianza de su suma es
+$T\sigma^2$. La volatilidad de $T$ días es por tanto $\sigma\sqrt{T}$, la regla que usamos para
+anualizar en el capítulo~\ref{cap:rentabilidades}.
+
+\subsection{La diversificación}
+Una cartera con la mitad en cada uno de dos activos con volatilidad $\sigma$ y correlación $\rho$
+tiene varianza $\tfrac14\sigma^2 + \tfrac14\sigma^2 + 2\cdot\tfrac14\rho\sigma^2
+= \tfrac12\sigma^2(1+\rho)$. Si $\rho=1$, la volatilidad sigue siendo $\sigma$: no has
+diversificado nada. Si $\rho=0$, baja a $\sigma/\sqrt2$. Si $\rho=-1$, desaparece. La
+diversificación funciona \emph{porque} los activos no se mueven juntos, y funciona menos cuanto
+más correlacionados están. Lo generalizaremos en el capítulo~\ref{cap:carteras}.
+
+\begin{python}
+sigma = 0.20
+for rho in [1.0, 0.5, 0.0, -0.5]:
+    vol = np.sqrt(0.5 * sigma**2 * (1 + rho))
+    print(f"rho = {rho:+.1f}:  volatilidad de la cartera = {vol:.2%}")
+\end{python}
+
+\section{Estimar con datos}
+
+Con $n$ observaciones $x_1,\dots,x_n$, la varianza se estima con
+\[ \hat\sigma^2 = \frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)^2. \]
+Se divide por $n-1$ y no por $n$ porque $\bar x$ se ha calculado con los mismos datos y está, por
+construcción, más cerca de ellos que la media verdadera; dividir por $n$ subestimaría la varianza.
+
+\begin{aviso}
+NumPy y pandas no coinciden: \py{np.var(x)} y \py{np.std(x)} dividen por $n$ por defecto
+(\py{ddof=0}), mientras que \py{pd.Series.var} y \py{pd.Series.std} dividen por $n-1$
+(\py{ddof=1}). Con muchas observaciones la diferencia es despreciable; con pocas, no. Indica
+siempre \py{ddof} explícitamente.
+\end{aviso}
+
+\begin{python}
+datos = np.array([0.01, -0.02, 0.015, 0.005, -0.01])
+print("np.std (ddof=0):", np.std(datos).round(6))
+print("np.std (ddof=1):", np.std(datos, ddof=1).round(6))
+\end{python}
+
+\begin{clave}
+La volatilidad mide la dispersión; la correlación, el movimiento conjunto lineal. La varianza de
+una suma incluye las covarianzas: de ahí salen la regla de la raíz del tiempo (con rentabilidades
+independientes) y el beneficio de diversificar (con activos poco correlacionados).
+\end{clave}

@@ -1,0 +1,1 @@
+(2520, 40) precios sin huecos ni valores no positivos

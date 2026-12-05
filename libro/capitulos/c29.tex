@@ -1,0 +1,113 @@
+\chapter{Series temporales en pandas y el sesgo de anticipación}
+\label{cap:temporales}
+\idcap{c29}
+
+Las herramientas de series temporales de pandas ---\py{shift}, \py{rolling}, \py{resample},
+\py{ewm}--- son las piezas de cualquier estrategia. También son la vía principal por la que el
+futuro se cuela en un backtest. En el capítulo~\ref{cap:datos} vimos el sesgo de anticipación como
+problema de datos; aquí lo vemos como problema de código.
+
+\section{shift: mover en el tiempo}
+
+\py{s.shift(1)} desplaza los valores un periodo hacia delante: en la fecha $t$ aparece el valor
+de $t-1$. Es la forma de decir «lo que sabía ayer». \py{s.shift(-1)} hace lo contrario: en $t$
+pone el valor de $t+1$, es decir, \emph{el futuro}.
+
+\begin{python}
+import numpy as np
+import pandas as pd
+
+s = pd.Series([10, 11, 12, 13], index=pd.date_range("2024-01-01", periods=4))
+print(pd.DataFrame({"s": s, "shift(1)": s.shift(1),
+                   "shift(-1)": s.shift(-1)}))
+\end{python}
+
+La regla de oro de un backtest es: \textbf{la posición que mantienes durante el día $t$ solo puede
+depender de información disponible al final del día $t-1$}. Si la señal se calcula con precios de
+cierre, la posición correspondiente es \py{senal.shift(1)}.
+
+\section{Una estrategia con y sin anticipación}
+
+Construyamos una estrategia trivial sobre un precio que es un paseo aleatorio puro ---no hay
+nada que predecir---: comprar si la rentabilidad del día es positiva.
+
+\begin{python}
+rng = np.random.default_rng(29)
+dias = pd.bdate_range("2015-01-01", periods=2500)
+r = pd.Series(rng.normal(0, 0.01, len(dias)), index=dias)
+senal = (r > 0).astype(float)          # 1 si el día fue positivo
+
+mal = (senal * r)              # ¡usa la rentabilidad del mismo día!
+bien = (senal.shift(1) * r)            # posición decidida el día anterior
+for nombre, x in [("con anticipación", mal), ("correcta", bien)]:
+    sr = x.mean() / x.std() * np.sqrt(252)
+    print(f"{nombre:17s} Sharpe anual = {sr:5.2f}")
+\end{python}
+
+La versión con anticipación tiene un Sharpe de casi 11, imposible en la realidad: «sabe» si el día
+será positivo antes de decidir. La correcta no gana nada, como debe ser con un paseo aleatorio. La
+única diferencia es un \py{shift(1)}. La figura~\ref{fig:c29-anticipacion} muestra ambas curvas de
+capital.
+
+\figura[0.78]{c29-anticipacion}{Valor de una inversión que sigue la regla «comprar si el día es
+positivo» sobre un paseo aleatorio, con y sin el \texttt{shift(1)}. La versión con anticipación
+(escala logarítmica) crece de forma imposible; la correcta oscila alrededor de su valor inicial.}
+
+\section{Ventanas móviles}
+
+\py{rolling(n)} calcula estadísticos sobre las últimas $n$ observaciones, \emph{incluida la
+actual}. Por eso \py{r.rolling(20).std()} en la fecha $t$ usa la rentabilidad de $t$: para decidir
+la posición de $t$ hay que desplazarla.
+
+\begin{python}
+vol20 = r.rolling(20).std() * np.sqrt(252)
+print(vol20.dropna().head(3).round(4))
+print("NaN iniciales:", vol20.isna().sum())
+\end{python}
+
+\begin{aviso}
+\py{rolling(n, center=True)} centra la ventana: en la fecha $t$ usa datos desde $t-n/2$ hasta
+$t+n/2$, la mitad de ellos futuros. Es útil para suavizar un gráfico, y es anticipación pura en
+una estrategia. Lo mismo ocurre con los filtros que se ajustan a toda la serie, con
+\py{interpolate()} (que rellena un hueco con valores posteriores) y con \py{bfill()}.
+\end{aviso}
+
+\section{Normalizar sin mirar el futuro}
+
+Un error menos obvio: estandarizar una señal con la media y la desviación típica de \emph{toda} la
+muestra, \py{(x - x.mean()) / x.std()}, usa información de fechas futuras en cada punto. La
+versión correcta usa solo el pasado, con una ventana que se expande:
+
+\begin{python}
+x = r.cumsum()                                      # una señal cualquiera
+z_mal = (x - x.mean()) / x.std()
+z_bien = (x - x.expanding(60).mean()) / x.expanding(60).std()
+print(z_mal.iloc[100].round(3), z_bien.iloc[100].round(3))
+\end{python}
+
+\section{resample y ewm}
+
+\py{resample} cambia la frecuencia: \py{r.resample("ME")} agrupa por mes (\py{"ME"} es fin de mes).
+Para rentabilidades hay que componer, no sumar ni promediar: la rentabilidad mensual es
+$\prod(1+r)-1$. \py{ewm} calcula medias móviles exponenciales, que dan más peso a lo reciente; las
+usaremos para estimar volatilidades en el capítulo~\ref{cap:volatilidad}.
+
+\begin{python}
+mensual = (1 + r).resample("ME").prod() - 1
+print(mensual.head(3).round(4))
+vol_ewm = r.ewm(span=60).std() * np.sqrt(252)
+print(f"volatilidad EWMA al final: {vol_ewm.iloc[-1]:.2%}")
+\end{python}
+
+\begin{aviso}[Una prueba de anticipación]
+Una forma mecánica de detectar anticipación: calcula tu señal, después \emph{modifica los datos
+posteriores} a una fecha $t$ (por ejemplo, multiplícalos por 2) y vuelve a calcularla. Si cambia
+algún valor de la señal anterior o igual a $t$, tu código mira el futuro. Lo convertiremos en una
+prueba automática en el capítulo~\ref{cap:estructura}.
+\end{aviso}
+
+\begin{clave}
+La posición del día $t$ solo puede usar información hasta $t-1$: \py{shift(1)}. Las ventanas
+centradas, \py{bfill}, \py{interpolate} y las normalizaciones con toda la muestra miran el futuro.
+Un resultado espectacular es, casi siempre, un \py{shift} que falta.
+\end{clave}

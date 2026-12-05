@@ -1,0 +1,137 @@
+\chapter{Bonos: precio, rendimiento y duración}
+\label{cap:bonos}
+\idcap{c03}
+
+Un bono es la aplicación más directa de la idea del capítulo anterior: un activo que promete
+una serie de pagos fijos en fechas conocidas. Por eso es el lugar natural para aprender cómo se
+relacionan precio, tipo de interés y riesgo.
+
+\section{Qué es un bono}
+
+\begin{definicion}[bono]
+Un \textbf{bono} es un préstamo dividido en títulos negociables. El emisor se compromete a pagar
+al tenedor un \textbf{cupón} periódico (un porcentaje fijo del \emph{nominal}) y a devolver el
+\textbf{nominal} en la \textbf{fecha de vencimiento}. Un bono \emph{cupón cero} no paga cupones:
+solo devuelve el nominal al vencimiento y se compra por menos de ese nominal.
+\end{definicion}
+
+Un bono a 5 años con nominal 1000 y cupón anual del $4\,\%$ paga 40 euros al final de cada uno
+de los cinco años y, además, 1000 euros al final del quinto. Si el emisor es un Estado solvente,
+podemos considerar esos pagos prácticamente seguros; si es una empresa, existe \emph{riesgo de
+crédito}: la posibilidad de que no pague.
+
+\section{Precio y rendimiento}
+
+Por lo visto en el capítulo~\ref{cap:interes}, el precio de un bono debería ser el valor presente
+de sus pagos. Pero ¿a qué tipo de interés descontamos? En la práctica se hace al revés: el
+mercado fija el precio y, a partir de él, se calcula el tipo implícito.
+
+\begin{definicion}[rendimiento al vencimiento]
+El \textbf{rendimiento al vencimiento} (\emph{yield to maturity}, YTM) de un bono es el único
+tipo $y$ que hace que el valor presente de sus pagos coincida con su precio $P$:
+\[ P = \sum_{t=1}^{T} \frac{c\,N}{(1+y)^t} + \frac{N}{(1+y)^T}, \]
+donde $N$ es el nominal, $c$ el cupón y $T$ los años hasta el vencimiento.
+\end{definicion}
+
+Es la rentabilidad anual que obtienes si compras hoy al precio $P$, mantienes el bono hasta el
+vencimiento, el emisor paga todo y reinviertes los cupones a ese mismo tipo $y$. No hay una
+fórmula cerrada para despejar $y$: se calcula numéricamente, probando valores. El método más
+sencillo y robusto es la \emph{bisección}: como el precio baja cuando $y$ sube, basta con ir
+partiendo por la mitad un intervalo que contenga la solución.
+
+\begin{python}
+def precio_bono(y, cupon, nominal, anios):
+    pagos = [cupon * nominal] * anios
+    pagos[-1] += nominal
+    return sum(p / (1 + y) ** t for t, p in enumerate(pagos, start=1))
+
+def rendimiento(precio, cupon, nominal, anios, lo=-0.5, hi=1.0):
+    for _ in range(100):          # 100 bisecciones: precisión de sobra
+        mid = (lo + hi) / 2
+        if precio_bono(mid, cupon, nominal, anios) > precio:
+            lo = mid              # precio demasiado alto: subir y
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+print(f"Precio con y = 4%: {precio_bono(0.04, 0.04, 1000, 5):.2f}")
+print(f"Precio con y = 5%: {precio_bono(0.05, 0.04, 1000, 5):.2f}")
+print(f"Rendimiento si cuesta 950: {rendimiento(950, 0.04, 1000, 5):.4%}")
+\end{python}
+
+Observa tres hechos que valen para cualquier bono:
+
+\begin{enumerate}
+\item Si el rendimiento coincide con el cupón, el bono cotiza exactamente a la par (1000).
+\item \textbf{Precio y rendimiento se mueven en sentido contrario.} Cuando suben los tipos de
+  interés, los bonos ya emitidos valen menos, porque sus cupones fijos son menos atractivos
+  que los de los bonos nuevos.
+\item Si el bono cotiza por debajo de la par (950), su rendimiento es mayor que el cupón:
+  además de los cupones ganarás la diferencia entre 950 y 1000.
+\end{enumerate}
+
+\section{Duración: cuánto se mueve el precio}
+
+¿Cuánto cae el precio si los tipos suben un $1\,\%$? Depende sobre todo de \emph{cuándo} llegan
+los pagos: un pago lejano se descuenta muchos años y es muy sensible al tipo; uno cercano, poco.
+
+\begin{definicion}[duración]
+La \textbf{duración de Macaulay} es la media de los plazos de pago ponderada por el peso de cada
+pago en el precio:
+\[ D = \sum_{t} t\,\frac{VP_t}{P}, \qquad VP_t = \frac{F_t}{(1+y)^t}. \]
+La \textbf{duración modificada} $D_{\text{mod}} = D/(1+y)$ mide la sensibilidad del precio:
+\[ \frac{\Delta P}{P} \approx -D_{\text{mod}}\,\Delta y. \]
+\end{definicion}
+
+La duración se mide en años y nunca supera el vencimiento; un bono cupón cero tiene una duración
+exactamente igual a su vencimiento. La segunda fórmula es una aproximación lineal (una derivada,
+como veremos en el capítulo~\ref{cap:calculo}): funciona muy bien para cambios pequeños de tipos.
+
+\begin{python}
+def duracion(y, cupon, nominal, anios):
+    P = precio_bono(y, cupon, nominal, anios)
+    D = 0.0
+    for t in range(1, anios + 1):
+        pago = cupon * nominal + (nominal if t == anios else 0)
+        D += t * pago / (1 + y) ** t / P
+    return D
+
+D = duracion(0.04, 0.04, 1000, 5)
+Dmod = D / 1.04
+print(f"Duración de Macaulay: {D:.4f} años; modificada: {Dmod:.4f}")
+P0 = precio_bono(0.04, 0.04, 1000, 5)
+P1 = precio_bono(0.05, 0.04, 1000, 5)
+print(f"Cambio real con +1%:      {P1 / P0 - 1:.4%}")
+print(f"Aproximación por duración: {-Dmod * 0.01:.4%}")
+\end{python}
+
+La aproximación predice una caída del $4.45\,\%$ y la real es del $4.33\,\%$. El pequeño error
+se debe a que la relación entre precio y rendimiento no es una recta sino una curva convexa
+(figura~\ref{fig:c03-bono}): la recta tangente siempre queda por debajo de la curva. A esa
+curvatura se la llama \textbf{convexidad}, y es una propiedad favorable para el tenedor: el
+precio sube más cuando bajan los tipos de lo que cae cuando suben en la misma cantidad.
+
+\figura{c03-bono}{Precio de un bono a 10 años con cupón del $4\,\%$ en función de su rendimiento
+(curva) y la aproximación lineal por duración en $y=4\,\%$ (recta). La distancia entre ambas
+es el efecto de la convexidad.}
+
+\section{Los riesgos de un bono}
+
+Un bono «seguro» no está libre de riesgos. Tiene \textbf{riesgo de tipo de interés}: si vendes
+antes del vencimiento, el precio dependerá de los tipos de ese momento, y la duración te dice
+cuánto. Tiene \textbf{riesgo de crédito}: el emisor puede no pagar; por eso los bonos de empresas
+ofrecen rendimientos más altos que los del Estado, y la diferencia se llama \emph{diferencial}
+o \emph{spread de crédito}. Y tiene \textbf{riesgo de inflación}: los pagos son fijos en euros,
+y si la inflación sube, valen menos en términos reales.
+
+\begin{aviso}
+En 2022 muchos bonos considerados «sin riesgo» cayeron más de un $15\,\%$ en un solo año porque
+los tipos subieron con rapidez. No hubo ningún impago: fue riesgo de tipo de interés puro, el
+que mide la duración. «Sin riesgo de crédito» no significa «sin riesgo».
+\end{aviso}
+
+\begin{clave}
+El precio de un bono es el valor presente de sus pagos. El rendimiento es el tipo que iguala ese
+valor presente con el precio de mercado. Precio y rendimiento se mueven en sentidos opuestos, y
+la duración mide cuánto: aproximadamente $-D_{\text{mod}}$ por cada punto de subida de tipos.
+\end{clave}

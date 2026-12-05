@@ -1,0 +1,2 @@
+5 mayores valores propios: [48.75  8.94  7.65  3.95  2.  ]
+valores propios por encima de lambda+ = 2.91: 4

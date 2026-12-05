@@ -1,0 +1,3 @@
+E[dado] = 3.5
+media de la suma en la simulación: 6.9884
+frecuencia de 7: 0.1673  exacta: 0.1667

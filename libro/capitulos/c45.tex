@@ -1,0 +1,113 @@
+\chapter{Carteras: la diversificación en la práctica}
+\label{cap:carteras}
+\idcap{c45}
+
+En el capítulo~\ref{cap:varianza} vimos que combinar dos activos poco correlacionados reduce el
+riesgo, y en el~\ref{cap:optimizacion}, que optimizar con parámetros estimados es peligroso. Este
+capítulo responde a dos preguntas prácticas: ¿cuánto riesgo se elimina diversificando?, y ¿qué
+pesos funcionan mejor fuera de la muestra?
+
+\section{El límite de la diversificación}
+
+Consideremos $N$ activos con la misma volatilidad $\sigma$ y la misma correlación $\rho$ entre
+cada par, en una cartera equiponderada ($w_i=1/N$). Por la fórmula $\mathbf{w}^\top\Sigma\mathbf{w}$
+del capítulo~\ref{cap:algebra}:
+\[ \sigma_p^2 = \frac{\sigma^2}{N} + \Big(1-\frac1N\Big)\rho\,\sigma^2
+   \;\xrightarrow{N\to\infty}\; \rho\,\sigma^2. \]
+El primer término, el riesgo específico de cada activo, desaparece al aumentar $N$. El segundo, el
+riesgo común, no: por muchos activos que añadas, la volatilidad nunca baja de $\sigma\sqrt\rho$
+(figura~\ref{fig:c45-diversificacion}).
+
+\begin{python}
+import numpy as np
+
+sigma = 0.30
+for rho in [0.0, 0.2, 0.5]:
+    vols = [np.sqrt(sigma**2 / N + (1 - 1 / N) * rho * sigma**2)
+            for N in [1, 5, 20, 100]]
+    print(f"rho = {rho}: " + "  ".join(f"{v:6.1%}" for v in vols)
+          + f"   límite {sigma * np.sqrt(rho):.1%}")
+\end{python}
+
+\figura[0.78]{c45-diversificacion}{Volatilidad de una cartera equiponderada en función del número
+de activos, para activos con volatilidad del $30\,\%$ y distintas correlaciones. La mayor parte del
+beneficio se obtiene con los primeros 10--20 activos; después, el riesgo común domina.}
+
+Con correlaciones típicas entre acciones de $0.2$--$0.3$, unas veinte acciones eliminan casi todo el
+riesgo diversificable. Diversificar entre \emph{clases} de activos con correlaciones más bajas
+(acciones, bonos, materias primas) reduce el riesgo común; diversificar entre muchas acciones
+similares, apenas.
+
+\begin{aviso}
+Las correlaciones suben en las crisis. Una diversificación calculada con correlaciones de épocas
+tranquilas sobreestima la protección justo cuando se necesita.
+\end{aviso}
+
+\section{Cuatro formas de elegir pesos}
+
+\begin{description}[leftmargin=0pt]
+\item[Equiponderada (1/N).] No estima nada. Es la referencia que cualquier método debe batir.
+\item[Inversa de la volatilidad.] $w_i\propto1/\sigma_i$: cada activo aporta un riesgo parecido.
+  Solo estima volatilidades, que se estiman bien.
+\item[Mínima varianza.] $\mathbf{w}\propto\Sigma^{-1}\mathbf{1}$ (capítulo~\ref{cap:optimizacion}).
+  Estima toda la matriz de covarianzas.
+\item[Media-varianza.] $\mathbf{w}\propto\Sigma^{-1}\boldsymbol\mu$. Necesita además las
+  rentabilidades esperadas, que se estiman mal.
+\end{description}
+
+Comparémoslas fuera de la muestra: estimamos con un año de datos y medimos el resultado en el
+siguiente, repitiendo muchas veces. Los datos son simulados con una estructura conocida (un factor
+común más ruido propio, y rentabilidades esperadas verdaderas entre el $2\,\%$ y el $10\,\%$
+anual), así que sabemos cuál sería la mejor cartera posible si conociéramos los parámetros.
+
+\begin{python}
+rng = np.random.default_rng(45)
+N, T_est, T_fut, rep = 30, 252, 252, 300
+vols = rng.uniform(0.15, 0.45, N) / np.sqrt(252)
+beta = rng.uniform(0.5, 1.2, N)
+mu = rng.uniform(0.02, 0.10, N) / 252           # medias verdaderas
+
+def simular(T):
+    f = rng.normal(0, 0.01, (T, 1))
+    return mu + f * beta + rng.normal(size=(T, N)) * vols * 0.8
+
+resultado = {k: [] for k in ["1/N", "1/vol", "mín. var", "media-var"]}
+for _ in range(rep):
+    R, F = simular(T_est), simular(T_fut)       # estimación / futuro
+    S, m = np.cov(R, rowvar=False), R.mean(axis=0)
+    pesos = {"1/N": np.ones(N),
+             "1/vol": 1 / R.std(axis=0),
+             "mín. var": np.linalg.solve(S, np.ones(N)),
+             "media-var": np.linalg.solve(S, m)}
+    for k, w in pesos.items():
+        resultado[k].append(F @ (w / np.abs(w).sum()))
+for k, v in resultado.items():
+    rp = np.concatenate(v)
+    print(f"{k:10s} Sharpe fuera de muestra: "
+          f"{rp.mean() / rp.std() * np.sqrt(252):.2f}")
+
+Sigma = np.outer(beta, beta) * 1e-4 + np.diag((vols * 0.8)**2)
+w = np.linalg.solve(Sigma, mu)                  # con los parámetros reales
+sr_opt = w @ mu / np.sqrt(w @ Sigma @ w) * np.sqrt(252)
+print(f"óptimo teórico:      {sr_opt:.2f}")
+\end{python}
+
+Si conociéramos los parámetros, la cartera de media-varianza alcanzaría un Sharpe de $0.78$. Con
+parámetros estimados con un año de datos es la \emph{peor} de las cuatro, peor incluso que repartir
+a partes iguales: persigue diferencias de rentabilidad que en su mayoría son ruido. La de mínima
+varianza, que solo estima covarianzas, es la mejor. Es también lo que se observa con datos reales:
+con estimaciones ingenuas, la optimización media-varianza rara vez bate a la cartera $1/N$.
+
+\section{Reequilibrar}
+
+Con el tiempo, los activos que suben ganan peso y la cartera se aleja de los pesos objetivo.
+\textbf{Reequilibrar} es volver a ellos, vendiendo lo que ha subido y comprando lo que ha bajado.
+Cuesta comisiones e impuestos (capítulo~\ref{cap:costes}), así que suele hacerse periódicamente o
+cuando los pesos se desvían más de cierto margen, no cada día.
+
+\begin{clave}
+La diversificación elimina el riesgo específico, pero no el común: la volatilidad de una cartera
+equiponderada tiende a $\sigma\sqrt\rho$. Fuera de la muestra ganan los métodos que estiman poco:
+$1/N$, inversa de la volatilidad y mínima varianza superan a la optimización con rentabilidades
+esperadas estimadas.
+\end{clave}

@@ -1,0 +1,1 @@
+Sharpe del mismo diseño sin inercia: -0.44

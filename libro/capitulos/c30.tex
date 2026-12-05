@@ -1,0 +1,103 @@
+\chapter{matplotlib: gráficas que no mienten}
+\label{cap:graficas}
+\idcap{c30}
+
+Una gráfica es a menudo la única parte de un análisis que alguien mira. matplotlib \cite{hunter2007}
+permite dibujar casi cualquier cosa; este capítulo enseña lo básico y, sobre todo, las decisiones
+que hacen que una gráfica diga la verdad o la distorsione.
+
+\section{Figuras y ejes}
+
+La forma recomendada de usar matplotlib es crear explícitamente una figura (\py{fig}) y uno o
+varios ejes (\py{ax}), y dibujar sobre los ejes:
+
+\begin{python}
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(30)
+r = rng.normal(0.0004, 0.01, 1000)
+valor = 100 * np.cumprod(1 + r)
+
+fig, ax = plt.subplots(figsize=(6, 3))
+ax.plot(valor, label="cartera")
+ax.set_xlabel("días")
+ax.set_ylabel("valor")
+ax.set_title("Evolución de la cartera")
+ax.legend()
+plt.show()
+print(f"valor final: {valor[-1]:.2f}")
+\end{python}
+
+Toda gráfica necesita, como mínimo, ejes con nombre y unidades, y una leyenda si hay más de una
+serie. Si la vas a guardar, \py{fig.savefig("archivo.pdf")} produce un vectorial que se ve nítido a
+cualquier tamaño; \py{.png} es mejor para la web.
+
+\section{Escala lineal o logarítmica}
+
+Para una serie de precios de muchos años, la escala del eje vertical cambia completamente la
+historia que cuenta la gráfica (figura~\ref{fig:c30-escalas}). En escala lineal, una caída de 100 a
+50 parece pequeña comparada con una de 1000 a 500, aunque ambas sean del $50\,\%$. En escala
+logarítmica, distancias verticales iguales son cambios porcentuales iguales.
+
+\figura{c30-escalas}{La misma serie simulada de 30 años en escala lineal (izquierda) y logarítmica
+(derecha). En lineal, los primeros quince años parecen tranquilos y las caídas finales,
+dramáticas; en logarítmica se ve que el comportamiento es similar en todo el periodo.}
+
+\begin{aviso}
+Para precios o valores de cartera de periodos largos, usa \py{ax.set\_yscale("log")}. Para
+rentabilidades (que pueden ser negativas) no se puede usar escala logarítmica.
+\end{aviso}
+
+\section{El eje truncado}
+
+Un gráfico de barras compara longitudes. Si el eje vertical no empieza en cero, las longitudes
+dejan de ser proporcionales a los valores, y una diferencia del $2\,\%$ puede parecer del
+$200\,\%$ (figura~\ref{fig:c30-eje}). En las líneas, en cambio, empezar en un valor distinto de
+cero es aceptable, porque lo que se lee es la forma, no la longitud.
+
+\figura{c30-eje}{Rentabilidades anuales de dos fondos: $8.1\,\%$ y $8.4\,\%$. Con el eje truncado
+(izquierda) uno parece el triple de rentable que el otro; con el eje desde cero (derecha) se ve
+que son casi iguales.}
+
+\section{Otras formas de engañar (sin querer)}
+
+\begin{itemize}
+\item \textbf{Dos ejes verticales.} Superponer dos series con escalas distintas a izquierda y
+  derecha permite sugerir cualquier relación: basta con elegir los rangos. Usa dos gráficas, una
+  encima de otra, o indexa ambas series a 100 en la misma fecha.
+\item \textbf{Elegir el periodo.} Cualquier estrategia tiene un periodo en que parece brillante.
+  Muestra la historia completa disponible.
+\item \textbf{Suavizar.} Una media móvil oculta la volatilidad. Si suavizas, dilo y muestra
+  también la serie original.
+\item \textbf{Colores que mienten.} Usa colores distinguibles también por personas con
+  daltonismo, y no dependas solo del color: las etiquetas directas o los estilos de línea ayudan.
+\end{itemize}
+
+\section{Varias gráficas a la vez}
+
+\begin{python}
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6, 4), sharex=True)
+ax1.plot(valor)
+ax1.set_yscale("log")
+ax1.set_ylabel("valor (log)")
+maximo = np.maximum.accumulate(valor)
+caida = valor / maximo - 1
+ax2.fill_between(np.arange(len(caida)), caida, 0)
+ax2.set_ylabel("caída desde máximo")
+ax2.set_xlabel("días")
+fig.tight_layout()
+plt.show()
+print(f"peor caída: {caida.min():.1%}")
+\end{python}
+
+Este par ---valor arriba, caída desde el máximo abajo, con el eje horizontal compartido--- es la
+gráfica estándar para presentar una estrategia, y la usaremos en el capítulo~\ref{cap:sharpe}. La
+caída desde el máximo (\emph{drawdown}) se calcula con \py{np.maximum.accumulate}, el máximo
+acumulado.
+
+\begin{clave}
+Dibuja siempre con \py{fig, ax = plt.subplots()}, nombra los ejes y pon leyenda. Usa escala
+logarítmica para precios de periodos largos, empieza las barras en cero, evita los dos ejes
+verticales y muestra el periodo completo.
+\end{clave}

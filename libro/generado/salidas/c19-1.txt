@@ -1,0 +1,3 @@
+beta estimada: 1.295  (verdadera 1.3)
+alfa estimada: -5.54% anual  (verdadera 0)
+np.polyfit:    [ 1.29493e+00 -2.20000e-04]

@@ -1,0 +1,2 @@
+t = 1.0000; error máximo 5.86e-05
+área bajo la curva: 1.00000

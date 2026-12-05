@@ -1,0 +1,2 @@
+bid = 49.98, ask = 50.02, mid = 50.00
+horquilla = 0.04 (0.080% del mid)

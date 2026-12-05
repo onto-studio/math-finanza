@@ -1,0 +1,2 @@
+semilla 0: valor final 0.48
+percentiles 5/50/95 sobre 1000 semillas: [0.46 1.03 2.09]

@@ -1,0 +1,115 @@
+\chapter{Cómo se forma el precio: subastas, creadores de mercado e impacto}
+\label{cap:formacion}
+\idcap{c07}
+
+El libro de órdenes nos dice cómo se ejecutan las órdenes, pero no por qué el precio acaba
+donde acaba. En este capítulo vemos los tres mecanismos principales de formación de precios y
+una regularidad empírica sorprendente: el impacto de una orden grande crece con la raíz cuadrada
+de su tamaño.
+
+\section{Subastas: un precio que maximiza el volumen}
+
+Muchas bolsas abren y cierran la sesión con una \textbf{subasta}. Durante unos minutos se
+acumulan órdenes sin ejecutar ninguna y, al final, se elige un único precio para todas: el que
+permite intercambiar el mayor volumen posible.
+
+\begin{python}
+import numpy as np
+
+# Precio límite y cantidad de cada orden de la subasta
+compras = [(10.10, 300), (10.05, 500), (10.00, 400), (9.95, 600)]
+ventas  = [(9.90, 200), (9.95, 300), (10.00, 500), (10.05, 700)]
+
+mejor = None
+for p in np.arange(9.90, 10.11, 0.05):
+    demanda = sum(q for lim, q in compras if lim >= p - 1e-9)
+    oferta  = sum(q for lim, q in ventas  if lim <= p + 1e-9)
+    volumen = min(demanda, oferta)
+    print(f"p = {p:.2f}: demanda {demanda:4d}, oferta {oferta:4d}, "
+          f"volumen {volumen:4d}")
+    if mejor is None or volumen > mejor[1]:
+        mejor = (p, volumen)
+print(f"Precio de subasta: {mejor[0]:.2f} con {mejor[1]} acciones")
+\end{python}
+
+Al subir el precio la demanda baja y la oferta sube; el volumen negociado es el mínimo de ambas
+y alcanza su máximo donde se cruzan. Es exactamente el equilibrio de oferta y demanda de los
+libros de economía, calculado con órdenes reales. (El \py{1e-9} evita que un error de redondeo
+al comparar números decimales deje fuera una orden; veremos por qué en el
+capítulo~\ref{cap:python}.)
+
+\section{Creadores de mercado}
+
+En la negociación continua, entre subastas, alguien tiene que estar dispuesto a comprar y vender
+en todo momento. Ese papel lo desempeñan los \textbf{creadores de mercado} (\emph{market
+makers}): intermediarios que mantienen a la vez una orden de compra y una de venta y ganan la
+horquilla cuando ambas se ejecutan.
+
+Su negocio tiene dos enemigos. El primero es el \textbf{inventario}: si muchos clientes venden
+seguido, el creador acumula acciones que pueden perder valor; por eso baja sus precios para
+atraer compradores. El segundo es la \textbf{selección adversa} que vimos en el capítulo
+anterior. Kyle formalizó esta idea en un modelo célebre: un creador de mercado que no sabe si
+quien compra está informado debe subir el precio en proporción al tamaño de la orden, y la
+constante de proporcionalidad mide lo «informado» que está el flujo \cite{kyle1985}.
+
+\section{Medir la horquilla sin verla: el estimador de Roll}
+
+Incluso sin datos de bid y ask se puede estimar la horquilla. Si las operaciones se alternan al
+azar entre el bid y el ask, el precio negociado rebota y los cambios de precio consecutivos
+tienden a tener signo contrario. Roll demostró que, bajo supuestos sencillos
+\cite{roll1984},
+\[ s = 2\sqrt{-\Cov(\Delta p_t, \Delta p_{t-1})}, \]
+donde $\Cov$ es la covarianza (que definiremos en el capítulo~\ref{cap:varianza}) y $s$ la
+horquilla. Comprobémoslo simulando un mercado cuya horquilla conocemos:
+
+\begin{python}
+rng = np.random.default_rng(1)
+n, s_real = 200_000, 0.04
+valor = 50 + np.cumsum(rng.normal(0, 0.01, n))  # precio "fundamental"
+lado = rng.choice([-1, 1], size=n)              # -1: al bid, +1: al ask
+negociado = valor + lado * s_real / 2
+
+dp = np.diff(negociado)
+cov = np.cov(dp[1:], dp[:-1])[0, 1]
+print(f"covarianza de cambios consecutivos: {cov:.6f}")
+print(f"horquilla estimada: {2 * np.sqrt(-cov):.4f}  (real: {s_real})")
+\end{python}
+
+El método recupera la horquilla a partir de los precios negociados únicamente. Es un buen
+ejemplo de lo que se pretende en este libro: un modelo sencillo, una simulación en la que
+conocemos la verdad y una comprobación de que el método la recupera.
+
+\section{Impacto de mercado: la ley de la raíz cuadrada}
+
+Una orden grande no se ejecuta de golpe: se divide en muchas pequeñas a lo largo de horas o días.
+Aun así, el precio se mueve en contra de quien la ejecuta. Una de las regularidades empíricas más
+robustas de los mercados es que ese impacto crece aproximadamente con la raíz cuadrada del tamaño
+de la orden \cite{bouchaud2018}:
+\[ \frac{\Delta P}{P} \approx Y\,\sigma\,\sqrt{\frac{Q}{V}}, \]
+donde $Q$ es la cantidad ejecutada, $V$ el volumen diario negociado, $\sigma$ la volatilidad
+diaria e $Y$ una constante de orden 1.
+
+\begin{ejemplo}
+Una acción con volatilidad diaria del $2\,\%$ negocia 1 millón de acciones al día. Con $Y=1$,
+comprar 10\,000 acciones (el $1\,\%$ del volumen) cuesta un impacto de
+$0.02\sqrt{0.01} = 0.2\,\%$. Comprar 100\,000 (diez veces más) no cuesta diez veces más, sino
+$\sqrt{10}\approx3.16$ veces más: un $0.63\,\%$.
+\end{ejemplo}
+
+\figura{c07-impacto}{Impacto relativo de una orden en función de su tamaño como fracción del
+volumen diario, según la ley de la raíz cuadrada ($Y=1$, $\sigma=2\,\%$). Una ley lineal
+(línea punteada) subestimaría el coste de las órdenes pequeñas y lo sobreestimaría en las grandes.}
+
+La forma cóncava de la curva (figura~\ref{fig:c07-impacto}) tiene una consecuencia práctica
+importante: el coste \emph{por acción} de una orden grande es alto, pero el coste
+\emph{total} crece como $Q^{3/2}$. Duplicar el tamaño de una estrategia multiplica sus costes de
+impacto por $2^{3/2}\approx 2.8$. Por eso una estrategia que funciona con poco capital puede
+dejar de funcionar con mucho: la capacidad de una estrategia es limitada. El problema de cómo
+repartir una orden en el tiempo para minimizar coste e incertidumbre se conoce como
+\emph{ejecución óptima} \cite{almgren2001}.
+
+\begin{clave}
+El precio se forma por subastas (el precio que maximiza el volumen) y por negociación continua
+(con creadores de mercado que cobran la horquilla a cambio de asumir riesgos). Ejecutar una orden
+mueve el precio, aproximadamente en proporción a la raíz cuadrada de su tamaño.
+\end{clave}

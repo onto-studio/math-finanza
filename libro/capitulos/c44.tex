@@ -1,0 +1,112 @@
+\chapter{La ratio de Sharpe, su incertidumbre y las caídas}
+\label{cap:sharpe}
+\idcap{c44}
+
+Dos números resumen casi siempre el historial de una estrategia: la ratio de Sharpe, que mide la
+rentabilidad por unidad de riesgo, y la máxima caída, que mide lo peor que se ha vivido. Ambos se
+calculan en una línea. Lo difícil es saber cuánto creer en ellos.
+
+\section{La ratio de Sharpe}
+
+\begin{definicion}[ratio de Sharpe]
+La \textbf{ratio de Sharpe} es la rentabilidad media en exceso sobre el tipo sin riesgo dividida
+por su volatilidad \cite{sharpe1966,sharpe1994}:
+\[ \mathrm{SR} = \frac{\E[r - r_f]}{\sigma(r - r_f)}. \]
+Con datos diarios se anualiza multiplicando por $\sqrt{252}$ (la media escala con 252 y la
+volatilidad con $\sqrt{252}$).
+\end{definicion}
+
+Como referencia: un índice bursátil amplio ha tenido históricamente un Sharpe de alrededor de
+$0.3$--$0.5$; un Sharpe sostenido de $1$ es excelente; por encima de $2$ en estrategias de baja
+frecuencia, sospecha de un error (capítulo~\ref{cap:temporales}).
+
+\section{El Sharpe también es una estimación}
+
+Lo~\cite{lo2002} calculó el error estándar del Sharpe estimado. Con $n$ rentabilidades
+independientes y normales de una frecuencia dada, y $s$ el Sharpe a esa misma frecuencia,
+\[ \mathrm{EE}(\hat s) \approx \sqrt{\frac{1 + \tfrac12 s^2}{n}}. \]
+Con datos diarios el Sharpe diario es pequeño ($s=\mathrm{SR}/\sqrt{252}$), el término
+$\tfrac12s^2$ es despreciable y, al anualizar, queda una regla muy sencilla: con $T$ años de datos,
+\[ \mathrm{EE}(\widehat{\mathrm{SR}}_{\text{anual}}) \approx \frac{1}{\sqrt T}. \]
+Con cinco años de datos el error estándar es $0.45$: una estrategia con un Sharpe verdadero de $1$
+puede mostrar cualquier cosa entre $0.1$ y $1.9$, y una mediocre, con Sharpe $0.3$, puede aparentar
+más de $1$ con una probabilidad cercana al $6\,\%$.
+
+\begin{python}
+import numpy as np
+
+rng = np.random.default_rng(44)
+SR_real, T, n_sim = 1.0, 5, 5000
+mu_d, s_d = SR_real * 0.10 / 252, 0.10 / np.sqrt(252)
+r = rng.normal(mu_d, s_d, size=(n_sim, 252 * T))
+sr_est = r.mean(axis=1) / r.std(axis=1, ddof=1) * np.sqrt(252)
+print(f"Sharpe real 1.0; estimado medio {sr_est.mean():.2f}, "
+      f"desviación típica {sr_est.std():.2f}")
+s = SR_real / np.sqrt(252)                         # Sharpe diario
+ee = np.sqrt((1 + 0.5 * s**2) / (252 * T)) * np.sqrt(252)
+print(f"fórmula de Lo anualizada: {ee:.2f}   "
+      f"(1/sqrt(T) = {1 / np.sqrt(T):.2f})")
+print(f"P(Sharpe estimado < 0) = {(sr_est < 0).mean():.1%}")
+\end{python}
+
+\begin{aviso}
+Con colas gruesas o autocorrelación, el error estándar del Sharpe es aún mayor que el de la
+fórmula. Y el Sharpe de una estrategia que vende opciones (capítulo~\ref{cap:opciones}) puede ser
+altísimo durante años, hasta el día en que ocurre el evento que no estaba en la muestra.
+\end{aviso}
+
+\section{Caídas desde máximos}
+
+\begin{definicion}[drawdown]
+La \textbf{caída desde máximos} (\emph{drawdown}) en el instante $t$ es la pérdida relativa desde
+el máximo valor alcanzado hasta entonces:
+$\mathrm{DD}_t = V_t/\max_{s\le t}V_s - 1$. La \textbf{máxima caída} es el mínimo de esa serie; su
+\textbf{duración}, el tiempo que se tarda en recuperar el máximo anterior.
+\end{definicion}
+
+Es la medida de riesgo que mejor entiende cualquier inversor, porque describe lo que se siente: ver
+cómo el capital cae un $30\,\%$ desde su máximo y tarda tres años en recuperarse. La
+figura~\ref{fig:c44-drawdown} muestra una curva de capital y su serie de caídas.
+
+\begin{python}
+def drawdowns(valor):
+    maximo = np.maximum.accumulate(valor)
+    dd = valor / maximo - 1
+    # duración: días consecutivos por debajo del máximo
+    dur, actual = 0, 0
+    for x in dd:
+        actual = actual + 1 if x < 0 else 0
+        dur = max(dur, actual)
+    return dd.min(), dur
+
+r1 = rng.normal(0.5 * 0.15 / 252, 0.15 / np.sqrt(252), 252 * 10)  # SR 0.5
+max_dd, dur = drawdowns(np.cumprod(1 + r1))
+print(f"máxima caída: {max_dd:.1%}; duración máxima: {dur} días "
+      f"({dur / 252:.1f} años)")
+\end{python}
+
+\figura{c44-drawdown}{Arriba: valor de una estrategia simulada con Sharpe 0.5 y volatilidad del
+$15\,\%$ durante diez años (escala logarítmica). Abajo: su caída desde el máximo. Incluso una
+estrategia con ventaja real pasa largos periodos por debajo de su máximo.}
+
+\section{Las caídas son peores de lo que parece}
+
+La máxima caída de una historia concreta es un único valor extremo, y por tanto muy ruidoso: la
+siguiente década puede traer una caída mucho mayor que la peor observada. Simular muchas historias
+con los mismos parámetros da una idea de qué esperar:
+
+\begin{python}
+caidas = []
+for _ in range(2000):
+    x = rng.normal(0.5 * 0.15 / 252, 0.15 / np.sqrt(252), 252 * 10)
+    caidas.append(drawdowns(np.cumprod(1 + x))[0])
+print("máxima caída en 10 años, percentiles 50/90/99:",
+      np.round(np.percentile(caidas, [50, 10, 1]), 3))
+\end{python}
+
+\begin{clave}
+La ratio de Sharpe es rentabilidad por unidad de riesgo, y su error estándar anual es
+aproximadamente $1/\sqrt T$ con $T$ años de datos: hacen falta muchos años para distinguirla de cero. La máxima caída
+describe el dolor del inversor, pero es un solo dato extremo: compárala con la distribución que
+producen simulaciones con los mismos parámetros.
+\end{clave}

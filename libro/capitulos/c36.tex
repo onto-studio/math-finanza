@@ -1,0 +1,100 @@
+\chapter{La ecuación del calor}
+\label{cap:calor}
+\idcap{c36}
+
+Joseph Fourier escribió en 1822 la ecuación que describe cómo se reparte el calor en una barra de
+metal. Es la misma ecuación que describe cómo se difunde una gota de tinta, y la misma que, con un
+cambio de variables, da el precio de una opción. Este capítulo la presenta y la resuelve
+numéricamente.
+
+\section{La ecuación}
+
+\begin{definicion}[ecuación del calor]
+La \textbf{ecuación del calor} (o de difusión) en una dimensión es
+\[ \frac{\partial u}{\partial t} = D\,\frac{\partial^2 u}{\partial x^2}, \]
+donde $u(x,t)$ es la temperatura (o la concentración) en la posición $x$ y el instante $t$, y $D$
+es el coeficiente de difusión.
+\end{definicion}
+
+Los símbolos $\partial$ indican \textbf{derivadas parciales}: $\partial u/\partial t$ es la
+derivada respecto al tiempo dejando fija la posición. La ecuación dice algo muy intuitivo: la
+temperatura de un punto aumenta si su entorno está, en promedio, más caliente que él. La segunda
+derivada $\partial^2u/\partial x^2$ mide exactamente eso: es positiva donde la curva de temperatura
+es convexa (un valle) y negativa donde es cóncava (un pico). Los picos se aplanan y los valles se
+rellenan.
+
+\section{La solución fundamental}
+
+Si en el instante $0$ todo el calor está concentrado en un punto, la solución es una campana de
+Gauss que se ensancha:
+\[ u(x,t) = \frac{1}{\sqrt{4\pi Dt}}\exp\!\Big(-\frac{x^2}{4Dt}\Big), \]
+es decir, la densidad de una normal con media $0$ y varianza $2Dt$. Es la misma ley de Einstein
+del capítulo~\ref{cap:difusion}. No es casualidad: \textbf{la densidad de probabilidad de una
+partícula browniana satisface la ecuación del calor}. La ecuación describe a la vez el calor que
+se reparte y la probabilidad que se dispersa (figura~\ref{fig:c36-calor}).
+
+\figura[0.78]{c36-calor}{Solución de la ecuación del calor partiendo de una concentración inicial
+estrecha: perfiles en distintos instantes calculados por diferencias finitas (líneas) y la
+solución gaussiana exacta (puntos). El área bajo cada curva se conserva.}
+
+\section{Resolverla numéricamente: diferencias finitas}
+
+Para resolver la ecuación con un ordenador sustituimos las derivadas por diferencias en una malla
+de puntos separados $\Delta x$ en el espacio y $\Delta t$ en el tiempo:
+\[ \frac{u_i^{n+1}-u_i^n}{\Delta t} = D\,\frac{u_{i+1}^n - 2u_i^n + u_{i-1}^n}{(\Delta x)^2}, \]
+donde $u_i^n$ es la aproximación de $u$ en el punto $i$ y el paso de tiempo $n$. Despejando
+$u_i^{n+1}$ obtenemos una regla para avanzar en el tiempo. La segunda derivada se aproxima con la
+diferencia de las diferencias: compara cada punto con la media de sus dos vecinos.
+
+\begin{python}
+import numpy as np
+
+D, L, nx = 1.0, 10.0, 401
+x = np.linspace(-L, L, nx)
+dx = x[1] - x[0]
+dt = 0.4 * dx**2 / D            # condición de estabilidad: <= 0.5
+t0 = 0.05                       # partimos de una gaussiana estrecha
+u = np.exp(-x**2 / (4 * D * t0)) / np.sqrt(4 * np.pi * D * t0)
+
+t = t0
+while t < 1.0 - 1e-12:
+    lap = u[2:] - 2 * u[1:-1] + u[:-2]     # segunda diferencia
+    u[1:-1] = u[1:-1] + D * dt / dx**2 * lap
+    t += dt
+exacta = np.exp(-x**2 / (4 * D * t)) / np.sqrt(4 * np.pi * D * t)
+print(f"t = {t:.4f}; error máximo {np.abs(u - exacta).max():.2e}")
+print(f"área bajo la curva: {(u * dx).sum():.5f}")
+\end{python}
+
+Observa la línea que define \py{dt}. El esquema solo es estable si
+$D\,\Delta t/(\Delta x)^2\le\tfrac12$. Si no se cumple, los errores de redondeo crecen
+exponencialmente y la solución explota en oscilaciones absurdas:
+
+\begin{python}
+u = np.exp(-x**2 / (4 * D * t0)) / np.sqrt(4 * np.pi * D * t0)
+dt_malo = 0.6 * dx**2 / D       # viola la condición
+for _ in range(200):
+    lap = u[2:] - 2 * u[1:-1] + u[:-2]
+    u[1:-1] = u[1:-1] + D * dt_malo / dx**2 * lap
+print(f"con dt inestable, máximo |u| tras 200 pasos: {np.abs(u).max():.2e}")
+\end{python}
+
+\begin{aviso}
+Un esquema numérico inestable no da un error: da números. A veces enormes y evidentes, como aquí;
+otras, con pocos pasos, simplemente incorrectos. Comprueba siempre una solución numérica contra un
+caso con solución exacta conocida.
+\end{aviso}
+
+\section{Por qué importa en finanzas}
+
+Muchos problemas de valoración se reducen a ecuaciones en derivadas parciales parecidas a esta, y
+las diferencias finitas son uno de los métodos estándar para resolverlas cuando no hay fórmula
+cerrada (por ejemplo, para opciones americanas). En el capítulo siguiente veremos que la ecuación
+de Black-Scholes es, tras un cambio de variables, exactamente la ecuación del calor.
+
+\begin{clave}
+La ecuación del calor dice que los picos se aplanan y los valles se rellenan a un ritmo dado por la
+curvatura. Su solución fundamental es una normal de varianza $2Dt$: la densidad de una partícula
+browniana. Numéricamente se resuelve con diferencias finitas, respetando la condición de
+estabilidad.
+\end{clave}

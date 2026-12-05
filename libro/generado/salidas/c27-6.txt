@@ -1,0 +1,6 @@
+1   -0.0405
+2   -0.0112
+3    0.0750
+4   -0.0495
+dtype: float64
+rentabilidad del año: 9.93%

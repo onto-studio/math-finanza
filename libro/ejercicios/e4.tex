@@ -1,0 +1,56 @@
+\capejercicios{IV}
+
+Una exposición completa del cálculo estocástico detrás de estos capítulos está en
+\cite{shreve2004}; la perspectiva de un físico sobre los mercados, en \cite{mantegna2000}.
+
+\ejercicio{Paseo aleatorio}
+Un paseo da 100 pasos de $\pm1$ con igual probabilidad. ¿Cuál es la desviación típica de la
+posición final? Usando la aproximación normal, ¿qué probabilidad hay de terminar a más de 20 pasos
+del origen? (Capítulo~\ref{cap:paseo}.)
+
+\ejercicio{La raíz del tiempo}
+Una acción tiene una volatilidad anual del $20\,\%$. ¿Cuál es su volatilidad a tres meses? ¿Y
+diaria? (Capítulo~\ref{cap:difusion}.)
+
+\ejercicio{Media y mediana del movimiento browniano geométrico}
+Con $S_0=100$, $\mu=8\,\%$ y $\sigma=20\,\%$, ¿cuál es el precio mediano dentro de un año? ¿Y el
+esperado? (Capítulo~\ref{cap:mbg}.)
+
+\ejercicio{Black-Scholes a mano}
+Calcula el precio de una call europea con $S=K=100$, $r=3\,\%$, $\sigma=20\,\%$ y $T=1$. Comprueba
+la put con la paridad. (Capítulo~\ref{cap:bs}.)
+
+\ejercicio{Precisión de Monte Carlo}
+Con 10\,000 simulaciones el error estándar de un precio es $0.10$. ¿Cuántas simulaciones hacen
+falta para bajarlo a $0.01$? (Capítulo~\ref{cap:montecarlo}.)
+
+\ejercicio{Kelly}
+Una apuesta paga lo apostado con probabilidad $0.55$ y pierde lo apostado con probabilidad $0.45$.
+¿Qué fracción recomienda Kelly y cuál es la tasa de crecimiento? ¿Qué pasa si apuestas el doble?
+(Capítulo~\ref{cap:kelly}.)
+
+\ejercicio{Marčenko-Pastur}
+Con 100 activos y 500 días de datos sin ninguna correlación real, ¿entre qué valores caen los
+valores propios de la matriz de correlación? (Capítulo~\ref{cap:matrices}.)
+
+\section*{Soluciones}
+
+\solucion{1} $\sqrt{100}=10$ pasos. Más de 20 pasos es más de dos desviaciones típicas:
+$P\approx4.6\,\%$.
+
+\solucion{2} $20\,\%\sqrt{0.25}=10\,\%$; diaria, $20\,\%/\sqrt{252}=1.26\,\%$.
+
+\solucion{3} Mediana: $100\,e^{(\mu-\sigma^2/2)T}=100\,e^{0.06}=106.18$. Esperanza:
+$100\,e^{\mu T}=108.33$.
+
+\solucion{4} $d_1=(\ln1+0.03+0.02)/0.2=0.25$, $d_2=0.05$. $C=100\,\Phi(0.25)-100\,e^{-0.03}\,
+\Phi(0.05)=9.41$. Put: $P=C-(S-Ke^{-rT})=9.41-2.96=6.46$.
+
+\solucion{5} El error cae como $1/\sqrt N$: dividirlo por 10 exige multiplicar $N$ por 100, es
+decir, un millón de simulaciones.
+
+\solucion{6} $f^*=p-q=0.10$. Crecimiento: $0.55\ln1.1+0.45\ln0.9=0.0050$ por apuesta. Con
+$f=0.20$: $0.55\ln1.2+0.45\ln0.8=-0.0001$: apostar el doble de Kelly anula el crecimiento.
+
+\solucion{7} $q=100/500=0.2$; $\lambda_\pm=(1\pm\sqrt{0.2})^2$, es decir, entre $0.31$ y $2.09$.
+Cualquier valor propio dentro de ese intervalo es indistinguible del ruido.

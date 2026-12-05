@@ -1,0 +1,2 @@
+W_1: media +0.0131, varianza 1.0251
+suma de dW^2 en [0,1]: 0.9994

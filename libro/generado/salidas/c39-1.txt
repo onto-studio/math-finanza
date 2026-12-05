@@ -1,0 +1,4 @@
+f = 0.05: capital mediano x     42.63, P(perder) = 0.7%
+f = 0.10: capital mediano x    149.66, P(perder) = 5.5%
+f = 0.20: capital mediano x      0.87, P(perder) = 50.8%
+f = 0.30: capital mediano x      0.00, P(perder) = 95.1%

@@ -1,0 +1,14 @@
+              ACME    BETA
+2024-01-02  0.0100  0.0100
+2024-01-03 -0.0149 -0.0059
+2024-01-04  0.0251 -0.0080
+2024-01-05  0.0147  0.0221
+2024-01-08 -0.0048  0.0059
+media diaria por activo:
+ ACME    0.00603
+BETA    0.00481
+dtype: float64
+volatilidad anualizada:
+ ACME    0.2522
+BETA    0.1953
+dtype: float64

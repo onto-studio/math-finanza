@@ -1,0 +1,105 @@
+\chapter{Aleatoriedad reproducible: semillas y generadores}
+\label{cap:azar}
+\idcap{c31}
+
+Todo este libro usa números aleatorios: para simular precios, para Monte Carlo, para el bootstrap.
+Un ordenador no produce azar verdadero sino números \emph{pseudoaleatorios}: una secuencia
+determinista que parece aleatoria. Eso, bien usado, es una ventaja enorme: permite que cualquiera
+reproduzca exactamente tus resultados.
+
+\section{Generadores y semillas}
+
+\begin{definicion}[semilla]
+Un \textbf{generador de números pseudoaleatorios} produce una secuencia determinada por un número
+inicial llamado \textbf{semilla}. La misma semilla produce siempre la misma secuencia.
+\end{definicion}
+
+En NumPy, la forma moderna es crear un generador,
+\py{np.random.default\_rng(semilla)}, y pedirle
+números a él:
+
+\begin{python}
+import numpy as np
+
+rng = np.random.default_rng(42)
+print(rng.normal(size=3))
+rng = np.random.default_rng(42)          # misma semilla...
+print(rng.normal(size=3))                # ...mismos números
+print(np.random.default_rng(43).normal(size=3))   # otra semilla
+\end{python}
+
+\begin{aviso}
+Evita la interfaz antigua \py{np.random.seed(42)} seguida de \py{np.random.normal(...)}: usa un
+estado global compartido por todo el programa, de modo que cualquier función que consuma números
+aleatorios en cualquier sitio cambia los resultados de todas las demás. Pasa el generador como
+argumento a tus funciones.
+\end{aviso}
+
+\section{Pasar el generador, no la semilla global}
+
+\begin{python}
+def simular_precios(n, mu, sigma, rng):
+    r = rng.normal(mu, sigma, n)
+    return 100 * np.exp(np.cumsum(r))
+
+rng = np.random.default_rng(7)
+a = simular_precios(5, 0, 0.01, rng)
+b = simular_precios(5, 0, 0.01, rng)     # continúa la secuencia: distinto
+print(np.round(a, 2))
+print(np.round(b, 2))
+\end{python}
+
+Para simulaciones en paralelo, o cuando distintas partes de un programa necesitan secuencias
+independientes, \py{np.random.SeedSequence(semilla).spawn(k)} genera $k$ semillas hijas cuyas
+secuencias no se solapan.
+
+\section{Una semilla es una muestra}
+
+Aquí está el error conceptual. Fijar la semilla hace que el resultado sea reproducible, pero no lo
+hace \emph{representativo}. Una simulación con una semilla es una muestra de tamaño uno de todos
+los resultados posibles. La figura~\ref{fig:c31-semillas} muestra la misma estrategia, sin ninguna
+ventaja, simulada con cinco semillas distintas.
+
+\figura[0.78]{c31-semillas}{Valor de una estrategia con rentabilidad esperada cero y volatilidad
+del $15\,\%$ durante diez años, con cinco semillas distintas. Según la semilla, la estrategia
+«gana» o «pierde» más de un $50\,\%$. Ninguna de esas historias dice nada sobre la estrategia.}
+
+\begin{python}
+finales = []
+for semilla in range(1000):
+    rng = np.random.default_rng(semilla)
+    r = rng.normal(0, 0.15 / np.sqrt(252), 2520)     # 10 años, media 0
+    finales.append(np.exp(r.sum()))
+finales = np.array(finales)
+print(f"semilla 0: valor final {finales[0]:.2f}")
+print(f"percentiles 5/50/95 sobre 1000 semillas: "
+      f"{np.percentile(finales, [5, 50, 95]).round(2)}")
+\end{python}
+
+\begin{aviso}[Buscar semillas]
+Si pruebas semillas hasta encontrar una con un resultado bonito y publicas solo esa, has cometido
+el error de las comparaciones múltiples (capítulo~\ref{cap:contrastes}) con un disfraz técnico.
+Fija la semilla \emph{antes} de mirar los resultados y, siempre que puedas, informa de la
+distribución sobre muchas semillas.
+\end{aviso}
+
+\section{Reproducibilidad completa}
+
+La semilla no basta para reproducir un resultado al bit: también importan las versiones de las
+bibliotecas, el orden de las operaciones y, en ocasiones, el hardware. Los generadores de NumPy
+garantizan la misma secuencia de números uniformes entre versiones, pero no siempre la misma
+transformación a otras distribuciones. Por eso los cuadernos de este libro indican las bibliotecas
+que usan, y conviene anotar sus versiones junto a cualquier resultado importante:
+
+\begin{python}
+import sys, scipy, pandas, matplotlib
+print("Python", sys.version.split()[0])
+for m in (np, scipy, pandas, matplotlib):
+    print(f"{m.__name__:10s} {m.__version__}")
+\end{python}
+
+\begin{clave}
+Crea un generador con \py{default\_rng(semilla)} y pásalo a las funciones. La semilla hace el
+resultado reproducible, no representativo: informa de la distribución sobre muchas semillas y
+nunca elijas la semilla después de ver el resultado.
+\end{clave}

@@ -1,0 +1,14 @@
+# Auxiliares de LaTeX
+libro/*.aux
+libro/*.log
+libro/*.toc
+libro/*.out
+libro/*.fls
+libro/*.fdb_latexmk
+libro/*.xdv
+libro/*.synctex.gz
+libro/main.pdf
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

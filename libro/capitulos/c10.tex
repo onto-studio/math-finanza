@@ -1,0 +1,120 @@
+\chapter{Derivados I: contratos a plazo y futuros}
+\label{cap:futuros}
+\idcap{c10}
+
+Un \emph{derivado} es un contrato cuyo valor depende del precio de otro activo, llamado
+\emph{subyacente}. Los más sencillos son los contratos a plazo y los futuros, que permiten fijar
+hoy el precio de una compraventa futura. Con ellos aparece el argumento más poderoso de las
+finanzas cuantitativas: la ausencia de arbitraje.
+
+\section{Contratos a plazo}
+
+\begin{definicion}[contrato a plazo]
+Un \textbf{contrato a plazo} (\emph{forward}) es un acuerdo para comprar o vender un activo en
+una fecha futura $T$ a un precio $F$ fijado hoy. Quien se compromete a comprar tiene una
+\textbf{posición larga}; quien se compromete a vender, una \textbf{posición corta}. Firmar el
+contrato no cuesta nada.
+\end{definicion}
+
+Al vencimiento, la posición larga paga $F$ y recibe un activo que vale $S_T$, de modo que gana
+\[ \text{resultado del largo} = S_T - F, \qquad \text{resultado del corto} = F - S_T. \]
+Ambos resultados suman cero: lo que gana uno lo pierde el otro. La
+figura~\ref{fig:c10-forward} muestra estas dos rectas.
+
+\figura{c10-forward}{Resultado al vencimiento de un contrato a plazo con precio pactado $F=100$,
+en función del precio del subyacente $S_T$. El largo gana si el precio sube por encima de $F$; el
+corto, si baja. El resultado es lineal y no tiene límite en ninguno de los dos lados.}
+
+¿Para qué sirve? Un fabricante de pan que necesitará trigo dentro de seis meses puede fijar hoy
+su precio y eliminar el riesgo de que suba: es una \textbf{cobertura}. Un especulador que cree que
+el trigo subirá puede tomar la posición larga sin desembolsar nada.
+
+\section{El precio a plazo: un argumento de no arbitraje}
+
+¿Qué precio $F$ es justo? Sorprendentemente, no depende de lo que la gente espere que valga el
+activo en $T$.
+
+\begin{definicion}[arbitraje]
+Un \textbf{arbitraje} es una estrategia que no cuesta nada, no puede perder dinero en ningún
+escenario y gana dinero en alguno. En un mercado que funcione, los arbitrajes no duran: en cuanto
+aparecen, alguien los aprovecha y los precios se ajustan hasta eliminarlos.
+\end{definicion}
+
+Considera un activo que hoy vale $S_0$, no paga dividendos, y un tipo de interés continuo $r$.
+Hay dos formas de tener el activo en la fecha $T$:
+\begin{enumerate}
+\item Comprarlo hoy con dinero prestado: debes $S_0e^{rT}$ en $T$.
+\item Firmar un contrato a plazo: pagas $F$ en $T$.
+\end{enumerate}
+Ambas acaban igual (tienes el activo en $T$ y debes una cantidad fija), así que deben costar lo
+mismo:
+\[ F = S_0\,e^{rT}. \]
+Si $F$ fuera mayor, cualquiera podría pedir prestado, comprar el activo y venderlo a plazo,
+embolsándose $F - S_0e^{rT}$ sin riesgo. Si fuera menor, haría lo contrario. Si el activo paga
+dividendos a una tasa continua $q$ (o tiene un coste de almacenamiento negativo como ese), la
+fórmula se convierte en $F = S_0e^{(r-q)T}$.
+
+\begin{python}
+import math
+
+S0, r, q, T = 100.0, 0.04, 0.01, 0.5
+F_justo = S0 * math.exp((r - q) * T)
+print(f"Precio a plazo justo: {F_justo:.4f}")
+
+# Si el mercado cotiza F = 103, ¿hay arbitraje?
+F_mercado = 103.0
+# Pido prestado S0, compro el activo (que rinde q) y lo vendo a plazo
+# Por cada acción comprada hoy tendré exp(q*T) acciones en T
+acciones = math.exp(q * T)
+ganancia = F_mercado * acciones - S0 * math.exp(r * T)
+print(f"Ganancia sin riesgo en T por acción comprada: {ganancia:.4f}")
+\end{python}
+
+\begin{clave}
+El argumento de no arbitraje no necesita ninguna opinión sobre el futuro: solo exige que dos
+estrategias con el mismo resultado en todos los escenarios tengan el mismo precio hoy. Es el mismo
+argumento que, con más matemáticas, conduce a la fórmula de Black-Scholes en el
+capítulo~\ref{cap:bs}.
+\end{clave}
+
+\section{Futuros: contratos a plazo estandarizados}
+
+Un contrato a plazo entre dos partes tiene un problema: si el precio se mueve mucho, el perdedor
+puede no pagar. Los \textbf{futuros} resuelven este problema.
+
+\begin{definicion}[futuro]
+Un \textbf{futuro} es un contrato a plazo estandarizado (subyacente, tamaño y vencimiento fijos)
+que se negocia en un mercado organizado. Una \textbf{cámara de compensación} se interpone entre
+comprador y vendedor, exige a ambos un depósito de garantía (\emph{margen}) y liquida
+diariamente las pérdidas y ganancias según el precio del día (\emph{marcado a mercado}).
+\end{definicion}
+
+\begin{ejemplo}
+Compras un futuro sobre un índice a 4000 puntos, con un multiplicador de 10 euros por punto: el
+contrato representa $40\,000$ euros de exposición. La cámara te pide un margen de 4000 euros. Si
+al día siguiente el futuro cotiza a 3950, pierdes $50\times10 = 500$ euros, que se cargan en tu
+cuenta de margen ese mismo día. Si el saldo baja de cierto nivel, recibirás una \emph{llamada de
+margen}: aportar más dinero o ver cerrada tu posición.
+\end{ejemplo}
+
+\section{Apalancamiento}
+
+En el ejemplo, con 4000 euros controlas una exposición de 40\,000: un apalancamiento de 10 a 1.
+Una caída del índice del $10\,\%$ te hace perder el $100\,\%$ del margen. El apalancamiento no
+cambia la rentabilidad esperada por unidad de riesgo, pero multiplica las dos, y con ello la
+probabilidad de perderlo todo antes de que la apuesta tenga tiempo de salir bien. Cuánto
+apalancamiento es razonable es exactamente la pregunta que responde el criterio de Kelly
+(capítulo~\ref{cap:kelly}).
+
+\begin{aviso}
+Los precios de futuros de vencimientos sucesivos no forman una serie continua. Para estudiar
+periodos largos hay que «empalmar» contratos, y el salto entre el que vence y el siguiente no es
+una rentabilidad. Una serie continua de futuros mal construida tiene saltos falsos, como un precio
+sin ajustar por splits (capítulo~\ref{cap:datos}).
+\end{aviso}
+
+\begin{clave}
+Un contrato a plazo fija hoy el precio de una compraventa futura. Su precio justo,
+$F=S_0e^{(r-q)T}$, se deduce sin opiniones, por ausencia de arbitraje. Los futuros añaden una
+cámara de compensación, márgenes y liquidación diaria, y permiten un apalancamiento elevado.
+\end{clave}

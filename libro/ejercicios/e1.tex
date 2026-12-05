@@ -1,0 +1,67 @@
+\capejercicios{I}
+
+Resuélvelos con lápiz, papel y, si quieres, una calculadora o Python. Las soluciones están al final
+del capítulo. Para profundizar en los derivados, el manual de referencia es \cite{hull2017}.
+
+\ejercicio{Interés compuesto}
+Inviertes 1000 euros al $5\,\%$ anual durante diez años. ¿Cuánto tienes al final con capitalización
+anual, mensual y continua? (Capítulo~\ref{cap:interes}.)
+
+\ejercicio{Precio de un bono}
+Un bono a tres años paga un cupón anual del $4\,\%$ sobre un nominal de 100. Calcula su precio si la
+rentabilidad exigida es del $5\,\%$, y después si es del $4\,\%$. ¿Por qué en el segundo caso el
+precio es exactamente 100? (Capítulo~\ref{cap:bonos}.)
+
+\ejercicio{Rentabilidades que engañan}
+Una acción pasa de 100 a 150 y luego vuelve a 100. Calcula las dos rentabilidades simples, su media
+aritmética y las dos rentabilidades logarítmicas. ¿Cuál de las dos medias describe lo que le pasó
+al inversor? (Capítulo~\ref{cap:rentabilidades}.)
+
+\ejercicio{Horquilla}
+El mejor precio de compra en el libro de órdenes es 99.98 y el mejor de venta, 100.02. ¿Cuál es el
+precio medio y la horquilla en puntos básicos? Si compras 1000 acciones a mercado y las valoras al
+precio medio, ¿cuánto has pagado de más? (Capítulos~\ref{cap:libro} y~\ref{cap:costes}.)
+
+\ejercicio{Costes y rotación}
+Una estrategia gana un $5\,\%$ anual bruto y rota su cartera 20 veces al año. ¿Qué rentabilidad neta
+obtiene si cada operación cuesta 10 puntos básicos? ¿Y si cuesta 25? (Capítulo~\ref{cap:costes}.)
+
+\ejercicio{Precio a plazo}
+Una acción cotiza a 100, el tipo de interés continuo es del $3\,\%$ y faltan un año para el
+vencimiento. Calcula el precio a plazo sin dividendos y con una rentabilidad por dividendo continua
+del $2\,\%$. (Capítulo~\ref{cap:futuros}.)
+
+\ejercicio{Paridad put-call}
+Con $S=100$, $K=100$, $r=3\,\%$ continuo y $T=1$ año, ¿cuánto debe valer $C-P$, la diferencia entre
+la call y la put europeas? (Capítulo~\ref{cap:opciones}.)
+
+\ejercicio{Supervivientes}
+Un estudio toma las acciones que hoy forman parte de un índice y calcula cuánto habrían rendido en
+los últimos veinte años. ¿En qué dirección está sesgado el resultado y por qué?
+(Capítulo~\ref{cap:datos}.)
+
+\section*{Soluciones}
+
+\solucion{1} Anual: $1000\cdot1.05^{10}=1628.89$. Mensual: $1000\,(1+0.05/12)^{120}=1647.01$.
+Continua: $1000\,e^{0.5}=1648.72$. La frecuencia importa poco a partir de la mensual.
+
+\solucion{2} Al $5\,\%$: $4/1.05+4/1.05^2+104/1.05^3=97.28$. Al $4\,\%$: exactamente $100$. Cuando
+la rentabilidad exigida coincide con el cupón, el bono paga justo lo que se le pide y cotiza a la
+par; si se exige más, el precio baja.
+
+\solucion{3} Simples: $+50\,\%$ y $-33.3\,\%$; su media aritmética es $+8.3\,\%$, aunque el inversor
+no ha ganado nada. Logarítmicas: $\ln1.5=+0.405$ y $\ln(2/3)=-0.405$; suman cero, que es lo que
+ocurrió. Las logarítmicas se suman en el tiempo; las simples, no.
+
+\solucion{4} Precio medio 100; horquilla $0.04/100=4$ pb. Comprar a mercado cuesta 100.02, dos
+céntimos más que el precio medio: $0.02\cdot1000=20$ euros, media horquilla.
+
+\solucion{5} Coste anual $=$ rotación $\times$ coste por operación: $20\times0.10\,\%=2\,\%$, neto
+$3\,\%$. Con 25 pb, $20\times0.25\,\%=5\,\%$: la estrategia no gana nada.
+
+\solucion{6} $F=100\,e^{0.03}=103.05$. Con dividendo: $F=100\,e^{0.03-0.02}=101.01$.
+
+\solucion{7} $C-P=S-Ke^{-rT}=100-100\,e^{-0.03}=2.96$. Si no se cumple, hay arbitraje.
+
+\solucion{8} Hacia arriba. Las acciones que hoy están en el índice son las que sobrevivieron y
+crecieron; las que quebraron o salieron por caer quedan fuera del cálculo, y eran las peores.

@@ -1,0 +1,2 @@
+Sharpe en 200 paseos aleatorios: media -0.09, percentil 95 0.27
+fracción de paseos que superan 0.53: 1.0%

@@ -1,0 +1,2 @@
+con anticipación  Sharpe anual = 10.95
+correcta          Sharpe anual = -0.24

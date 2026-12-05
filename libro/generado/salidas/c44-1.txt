@@ -1,0 +1,3 @@
+Sharpe real 1.0; estimado medio 1.01, desviación típica 0.44
+fórmula de Lo anualizada: 0.45   (1/sqrt(T) = 0.45)
+P(Sharpe estimado < 0) = 1.0%

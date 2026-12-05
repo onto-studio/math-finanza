@@ -1,0 +1,2 @@
+delta numérica 0.63683   N(d1) = 0.63683
+gamma numérica 0.01876

@@ -1,0 +1,115 @@
+\chapter{Información y el criterio de Kelly}
+\label{cap:kelly}
+\idcap{c39}
+
+En 1956 John Kelly, un físico de los Laboratorios Bell, se preguntó cuánto debería apostar un
+jugador que tiene información privilegiada, aunque imperfecta, sobre el resultado de una carrera
+\cite{kelly1956}. Su respuesta, construida sobre la teoría de la información de Shannon
+\cite{shannon1948}, es hoy la base de la gestión del tamaño de las posiciones
+\cite{cover2006,poundstone2005}.
+
+\section{El problema}
+
+Una moneda sale cara con probabilidad $p>1/2$. Apuestas una fracción $f$ de tu capital: si sale
+cara ganas lo apostado, si sale cruz lo pierdes. ¿Qué $f$ elegir?
+
+Si maximizas la ganancia esperada de cada apuesta, la respuesta es $f=1$: apostarlo todo, porque
+la esperanza es positiva. Pero con $f=1$ la primera cruz te arruina, y la probabilidad de no ver
+ninguna cruz en $n$ tiradas es $p^n\to0$. Ya vimos en el capítulo~\ref{cap:probabilidad} que lo
+que importa para quien apuesta repetidamente no es la esperanza de la riqueza, sino la del
+logaritmo.
+
+\section{Maximizar el crecimiento}
+
+Tras $n$ apuestas con $k$ caras, el capital es $C_n = C_0(1+f)^k(1-f)^{n-k}$. Su tasa de
+crecimiento por apuesta es
+\[ \frac1n\log\frac{C_n}{C_0} = \frac kn\log(1+f) + \frac{n-k}{n}\log(1-f)
+   \;\longrightarrow\; g(f) = p\log(1+f) + q\log(1-f), \]
+con $q=1-p$, por la ley de los grandes números. Derivando e igualando a cero
+(capítulo~\ref{cap:optimizacion}):
+\[ \frac{p}{1+f} - \frac{q}{1-f} = 0 \;\Longrightarrow\; \boxed{f^* = p - q}. \]
+
+\begin{definicion}[criterio de Kelly]
+El \textbf{criterio de Kelly} elige la fracción del capital que maximiza la tasa de crecimiento
+esperada del logaritmo de la riqueza. Para una apuesta a la par con probabilidad de ganar $p$, la
+fracción óptima es $f^*=p-q=2p-1$.
+\end{definicion}
+
+\begin{ejemplo}
+Con $p=0.55$, Kelly apuesta el $10\,\%$ del capital. La tasa de crecimiento es
+$g(0.1) = 0.55\log1.1+0.45\log0.9\approx0.00501$ por apuesta. Con mil apuestas, el capital típico
+se multiplica por $e^{5.01}\approx150$.
+\end{ejemplo}
+
+La figura~\ref{fig:c39-kelly} muestra $g(f)$. Tiene tres rasgos fundamentales: un máximo en $f^*$;
+una zona a la derecha en que apostar más \emph{reduce} el crecimiento; y un punto, $f\approx2f^*$,
+a partir del cual el crecimiento es negativo y la ruina es segura a largo plazo, pese a que cada
+apuesta tiene esperanza positiva.
+
+\figura[0.78]{c39-kelly}{Tasa de crecimiento por apuesta en función de la fracción apostada, para
+$p=0.55$. El máximo está en la fracción de Kelly $f^*=0.10$. Apostar el doble de Kelly da un
+crecimiento aproximadamente nulo, y apostar más, negativo.}
+
+\begin{python}
+import numpy as np
+
+p, n_apuestas, n_jugadores = 0.55, 1000, 10_000
+rng = np.random.default_rng(39)
+caras = rng.random((n_jugadores, n_apuestas)) < p
+for f in [0.05, 0.10, 0.20, 0.30]:
+    log_c = np.where(caras, np.log1p(f), np.log1p(-f)).sum(axis=1)
+    print(f"f = {f:.2f}: capital mediano x{np.exp(np.median(log_c)):10.2f}, "
+          f"P(perder) = {(log_c < 0).mean():.1%}")
+\end{python}
+
+\section{Kelly en los mercados}
+
+Para una inversión con rentabilidad esperada en exceso $\mu-r$ y volatilidad $\sigma$, con
+rentabilidades aproximadamente normales, la tasa de crecimiento al invertir una fracción $f$ es,
+por la aproximación de Taylor del capítulo~\ref{cap:calculo},
+$g(f) \approx r + f(\mu-r) - \tfrac12 f^2\sigma^2$, y su máximo está en
+\[ f^* = \frac{\mu-r}{\sigma^2}, \qquad g(f^*) = r + \frac12\,\mathrm{SR}^2, \]
+donde $\mathrm{SR}=(\mu-r)/\sigma$ es la ratio de Sharpe. La fracción de Kelly puede ser mayor que
+1, lo que indica apalancamiento.
+
+\begin{ejemplo}
+Un índice con $\mu-r=5\,\%$ y $\sigma=20\,\%$ tiene $f^*=0.05/0.04=1.25$: Kelly invertiría el
+$125\,\%$ del capital. Pero si el verdadero exceso de rentabilidad fuera del $2\,\%$, $f^*=0.5$, y
+apostar $1.25$ sería apostar más del doble de Kelly: crecimiento negativo.
+\end{ejemplo}
+
+\section{Por qué casi nadie apuesta Kelly completo}
+
+El ejemplo muestra el problema: $f^*$ depende de $\mu$, que es justo lo que peor se estima
+(capítulo~\ref{cap:estimacion}). Y el coste de equivocarse es asimétrico: apostar de menos reduce
+algo el crecimiento; apostar de más puede hacerlo negativo. Por eso en la práctica se usa una
+fracción de Kelly, típicamente la mitad. Con medio Kelly,
+$g(f^*/2) = r + \tfrac34\cdot\tfrac12\mathrm{SR}^2$: se conserva el $75\,\%$ del crecimiento con la
+mitad de volatilidad. Lo aplicaremos en el capítulo~\ref{cap:tamano}.
+
+\begin{aviso}
+Kelly maximiza el crecimiento a largo plazo, no el bienestar a corto. Incluso con parámetros
+perfectamente conocidos, una estrategia de Kelly completo tiene una probabilidad del $50\,\%$ de
+perder en algún momento la mitad de su capital. Pocas personas soportan eso.
+\end{aviso}
+
+\section{La conexión con la información}
+
+Kelly demostró que la tasa de crecimiento máxima de un jugador que recibe una señal imperfecta es
+igual a la cantidad de información, en el sentido de Shannon, que la señal contiene sobre el
+resultado. Para la moneda, $g(f^*) = \log2 - H(p)$, donde $H(p)=-p\log p-q\log q$ es la
+\textbf{entropía}: la incertidumbre de la moneda. Una moneda perfectamente predecible ($H=0$)
+duplica el capital en cada apuesta; una justa ($H=\log2$) no permite crecer.
+
+\begin{python}
+H = -(p * np.log(p) + (1 - p) * np.log(1 - p))
+f = 2 * p - 1
+g = p * np.log1p(f) + (1 - p) * np.log1p(-f)
+print(f"g(f*) = {g:.6f};  log 2 - H(p) = {np.log(2) - H:.6f}")
+\end{python}
+
+\begin{clave}
+Para quien invierte repetidamente lo que cuenta es el crecimiento del logaritmo de la riqueza. El
+criterio de Kelly lo maximiza: $f^*=p-q$ en apuestas, $f^*=(\mu-r)/\sigma^2$ en mercados. Apostar
+de más es mucho peor que apostar de menos, y como $\mu$ se estima mal, se usa una fracción de Kelly.
+\end{clave}

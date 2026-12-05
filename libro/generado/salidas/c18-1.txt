@@ -1,0 +1,2 @@
+significativas al 5%: 44 de 1000
+mejor Sharpe anual: 1.27 (t = 2.83)

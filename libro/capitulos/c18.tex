@@ -1,0 +1,124 @@
+\chapter{Contrastes de hipótesis y comparaciones múltiples}
+\label{cap:contrastes}
+\idcap{c18}
+
+¿Gana dinero esta estrategia o ha tenido suerte? Es la pregunta más importante de las finanzas
+cuantitativas, y la estadística tiene una herramienta para abordarla: el contraste de hipótesis.
+También tiene una trampa, las comparaciones múltiples, en la que cae casi todo el mundo.
+
+\section{La lógica del contraste}
+
+\begin{definicion}[hipótesis nula y p-valor]
+La \textbf{hipótesis nula} $H_0$ es la explicación aburrida: «la estrategia no tiene ventaja; su
+rentabilidad esperada es cero». El \textbf{p-valor} es la probabilidad de observar un resultado
+al menos tan extremo como el obtenido \emph{si $H_0$ fuera cierta}. Si el p-valor es menor que
+un umbral fijado de antemano (típicamente $0.05$), se \emph{rechaza} $H_0$ y se dice que el
+resultado es \emph{estadísticamente significativo}.
+\end{definicion}
+
+Para la media de unas rentabilidades se usa el \textbf{estadístico t}, que mide a cuántos errores
+estándar está la media observada del valor que predice $H_0$:
+\[ t = \frac{\bar x - 0}{\hat\sigma/\sqrt n}. \]
+Con muchos datos, bajo $H_0$, $t$ es aproximadamente normal estándar, así que $|t|>1.96$
+corresponde a un p-valor menor que $0.05$.
+
+\begin{aviso}
+El p-valor \emph{no} es la probabilidad de que la estrategia no funcione. Es la probabilidad de
+los datos suponiendo que no funciona. Confundir ambas cosas es el error más común en estadística.
+\end{aviso}
+
+\section{Dos tipos de error}
+
+Rechazar $H_0$ cuando es cierta es un \textbf{error de tipo I} (un falso positivo: creer que una
+estrategia funciona cuando no); el umbral $0.05$ es su probabilidad. No rechazarla cuando es falsa
+es un \textbf{error de tipo II} (descartar una estrategia buena). La \textbf{potencia} de un
+contraste es la probabilidad de detectar un efecto que existe. En finanzas la potencia suele ser
+baja, por lo que vimos en el capítulo~\ref{cap:estimacion}: las rentabilidades medias son
+pequeñas comparadas con su volatilidad.
+
+\section{El estadístico t de la ratio de Sharpe}
+
+La \textbf{ratio de Sharpe} de una estrategia es su rentabilidad media dividida por su
+volatilidad, ambas anualizadas \cite{sharpe1966,sharpe1994}; la estudiaremos a fondo en el
+capítulo~\ref{cap:sharpe}. Con $T$ años de datos, el estadístico t de la media es
+aproximadamente
+\[ t \approx \mathrm{SR}\,\sqrt{T}. \]
+Una estrategia con Sharpe de $0.5$ ---que sería excelente--- necesita $T=(1.96/0.5)^2\approx15$
+años de datos para ser significativa al $5\,\%$.
+
+\section{El problema de las comparaciones múltiples}
+
+Ahora el problema central. Supón que pruebas 100 estrategias, todas sin ninguna ventaja. Cada una
+tiene un $5\,\%$ de probabilidad de salir «significativa» por azar, así que esperas unas cinco
+falsas estrellas. Si solo publicas ---o solo te fijas en--- la mejor, has fabricado un
+descubrimiento a partir de ruido puro.
+
+\begin{python}
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(2024)
+n_estrategias, dias = 1000, 252 * 5
+# 1000 estrategias SIN ventaja: media 0, volatilidad 15% anual
+r = rng.normal(0, 0.15 / np.sqrt(252), size=(n_estrategias, dias))
+media = r.mean(axis=1)
+ee = r.std(axis=1, ddof=1) / np.sqrt(dias)
+t = media / ee
+p = 2 * stats.norm.sf(np.abs(t))
+sharpe = media / r.std(axis=1, ddof=1) * np.sqrt(252)
+
+print(f"significativas al 5%: {(p < 0.05).sum()} de {n_estrategias}")
+print(f"mejor Sharpe anual: {sharpe.max():.2f} (t = {t.max():.2f})")
+\end{python}
+
+Entre mil estrategias que no valen nada, $44$ salen «significativas» y la mejor muestra un
+Sharpe de casi $1.3$ en cinco años, con un estadístico t cercano a 3. Presentada sola, parecería un hallazgo indiscutible.
+La figura~\ref{fig:c18-multiples} muestra cómo crece el mejor Sharpe esperado con el número de
+intentos.
+
+\figura[0.78]{c18-multiples}{Distribución del Sharpe máximo de $N$ estrategias sin ninguna ventaja
+(5 años de datos diarios simulados), para $N=1$, $10$, $100$ y $1000$. Cuantas más estrategias
+se prueban, mejor parece la mejor, sin que ninguna sea buena.}
+
+\section{Correcciones}
+
+\begin{itemize}
+\item \textbf{Bonferroni}: con $m$ contrastes, exigir $p<0.05/m$ a cada uno. Controla la
+  probabilidad de \emph{algún} falso positivo, pero es muy exigente y reduce la potencia.
+\item \textbf{Benjamini-Hochberg}: controla la \emph{proporción esperada} de falsos
+  descubrimientos entre los declarados significativos \cite{benjamini1995}. Ordena los p-valores
+  de menor a mayor, $p_{(1)}\le\dots\le p_{(m)}$, busca el mayor $k$ con $p_{(k)}\le 0.05\,k/m$ y
+  declara significativos los $k$ primeros.
+\item \textbf{Subir el listón}: Harvey, Liu y Zhu argumentan que, dada la cantidad de factores
+  que se han probado en la literatura financiera, un nuevo factor debería exigir $t>3$, no
+  $t>2$ \cite{harvey2016}.
+\end{itemize}
+
+\begin{python}
+def benjamini_hochberg(p, q=0.05):
+    m = len(p)
+    orden = np.argsort(p)
+    umbral = q * np.arange(1, m + 1) / m
+    ok = p[orden] <= umbral
+    k = np.max(np.nonzero(ok)[0]) + 1 if ok.any() else 0
+    return orden[:k]          # índices de los descubrimientos
+
+print("Bonferroni:", (p < 0.05 / n_estrategias).sum(), "descubrimientos")
+print("Benjamini-Hochberg:", len(benjamini_hochberg(p)), "descubrimientos")
+\end{python}
+
+Ambas correcciones dejan las mil estrategias vacías en cero descubrimientos, que es la respuesta
+correcta.
+
+\begin{aviso}[Las pruebas que no se ven]
+Las correcciones solo funcionan si cuentas \emph{todas} las pruebas: cada combinación de
+parámetros, cada variante descartada, cada idea que miraste y abandonaste. Nadie lleva bien esa
+cuenta, y por eso el resultado de un backtest optimizado debe tratarse siempre con desconfianza.
+Lo cuantificaremos con el Sharpe deflactado en el capítulo~\ref{cap:sobreajuste}.
+\end{aviso}
+
+\begin{clave}
+Un p-valor mide lo sorprendentes que serían los datos si no hubiera efecto. Al probar muchas
+hipótesis, algunas parecerán significativas por azar, y la mejor parecerá excelente. Hay que
+corregir por el número de pruebas, y para ello hay que contarlas todas.
+\end{clave}

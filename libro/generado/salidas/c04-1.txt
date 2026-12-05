@@ -1,0 +1,3 @@
+Fórmula de Gordon:   40.000000
+Suma de 2000 años:   40.000000
+Primeros 10 años:    37.8% del valor

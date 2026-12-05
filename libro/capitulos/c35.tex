@@ -1,0 +1,103 @@
+\chapter{Movimiento browniano geométrico y el lema de Itô}
+\label{cap:mbg}
+\idcap{c35}
+
+El movimiento browniano de Bachelier tiene un defecto como modelo de precios: puede volverse
+negativo. El modelo estándar desde los años setenta aplica el movimiento browniano no al precio
+sino a su logaritmo. Para trabajar con él hace falta una regla nueva del cálculo, el lema de Itô,
+que explica de una vez por qué aparece $\sigma^2/2$ por todas partes.
+
+\section{El modelo}
+
+\begin{definicion}[movimiento browniano geométrico]
+Un precio sigue un \textbf{movimiento browniano geométrico} (MBG) si sus cambios relativos en un
+intervalo pequeño $dt$ son
+\[ \frac{dS}{S} = \mu\,dt + \sigma\,dW, \]
+donde $\mu$ es la tendencia (rentabilidad esperada por unidad de tiempo), $\sigma$ la volatilidad
+y $dW$ el incremento de un movimiento browniano, normal con media 0 y varianza $dt$.
+\end{definicion}
+
+Se lee así: en cada instante, el precio crece un poco de forma determinista ($\mu\,dt$) y recibe un
+golpe aleatorio proporcional a su nivel ($\sigma\,dW$). Al ser los cambios proporcionales al
+precio, este nunca llega a cero.
+
+\section{El lema de Itô, intuitivamente}
+
+¿Cómo evoluciona $\log S$? En el cálculo ordinario, la derivada de $\log S$ es $1/S$, así que
+esperaríamos $d(\log S) = dS/S = \mu\,dt+\sigma\,dW$. Pero falta algo. Hagamos la serie de Taylor de
+segundo orden del capítulo~\ref{cap:calculo}:
+\[ d(\log S) = \frac{1}{S}dS - \frac{1}{2S^2}(dS)^2 + \dots \]
+En el cálculo ordinario $(dS)^2$ es despreciable frente a $dS$. Aquí no, porque
+$(dS)^2 = S^2(\mu\,dt + \sigma\,dW)^2 \approx S^2\sigma^2(dW)^2$, y vimos en el
+capítulo~\ref{cap:paseo} que $(dW)^2 = dt$: es del mismo orden que $dt$, no más pequeño. Así que
+\[ d(\log S) = \Big(\mu - \tfrac12\sigma^2\Big)dt + \sigma\,dW. \]
+Esto es, en esencia, el \textbf{lema de Itô} \cite{ito1944}: al aplicar una función a un proceso
+browniano, el término de segundo orden de Taylor sobrevive y añade una corrección
+$\tfrac12 f''\sigma^2\,dt$.
+
+Integrando, la solución exacta del MBG es
+\[ S_t = S_0\exp\!\Big(\big(\mu-\tfrac12\sigma^2\big)t + \sigma W_t\Big). \]
+El logaritmo del precio es normal: el precio es lognormal (capítulo~\ref{cap:distribuciones}).
+
+\section{Media y mediana: el lastre de volatilidad, otra vez}
+
+De la solución se deducen dos números que conviene no confundir:
+\[ \E[S_t] = S_0\,e^{\mu t}, \qquad \text{mediana}(S_t) = S_0\,e^{(\mu-\sigma^2/2)t}. \]
+La media crece al ritmo $\mu$; la trayectoria típica, al ritmo $\mu-\sigma^2/2$. Es el lastre de
+volatilidad del capítulo~\ref{cap:rentabilidades}, ahora deducido con exactitud. Si
+$\sigma^2/2>\mu$, la media crece mientras que casi todas las trayectorias tienden a cero.
+
+\begin{python}
+import numpy as np
+
+rng = np.random.default_rng(35)
+S0, mu, sigma, T = 100.0, 0.05, 0.40, 10.0
+n_tray = 200_000
+W_T = rng.normal(0, np.sqrt(T), n_tray)
+S_T = S0 * np.exp((mu - 0.5 * sigma**2) * T + sigma * W_T)
+
+print(f"media simulada:   {S_T.mean():8.2f}   teórica: "
+      f"{S0 * np.exp(mu * T):8.2f}")
+print(f"mediana simulada: {np.median(S_T):8.2f}   teórica: "
+      f"{S0 * np.exp((mu - sigma**2 / 2) * T):8.2f}")
+print(f"P(S_T < S0) = {(S_T < S0).mean():.1%}")
+\end{python}
+
+Con una rentabilidad esperada del $5\,\%$ y una volatilidad del $40\,\%$, la media a diez años es
+165, pero el resultado típico es 74 y seis de cada diez trayectorias acaban perdiendo dinero.
+La figura~\ref{fig:c35-mbg} lo muestra.
+
+\figura[0.78]{c35-mbg}{Trayectorias de un movimiento browniano geométrico con $\mu=5\,\%$ y
+$\sigma=40\,\%$, junto con la media teórica $S_0e^{\mu t}$ (creciente) y la mediana
+$S_0e^{(\mu-\sigma^2/2)t}$ (decreciente). La mayoría de trayectorias sigue a la mediana.}
+
+\section{Simular un MBG}
+
+Para simular trayectorias completas basta con discretizar la solución exacta: en cada paso de
+tamaño $\Delta t$, el logaritmo del precio aumenta $(\mu-\sigma^2/2)\Delta t+\sigma\sqrt{\Delta t}\,Z$
+con $Z$ normal estándar.
+
+\begin{python}
+def simular_mbg(S0, mu, sigma, T, pasos, n, rng):
+    dt = T / pasos
+    Z = rng.normal(size=(n, pasos))
+    log_inc = (mu - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * Z
+    return S0 * np.exp(np.cumsum(log_inc, axis=1))
+
+S = simular_mbg(100, 0.05, 0.40, 1.0, 252, 10_000, rng)
+r = np.diff(np.log(S), axis=1)
+print(f"volatilidad anualizada recuperada: {r.std() * np.sqrt(252):.4f}")
+\end{python}
+
+\begin{aviso}
+Discretizar la ecuación diferencial directamente, $S_{t+\Delta t} = S_t(1+\mu\Delta t+\sigma\sqrt{\Delta t}Z)$,
+también funciona para pasos pequeños, pero introduce un error y puede producir precios negativos
+con pasos grandes. Cuando existe la solución exacta, simula su logaritmo.
+\end{aviso}
+
+\begin{clave}
+El MBG modela el precio como lognormal: $\log S$ es un movimiento browniano con tendencia
+$\mu-\sigma^2/2$. Esa corrección procede del lema de Itô, que es una serie de Taylor de segundo
+orden con $(dW)^2=dt$. La media de los precios crece con $\mu$; la trayectoria típica, con
+$\mu-\sigma^2/2$.
+\end{clave}

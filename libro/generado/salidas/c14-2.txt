@@ -1,0 +1,4 @@
+rho = +1.0:  volatilidad de la cartera = 20.00%
+rho = +0.5:  volatilidad de la cartera = 17.32%
+rho = +0.0:  volatilidad de la cartera = 14.14%
+rho = -0.5:  volatilidad de la cartera = 10.00%

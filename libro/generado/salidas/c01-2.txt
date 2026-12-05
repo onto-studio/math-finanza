@@ -1,0 +1,2 @@
+Producto de (1 + r) - 1 = 5.0000%
+Suma de r               = 5.0394%

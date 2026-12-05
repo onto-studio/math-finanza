@@ -1,0 +1,105 @@
+\chapter{Regresión lineal y mínimos cuadrados}
+\label{cap:regresion}
+\idcap{c19}
+
+¿Cuánto se mueve una acción cuando se mueve el mercado? ¿Gana una estrategia algo más de lo que
+explicaría su exposición al mercado? Ambas preguntas se responden con la herramienta estadística
+más usada del mundo: la regresión lineal.
+
+\section{El modelo}
+
+\begin{definicion}[regresión lineal simple]
+Una \textbf{regresión lineal} supone que una variable $y$ se relaciona con otra $x$ según
+\[ y_i = \alpha + \beta\,x_i + \varepsilon_i, \]
+donde $\alpha$ es la \emph{ordenada en el origen}, $\beta$ la \emph{pendiente} y $\varepsilon_i$ un
+error aleatorio de media cero, no correlacionado con $x$.
+\end{definicion}
+
+En finanzas, si $y$ es la rentabilidad de una acción y $x$ la del mercado, $\beta$ es la
+\textbf{beta} de la acción (cuánto se mueve por cada 1\,\% que se mueve el mercado) y $\alpha$ es
+el \textbf{alfa}: la rentabilidad que no se explica por la exposición al mercado. Un $\beta=1.3$
+significa que la acción tiende a subir un $1.3\,\%$ cuando el mercado sube un $1\,\%$.
+
+\section{Mínimos cuadrados}
+
+Para estimar $\alpha$ y $\beta$ se elige la recta que hace mínima la suma de los cuadrados de los
+residuos (las distancias verticales entre los puntos y la recta):
+\[ \min_{\alpha,\beta}\;\sum_i (y_i - \alpha - \beta x_i)^2. \]
+Derivando e igualando a cero (lo haremos en el capítulo~\ref{cap:optimizacion}) se obtiene
+\[ \hat\beta = \frac{\widehat{\Cov}(x,y)}{\widehat{\Var}(x)}, \qquad \hat\alpha = \bar y - \hat\beta\,\bar x. \]
+La pendiente es la covarianza dividida por la varianza de $x$. Equivalentemente,
+$\hat\beta = \hat\rho\,\hat\sigma_y/\hat\sigma_x$: la beta combina la correlación con el cociente
+de volatilidades.
+
+\begin{python}
+import numpy as np
+
+rng = np.random.default_rng(13)
+n = 750                                         # unos 3 años diarios
+mercado = rng.normal(0.0004, 0.01, n)
+# alfa = 0, beta = 1.3, ruido propio con volatilidad diaria 1.2%
+accion = 0.0 + 1.3 * mercado + rng.normal(0, 0.012, n)
+
+beta = np.cov(mercado, accion)[0, 1] / np.var(mercado, ddof=1)
+alfa = accion.mean() - beta * mercado.mean()
+print(f"beta estimada: {beta:.3f}  (verdadera 1.3)")
+print(f"alfa estimada: {alfa * 252:+.2%} anual  (verdadera 0)")
+print("np.polyfit:   ", np.round(np.polyfit(mercado, accion, 1), 5))
+\end{python}
+
+\figura[0.78]{c19-regresion}{Rentabilidades diarias de una acción frente a las del mercado
+(simuladas, $\beta=1.3$) y la recta de mínimos cuadrados. La dispersión alrededor de la recta es
+el riesgo específico de la acción.}
+
+\section{Cuánto explica la recta: \texorpdfstring{$R^2$}{R2}}
+
+La varianza de $y$ se descompone en una parte explicada por $x$ y una parte residual:
+$\Var(y) = \beta^2\Var(x) + \Var(\varepsilon)$.
+
+\begin{definicion}[coeficiente de determinación]
+El \textbf{$R^2$} es la fracción de la varianza de $y$ explicada por la regresión:
+$R^2 = 1 - \Var(\hat\varepsilon)/\Var(y)$. En una regresión simple coincide con el cuadrado de la
+correlación, $R^2=\hat\rho^2$.
+\end{definicion}
+
+En la regresión de una acción sobre el mercado, $R^2$ es la parte de su riesgo que es
+\textbf{riesgo sistemático} (de mercado), que no se puede eliminar diversificando, y $1-R^2$ el
+\textbf{riesgo específico}, que sí se diversifica.
+
+\begin{python}
+residuos = accion - alfa - beta * mercado
+R2 = 1 - residuos.var() / accion.var()
+rho = np.corrcoef(mercado, accion)[0, 1]
+print(f"R^2 = {R2:.3f},  rho^2 = {rho**2:.3f}")
+# Error estándar de beta y estadístico t de alfa
+s = residuos.std(ddof=2)
+ee_beta = s / (mercado.std(ddof=1) * np.sqrt(n))
+ee_alfa = s * np.sqrt(1 / n + mercado.mean()**2
+                      / ((n - 1) * mercado.var(ddof=1)))
+print(f"EE(beta) = {ee_beta:.3f};  t(alfa) = {alfa / ee_alfa:.2f}")
+\end{python}
+
+La beta se estima con un error de unas centésimas; el alfa tiene un estadístico t pequeño, así que
+no podemos distinguirlo de cero. De nuevo la asimetría del capítulo~\ref{cap:estimacion}: las
+sensibilidades (betas, volatilidades) se miden bien; las rentabilidades medias (alfas), mal.
+
+\section{Precauciones}
+
+\begin{itemize}
+\item \textbf{Correlación no es causalidad.} Una regresión mide asociación. Que $y$ «dependa» de
+  $x$ en la ecuación no significa que $x$ cause $y$.
+\item \textbf{Valores atípicos.} Como los errores se elevan al cuadrado, un solo punto extremo
+  puede mover mucho la recta. Mira siempre el diagrama de dispersión.
+\item \textbf{Relaciones que cambian.} La beta de una empresa no es una constante de la
+  naturaleza: cambia con su deuda, su negocio y el régimen del mercado. Una beta estimada con
+  diez años de datos es una media de muchas betas distintas.
+\item \textbf{Regresión espuria.} Hacer una regresión entre dos \emph{precios} (en vez de
+  rentabilidades) que suben con el tiempo produce $R^2$ altísimos sin ninguna relación real. Haz
+  regresiones con rentabilidades.
+\end{itemize}
+
+\begin{clave}
+La regresión ajusta la recta que minimiza los errores al cuadrado; su pendiente es
+$\Cov(x,y)/\Var(x)$. Aplicada a una acción y al mercado da la beta (riesgo sistemático) y el alfa
+(rentabilidad no explicada). La beta se estima con precisión; el alfa, raramente.
+\end{clave}

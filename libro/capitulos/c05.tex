@@ -1,0 +1,123 @@
+\chapter{Rentabilidades: simples, logarítmicas y cómo agregarlas}
+\label{cap:rentabilidades}
+\idcap{c05}
+
+En el capítulo~\ref{cap:intro} vimos que las rentabilidades se encadenan multiplicando. Eso
+complica cualquier cálculo con muchos periodos. Existe otra forma de medir la rentabilidad que
+convierte esos productos en sumas, y conocer bien la diferencia entre ambas evita errores muy
+frecuentes.
+
+\section{La rentabilidad logarítmica}
+
+\begin{definicion}[rentabilidad logarítmica]
+La \textbf{rentabilidad logarítmica} (o \emph{continua}) entre $P_0$ y $P_1$ es
+\[ r = \log\frac{P_1}{P_0} = \log(1+R), \]
+donde $R$ es la rentabilidad simple y $\log$ el logaritmo natural. A la inversa,
+$R = e^{r} - 1$.
+\end{definicion}
+
+Su gran ventaja procede de la propiedad $\log(ab) = \log a + \log b$. Como el factor total de
+varios periodos es el producto de los factores de cada uno, la rentabilidad logarítmica total
+es la \emph{suma} de las rentabilidades logarítmicas de cada periodo:
+\[ \log\frac{P_T}{P_0} = \log\frac{P_1}{P_0} + \log\frac{P_2}{P_1} + \dots + \log\frac{P_T}{P_{T-1}}. \]
+Además es simétrica: subir de 100 a 125 es $r=\log 1.25 = 0.2231$ y bajar de 125 a 100 es
+$r=-0.2231$; con rentabilidades simples serían $+25\,\%$ y $-20\,\%$.
+
+\begin{python}
+import numpy as np
+
+precios = np.array([100.0, 102.0, 99.0, 101.0, 105.0])
+R = precios[1:] / precios[:-1] - 1       # simples
+r = np.log(precios[1:] / precios[:-1])   # logarítmicas
+
+print("simples:", np.round(R, 4))
+print("log:    ", np.round(r, 4))
+print(f"suma de log  = {r.sum():.6f}")
+print(f"log(105/100) = {np.log(105 / 100):.6f}")
+print(f"exp(suma)-1  = {np.exp(r.sum()) - 1:.6f}")
+\end{python}
+
+Para rentabilidades pequeñas ambas medidas casi coinciden, porque $\log(1+R)\approx R$ cuando
+$R$ es pequeño (lo demostraremos con series de Taylor en el capítulo~\ref{cap:calculo}). La
+diferencia crece con el tamaño del movimiento (figura~\ref{fig:c05-logsimple}) y siempre va en
+el mismo sentido: $r < R$ salvo en $R=0$.
+
+\figura{c05-logsimple}{Rentabilidad logarítmica frente a simple. Cerca de cero coinciden (la
+recta punteada es $r=R$); para movimientos grandes la logarítmica es siempre menor, y tiende a
+$-\infty$ cuando $R\to-100\,\%$.}
+
+\section{Cuándo usar cada una}
+
+Si cada medida tuviera solo ventajas, no existirían las dos. La regla práctica es:
+
+\begin{itemize}
+\item \textbf{En el tiempo, la logarítmica}: las rentabilidades logarítmicas de un mismo activo
+  en periodos sucesivos se suman.
+\item \textbf{Entre activos, la simple}: la rentabilidad simple de una cartera es la media
+  ponderada de las rentabilidades simples de sus activos. Con logarítmicas esto \emph{no} es
+  cierto.
+\end{itemize}
+
+\begin{ejemplo}
+Una cartera tiene la mitad en un activo que sube un $50\,\%$ y la mitad en otro que cae un
+$50\,\%$. Con simples: $0.5(0.5) + 0.5(-0.5) = 0$, y es correcto: tenías 100, ahora tienes
+$75 + 25 = 100$. Con logarítmicas: $0.5\log1.5 + 0.5\log0.5 = -0.1438$, que daría a entender
+que has perdido un $13.4\,\%$. Falso.
+\end{ejemplo}
+
+\section{Media aritmética y media geométrica}
+
+Supongamos que un activo sube un $10\,\%$ un año y cae un $10\,\%$ el siguiente. La media
+aritmética de las rentabilidades es $0\,\%$, pero has perdido dinero:
+$1.1\times0.9 = 0.99$. La rentabilidad que de verdad has obtenido cada año es la
+\textbf{media geométrica}:
+\[ \bar R_{\text{geo}} = \Big(\prod_{t=1}^{T}(1+R_t)\Big)^{1/T} - 1, \]
+que en el ejemplo es $\sqrt{0.99}-1 \approx -0.50\,\%$ anual. La media geométrica es siempre
+menor o igual que la aritmética, y la diferencia crece con la variabilidad de las rentabilidades.
+Una aproximación muy útil, que justificaremos en el capítulo~\ref{cap:mbg}, es
+\[ \bar R_{\text{geo}} \approx \bar R_{\text{arit}} - \tfrac{1}{2}\sigma^2, \]
+donde $\sigma$ es la volatilidad (la desviación típica de las rentabilidades, que definiremos en
+el capítulo~\ref{cap:varianza}). A este término $-\sigma^2/2$ se le llama \textbf{lastre de
+volatilidad} (\emph{volatility drag}).
+
+\begin{python}
+rng = np.random.default_rng(42)
+R = rng.normal(0.08, 0.20, size=100_000)   # 100 000 años simulados
+R = np.clip(R, -0.99, None)                # no se puede perder más del 100%
+
+aritmetica = R.mean()
+geometrica = np.exp(np.log1p(R).mean()) - 1
+print(f"media aritmética:        {aritmetica:.4f}")
+print(f"media geométrica:        {geometrica:.4f}")
+print(f"aritmética - sigma^2/2:  {aritmetica - R.var() / 2:.4f}")
+\end{python}
+
+Con una rentabilidad media del $8\,\%$ y una volatilidad del $20\,\%$, el inversor que mantiene
+la inversión durante muchos años obtiene en realidad algo menos del $6\,\%$ anual compuesto.
+\py{np.log1p(x)} calcula $\log(1+x)$ con más precisión que \py{np.log(1 + x)} cuando $x$ es
+pequeño.
+
+\section{Anualizar}
+
+Las rentabilidades se miden con frecuencias distintas (diaria, mensual, anual) y para
+compararlas se \emph{anualizan}. Si las rentabilidades logarítmicas diarias son independientes
+con media $\mu_d$ y varianza $\sigma_d^2$, la rentabilidad logarítmica de un año de $252$ sesiones
+(el número habitual de días hábiles) es la suma de 252 de ellas, de modo que
+\[ \mu_{\text{anual}} = 252\,\mu_d, \qquad \sigma_{\text{anual}} = \sqrt{252}\,\sigma_d. \]
+La media crece con el tiempo pero la volatilidad crece con la \emph{raíz cuadrada} del tiempo.
+Esta «regla de la raíz» es una de las ideas más importantes del libro: la justificaremos en el
+capítulo~\ref{cap:varianza} y veremos en el capítulo~\ref{cap:difusion} que es exactamente la
+ley de la difusión física.
+
+\begin{aviso}
+La regla $\sqrt{252}$ supone que las rentabilidades diarias son independientes. Si están
+correlacionadas (por ejemplo, en activos poco líquidos o en series con precios «suavizados»),
+la volatilidad anualizada así calculada puede infravalorar mucho el riesgo real
+\cite{lo2002}.
+\end{aviso}
+
+\begin{clave}
+Las rentabilidades logarítmicas se suman en el tiempo; las simples se promedian entre activos.
+La media aritmética sobreestima lo que de verdad gana un inversor a largo plazo: la diferencia
+es aproximadamente $\sigma^2/2$. La media anualiza con $T$ y la volatilidad con $\sqrt{T}$.
+\end{clave}

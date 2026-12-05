@@ -1,0 +1,58 @@
+\documentclass[10pt,twoside,openany]{book}
+\input{preambulo}
+\hypersetup{pdftitle={Todo lo que necesitas para entender los mercados},
+            pdfsubject={Finanzas cuantitativas desde cero},
+            pdfkeywords={finanzas, matemáticas, Python, física, backtesting, riesgo}}
+
+\begin{document}
+\frontmatter
+\input{portada}
+\tableofcontents
+\input{prologo}
+
+\mainmatter
+% ============================================================ PARTE I
+\parte{pFin}{I}{FINANZAS}{Qué es un precio y de dónde sale}
+  {Bonos, acciones, libros de órdenes, costes reales, datos que mienten y derivados.}
+\input{capitulos/c01}\input{capitulos/c02}\input{capitulos/c03}\input{capitulos/c04}
+\input{capitulos/c05}\input{capitulos/c06}\input{capitulos/c07}\input{capitulos/c08}
+\input{capitulos/c09}\input{capitulos/c10}\input{capitulos/c11}
+\input{ejercicios/e1}
+% ============================================================ PARTE II
+\parte{pMat}{II}{MATEMÁTICAS}{Solo las que se usan de verdad}
+  {La notación, la probabilidad, la estadística, el álgebra lineal y el cálculo que se usan de verdad, y ninguno más.}
+\input{capitulos/c12}\input{capitulos/c13}\input{capitulos/c14}\input{capitulos/c15}
+\input{capitulos/c16}\input{capitulos/c17}\input{capitulos/c18}\input{capitulos/c19}
+\input{capitulos/c20}\input{capitulos/c21}\input{capitulos/c22}\input{capitulos/c23}
+\input{ejercicios/e2}
+% ============================================================ PARTE III
+\parte{pPro}{III}{PROGRAMACIÓN}{Python sin errores silenciosos}
+  {NumPy, pandas y matplotlib, con los errores que no dan ningún mensaje de error y aun así invalidan un análisis.}
+\input{capitulos/c24}\input{capitulos/c25}\input{capitulos/c26}\input{capitulos/c27}
+\input{capitulos/c28}\input{capitulos/c29}\input{capitulos/c30}\input{capitulos/c31}
+\input{capitulos/c32}
+\input{ejercicios/e3}
+% ============================================================ PARTE IV
+\parte{pFis}{IV}{FÍSICA}{Y dónde se rompe la analogía}
+  {Difusión, la ecuación del calor dentro de Black-Scholes, Kelly, Monte Carlo y matrices aleatorias.}
+\input{capitulos/c33}\input{capitulos/c34}\input{capitulos/c35}\input{capitulos/c36}
+\input{capitulos/c37}\input{capitulos/c38}\input{capitulos/c39}\input{capitulos/c40}
+\input{capitulos/c41}
+\input{ejercicios/e4}
+% ============================================================ PARTE V
+\parte{pPra}{V}{LA PRÁCTICA}{Los cuatro pilares, trabajando juntos}
+  {Medir el riesgo de verdad, hacer un backtest sin engañarte y decidir cuánto arriesgar.}
+\input{capitulos/c42}\input{capitulos/c43}\input{capitulos/c44}\input{capitulos/c45}
+\input{capitulos/c46}\input{capitulos/c47}\input{capitulos/c48}\input{capitulos/c49}
+\input{ejercicios/e5}
+
+\backmatter
+\colorlet{parte}{tinta}\renewcommand{\nombreparte}{Bibliografía}
+\chapter{Bibliografía}
+\markboth{Bibliografía}{}
+\noindent Todas las referencias de esta lista se han comprobado una a una contra el
+registro oficial de su identificador: los DOI en Crossref y los ISBN en Open Library
+(el informe completo está en \href{\repo}{el repositorio del libro}, archivo
+\texttt{docs/verificacion-fuentes.md}).
+{\renewcommand{\chapter}[2]{}\footnotesize\let\olditem\bibitem\renewcommand{\bibitem}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\olditem}\input{generado/bibliografia}}
+\end{document}

@@ -1,0 +1,2 @@
+¿A == B en todos los escenarios? True
+La put debe valer: 5.57

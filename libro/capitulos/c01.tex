@@ -1,0 +1,163 @@
+\chapter{Qué es un mercado y qué es un precio}
+\label{cap:intro}
+\idcap{c01}
+
+Antes de hablar de modelos, fórmulas o código conviene tener claro el objeto que vamos a
+estudiar. En este capítulo definimos qué es un activo financiero, qué es un mercado y qué
+significa exactamente el número que llamamos \emph{precio}. Veremos que ese número es
+bastante menos simple de lo que parece.
+
+\section{Activos y mercados}
+
+\begin{definicion}[activo financiero]
+Un \textbf{activo financiero} es un contrato que da derecho a recibir pagos futuros. Una
+\emph{acción} da derecho a una parte de los beneficios de una empresa; un \emph{bono}, a
+cobrar unos intereses y la devolución de un préstamo; un \emph{derivado}, a un pago que
+depende del precio de otro activo.
+\end{definicion}
+
+Lo importante de la definición es la palabra \emph{futuros}. Quien compra un activo
+intercambia dinero seguro hoy por pagos inciertos mañana. Todo el problema de ponerle precio
+a un activo consiste en decidir cuánto vale hoy una promesa incierta de pagos futuros.
+
+\begin{definicion}[mercado]
+Un \textbf{mercado} es un mecanismo que permite a compradores y vendedores encontrarse y
+acordar intercambios. Puede ser un edificio con personas gritando, una red de bancos que se
+llaman por teléfono o, como hoy en casi todas las bolsas, un ordenador que empareja órdenes
+de forma automática.
+\end{definicion}
+
+Conviene distinguir dos tipos de mercado. En el \textbf{mercado primario} el emisor (una
+empresa, un Estado) vende el activo por primera vez y recibe el dinero: es lo que ocurre en
+una salida a bolsa o en una subasta de deuda pública. En el \textbf{mercado secundario}, que es
+el que aparece en las noticias, los inversores se revenden entre sí activos ya emitidos; la
+empresa no recibe nada de esos intercambios. Casi todo lo que estudia este libro ocurre en el
+mercado secundario.
+
+\section{Qué es un precio}
+
+Cuando un periódico dice que una acción «cotiza a 50 euros», normalmente se refiere al
+\textbf{último precio negociado}: el precio al que se cruzó la última operación. Pero ese número
+describe el pasado. Si quisieras comprar en este mismo instante no pagarías necesariamente 50,
+sino lo que te pida el vendedor más barato que esté dispuesto a vender ahora.
+
+\begin{definicion}[precio de compra, de venta y medio]
+En cada instante un mercado tiene dos precios. El \textbf{precio de compra} o \emph{bid} es el
+precio más alto que alguien ofrece por el activo; el \textbf{precio de venta} o \emph{ask} es el
+precio más bajo al que alguien está dispuesto a venderlo. Siempre $\text{bid} < \text{ask}$.
+La diferencia $\text{ask}-\text{bid}$ se llama \textbf{horquilla} (\emph{spread}) y el
+\textbf{precio medio} (\emph{mid}) es $(\text{bid}+\text{ask})/2$.
+\end{definicion}
+
+Así que no hay \emph{un} precio, sino al menos tres: el último negociado, el que pagarías si
+compras (ask) y el que cobrarías si vendes (bid). La horquilla es el primer coste real que
+encontraremos, y en el capítulo~\ref{cap:libro} veremos de dónde sale.
+
+\begin{ejemplo}
+Una acción tiene bid 49.98 y ask 50.02. El precio medio es $(49.98+50.02)/2 = 50.00$ y la
+horquilla es $0.04$, es decir, $0.04/50 = 0.08\,\%$ del precio medio. Si compras y vendes
+inmediatamente, pagas 50.02 y cobras 49.98: pierdes 0.04 por acción sin que el precio se haya
+movido. Con 1000 acciones, 40 euros.
+\end{ejemplo}
+
+\section{Precio y valor no son lo mismo}
+
+El \textbf{precio} es un hecho observable: la cifra a la que se intercambia el activo. El
+\textbf{valor} es una opinión: cuánto crees tú que vale, a la vista de los pagos futuros que
+promete. Un mercado funciona precisamente porque distintas personas tienen opiniones distintas
+sobre el valor: quien compra cree que vale más que el precio, y quien vende, que vale menos (o
+simplemente necesita el dinero).
+
+La hipótesis de los \textbf{mercados eficientes} afirma que los precios ya incorporan toda la
+información disponible, de modo que no es posible obtener rentabilidades extraordinarias de
+forma sistemática usando esa información \cite{fama1970}. Es una hipótesis útil como punto de
+partida y como prueba de humildad: antes de creer que has descubierto una forma de ganar
+dinero, pregúntate por qué nadie la ha aprovechado ya. Buena parte de la parte V de este libro
+consiste en aprender a responder a esa pregunta con datos.
+
+\section{Por qué cambian los precios}
+
+Los precios cambian porque cambia el equilibrio entre quienes quieren comprar y quienes quieren
+vender. Ese equilibrio se mueve por dos motivos: llega \emph{información} nueva (unos
+resultados empresariales, una decisión de un banco central) o llegan \emph{flujos} de órdenes
+que no tienen nada que ver con la información (un fondo que necesita liquidez, un inversor que
+reequilibra su cartera). Desde fuera ambas cosas se parecen mucho, y separarlas es uno de los
+problemas centrales de la microestructura de mercado \cite{harris2003}.
+
+Ya en 1900, Louis Bachelier propuso modelar los cambios de precio como un proceso aleatorio,
+cinco años antes de que Einstein usara las mismas matemáticas para explicar el movimiento
+browniano \cite{bachelier1900,einstein1905}. Volveremos a esa coincidencia en la parte IV.
+
+\section{La rentabilidad: lo que de verdad importa}
+
+A un inversor no le importa que una acción pase de 10 a 11 euros o de 100 a 101: le importa
+cuánto gana \emph{en proporción} a lo que invirtió.
+
+\begin{definicion}[rentabilidad simple]
+Si el precio pasa de $P_0$ a $P_1$, la \textbf{rentabilidad simple} es
+\[ R = \frac{P_1 - P_0}{P_0} = \frac{P_1}{P_0} - 1. \]
+Si además el activo paga un dividendo $D$ durante el periodo,
+$R = (P_1 + D - P_0)/P_0$.
+\end{definicion}
+
+De 10 a 11 es un $10\,\%$; de 100 a 101, un $1\,\%$. La rentabilidad no tiene unidades (no son
+euros ni dólares), y por eso permite comparar activos que cotizan a precios muy distintos. En
+el capítulo~\ref{cap:rentabilidades} veremos una segunda forma de medirla, la rentabilidad
+logarítmica, y cuándo conviene cada una.
+
+Calculemos rentabilidades con Python. Si nunca has programado, no te preocupes: en la parte
+III explicamos el lenguaje desde cero; de momento basta con leer el código como una receta.
+
+\begin{python}
+precios = [100.0, 102.0, 99.0, 101.0, 105.0]
+
+for ayer, hoy in zip(precios[:-1], precios[1:]):
+    r = hoy / ayer - 1
+    print(f"{ayer:6.1f} -> {hoy:6.1f}   rentabilidad = {r:+.2%}")
+
+total = precios[-1] / precios[0] - 1
+print(f"Rentabilidad total: {total:.2%}")
+\end{python}
+
+Fíjate en un detalle que nos acompañará todo el libro: las rentabilidades diarias
+\emph{no se suman}. Si sumas las cuatro rentabilidades de arriba no obtienes el $5\,\%$ total.
+Lo que se encadena son los factores $1+R$, que se \emph{multiplican}:
+
+\begin{python}
+producto = 1.0
+suma = 0.0
+for ayer, hoy in zip(precios[:-1], precios[1:]):
+    r = hoy / ayer - 1
+    producto *= 1 + r
+    suma += r
+print(f"Producto de (1 + r) - 1 = {producto - 1:.4%}")
+print(f"Suma de r               = {suma:.4%}")
+\end{python}
+
+\begin{aviso}
+Perder un $50\,\%$ y ganar después un $50\,\%$ no te deja igual: $(1-0.5)(1+0.5) = 0.75$,
+es decir, has perdido un $25\,\%$. Para recuperar una caída del $50\,\%$ hace falta una subida
+del $100\,\%$. Esta asimetría explica por qué evitar grandes pérdidas es tan importante, y
+reaparecerá con el criterio de Kelly en el capítulo~\ref{cap:kelly}.
+\end{aviso}
+
+\section{Capitalización y tamaño del mercado}
+
+\begin{definicion}[capitalización bursátil]
+La \textbf{capitalización} de una empresa cotizada es el número de acciones en circulación
+multiplicado por el precio de cada acción. Es lo que costaría, a precios de hoy, comprar la
+empresa entera (en realidad, mucho más: comprar todas las acciones haría subir el precio).
+\end{definicion}
+
+\begin{ejemplo}
+Una empresa con 200 millones de acciones que cotizan a 35 euros capitaliza
+$200\times10^6 \times 35 = 7\,000$ millones de euros. Si la acción sube un $2\,\%$, la
+capitalización aumenta en $140$ millones, aunque la empresa no haya recibido un solo euro: el
+intercambio ocurre en el mercado secundario, entre inversores.
+\end{ejemplo}
+
+\begin{clave}
+Un precio no es una propiedad del activo, sino el resultado de un intercambio entre personas
+con opiniones e intereses distintos. Hay varios precios a la vez (bid, ask, último), y lo que
+importa al inversor no es el precio sino la rentabilidad, que se encadena multiplicando.
+\end{clave}

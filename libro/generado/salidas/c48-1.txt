@@ -1,0 +1,6 @@
+0.25 x Kelly: crecimiento +0.035 (+44% del máximo)
+0.50 x Kelly: crecimiento +0.060 (+75% del máximo)
+1.00 x Kelly: crecimiento +0.080 (+100% del máximo)
+1.50 x Kelly: crecimiento +0.060 (+75% del máximo)
+2.00 x Kelly: crecimiento +0.000 (+0% del máximo)
+3.00 x Kelly: crecimiento -0.240 (-300% del máximo)

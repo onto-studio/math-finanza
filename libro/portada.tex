@@ -1,0 +1,43 @@
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[tinta] (current page.south west) rectangle (current page.north east);
+  % cuatro franjas: los cuatro pilares
+  \foreach \c [count=\i] in {pFin,pMat,pPro,pFis}{
+    \fill[\c] ([xshift=(\i-1)*42.5mm]current page.south west) rectangle
+              ([xshift=\i*42.5mm,yshift=9mm]current page.south west);}
+  % un paseo aleatorio decorativo (semilla fija)
+  \pgfmathsetseed{7}
+  \draw[white,opacity=.18,line width=.6pt]
+    (current page.west) ++(0,-10mm)
+    \foreach \k in {1,...,170}{ -- ++(1mm,{rand*3.2mm}) };
+  \node[anchor=north west,text width=135mm,align=left] at ([xshift=17mm,yshift=-26mm]current page.north west) {%
+    {\color{white!70}\sffamily\bfseries\small FINANZAS · MATEMÁTICAS · PROGRAMACIÓN · FÍSICA}\\[12mm]
+    {\color{white}\sffamily\bfseries\fontsize{34}{38}\selectfont Todo lo que necesitas\\ para entender\\ los mercados}\\[10mm]
+    {\color{white!85}\large Los cuatro pilares de las finanzas cuantitativas ---finanzas, matemáticas,
+     programación y física--- explicados desde cero.}\\[8mm]
+    {\color{white!70}\normalsize Con definiciones precisas, ejemplos que puedes comprobar
+     y código en Python listo para ejecutar.}};
+  \node[anchor=south west,text width=135mm,align=left] at ([xshift=17mm,yshift=22mm]current page.south west) {%
+    \sffamily\color{white}
+    \begin{tabular}{@{}l@{\hspace{7mm}}l@{\hspace{7mm}}l@{\hspace{7mm}}l@{}}
+    {\fontsize{20}{22}\selectfont\bfseries \numpaginas} & {\fontsize{20}{22}\selectfont\bfseries 49} &
+    {\fontsize{20}{22}\selectfont\bfseries 40} & {\fontsize{20}{22}\selectfont\bfseries 0}\\
+    \footnotesize páginas & \footnotesize capítulos & \footnotesize gráficas & \footnotesize requisitos previos
+    \end{tabular}};
+\end{tikzpicture}
+\end{titlepage}
+
+\thispagestyle{empty}
+\vspace*{\fill}
+{\small\noindent\textbf{Todo lo que necesitas para entender los mercados}\\
+Los cuatro pilares de las finanzas cuantitativas explicados desde cero.\\[3mm]
+Edición: diciembre de 2026.\\[3mm]
+Código fuente del libro, de todas sus gráficas y de todos sus ejemplos:\\
+\url{\repo}\\[2mm]
+Cada capítulo tiene su cuaderno de Google Colab, que se abre en el navegador sin instalar nada.
+Todas las salidas de código que aparecen impresas en este libro se han generado
+ejecutando el código que las precede; ninguna está escrita a mano.\\[3mm]
+Este libro es material educativo. Nada de lo que contiene es una recomendación de inversión.
+Los datos de los ejemplos son simulados salvo que se diga lo contrario, precisamente para que
+cualquiera pueda reproducirlos al céntimo.}
+\clearpage

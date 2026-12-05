@@ -1,0 +1,3 @@
+ 5 años: media anual +13.5%, IC95% [-3.4%, +30.4%]
+10 años: media anual +12.0%, IC95% [-0.3%, +24.2%]
+30 años: media anual +3.0%, IC95% [-4.2%, +10.1%]

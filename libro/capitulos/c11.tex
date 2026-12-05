@@ -1,0 +1,110 @@
+\chapter{Derivados II: opciones y paridad put-call}
+\label{cap:opciones}
+\idcap{c11}
+
+Un contrato a plazo obliga a comprar. Una opción da el \emph{derecho}, pero no la obligación.
+Esa pequeña diferencia rompe la simetría de los resultados y convierte la volatilidad, que hasta
+ahora era solo riesgo, en algo con precio.
+
+\section{Opciones de compra y de venta}
+
+\begin{definicion}[opción]
+Una \textbf{opción de compra} (\emph{call}) da a su titular el derecho a comprar el subyacente a
+un precio fijado $K$, el \textbf{precio de ejercicio} (\emph{strike}), en la fecha de vencimiento
+$T$. Una \textbf{opción de venta} (\emph{put}) da el derecho a venderlo a $K$. El titular paga
+hoy un precio llamado \textbf{prima}. Si el derecho solo puede ejercerse en $T$, la opción es
+\emph{europea}; si en cualquier momento hasta $T$, \emph{americana}.
+\end{definicion}
+
+Al vencimiento, el titular de una call ejercerá solo si $S_T > K$: compra a $K$ algo que vale
+$S_T$. El titular de una put ejercerá solo si $S_T < K$. Por tanto, los valores al vencimiento
+(\emph{payoffs}) son
+\[ \text{call: } \max(S_T - K,\, 0), \qquad \text{put: } \max(K - S_T,\, 0). \]
+
+\begin{python}
+import numpy as np
+
+K = 100.0
+S_T = np.array([70, 90, 100, 110, 130.0])
+call = np.maximum(S_T - K, 0)
+put = np.maximum(K - S_T, 0)
+for s, c, p in zip(S_T, call, put):
+    print(f"S_T = {s:5.1f}   call = {c:5.1f}   put = {p:5.1f}")
+\end{python}
+
+El valor al vencimiento nunca es negativo: lo peor que le puede pasar al comprador es perder la
+prima. La figura~\ref{fig:c11-opciones} muestra el resultado neto, descontada la prima, de
+comprar una call y una put.
+
+\figura{c11-opciones}{Resultado neto al vencimiento de comprar una call y una put con $K=100$ y
+una prima de 8. La pérdida máxima está limitada a la prima; la ganancia de la call no tiene límite.
+Comparado con la figura~\ref{fig:c10-forward}, el «codo» en $K$ es lo que hace especial a una opción.}
+
+\section{Vocabulario}
+
+Una call está \textbf{dentro del dinero} si $S > K$ (ejercerla hoy daría beneficio),
+\textbf{en el dinero} si $S\approx K$ y \textbf{fuera del dinero} si $S<K$; con la put es al
+revés. La prima se descompone en \textbf{valor intrínseco}, lo que valdría ejercer ahora
+($\max(S-K,0)$ para una call), y \textbf{valor temporal}, el resto, que refleja la posibilidad de
+que la opción gane valor antes del vencimiento.
+
+\section{Por qué la volatilidad tiene precio}
+
+Imagina dos acciones que hoy valen 100 y cuyo precio esperado al vencimiento es también 100.
+La primera puede acabar en 95 o 105 con igual probabilidad; la segunda, en 70 o 130. Una call con
+$K=100$ vale en promedio $(0+5)/2 = 2.5$ sobre la primera y $(0+30)/2 = 15$ sobre la segunda.
+Con un contrato a plazo, en cambio, el valor esperado sería el mismo en ambos casos: cero.
+
+La opción ignora los escenarios malos (su valor se queda en cero) y aprovecha los buenos. Por
+eso \textbf{una opción vale más cuanta más volatilidad tiene el subyacente}. Esta es la idea
+central del precio de las opciones, que calcularemos con Black-Scholes en el
+capítulo~\ref{cap:bs} y con Monte Carlo en el capítulo~\ref{cap:montecarlo}. Matemáticamente es
+una consecuencia de que $\max(x,0)$ es una función convexa.
+
+\section{La paridad put-call}
+
+Aunque todavía no sabemos calcular el precio de una opción, el argumento de no arbitraje del
+capítulo anterior ya nos da una relación exacta entre el precio de una call y el de una put.
+
+Construye dos carteras:
+\begin{itemize}
+\item \textbf{Cartera A}: una call europea con strike $K$ y vencimiento $T$, más un bono cupón
+  cero que paga $K$ en $T$ (cuesta hoy $Ke^{-rT}$).
+\item \textbf{Cartera B}: una put europea con los mismos $K$ y $T$, más una acción.
+\end{itemize}
+En $T$, si $S_T > K$, la cartera A vale $(S_T-K)+K = S_T$ y la B vale $0 + S_T = S_T$. Si
+$S_T\le K$, A vale $0 + K = K$ y B vale $(K-S_T)+S_T = K$. Valen exactamente lo mismo en todos
+los escenarios, luego deben costar lo mismo hoy:
+\[ \boxed{\,C - P = S_0 - K e^{-rT}\,} \]
+para un subyacente sin dividendos. Esta es la \textbf{paridad put-call}.
+
+\begin{python}
+rng = np.random.default_rng(0)
+S_T = rng.uniform(50, 150, size=10)     # escenarios cualesquiera
+cartera_A = np.maximum(S_T - K, 0) + K
+cartera_B = np.maximum(K - S_T, 0) + S_T
+print("¿A == B en todos los escenarios?", np.allclose(cartera_A, cartera_B))
+
+# Si la call cotiza a 10.45, S0 = 100, r = 5%, T = 1:
+C, S0, r, T = 10.45, 100.0, 0.05, 1.0
+P = C - S0 + K * np.exp(-r * T)
+print(f"La put debe valer: {P:.2f}")
+\end{python}
+
+Fíjate en lo que \emph{no} ha hecho falta: ninguna hipótesis sobre cómo se mueve el precio, ni
+sobre la volatilidad, ni sobre lo que espera el mercado. Por eso la paridad put-call se cumple en
+los mercados reales con gran precisión (con ajustes por dividendos y costes), mientras que
+fórmulas como Black-Scholes son solo aproximaciones.
+
+\begin{aviso}
+Vender opciones es lo simétrico de comprarlas: cobras la prima a cambio de una pérdida
+potencialmente ilimitada (en una call vendida) o muy grande (en una put vendida). Estrategias que
+venden opciones suelen mostrar muchos meses de pequeñas ganancias seguidos de una pérdida enorme.
+Una muestra corta de datos puede no contener ninguno de esos episodios.
+\end{aviso}
+
+\begin{clave}
+Una opción es un derecho, no una obligación; su resultado al vencimiento tiene un codo en $K$
+que la hace convexa, y por eso su precio aumenta con la volatilidad. La paridad put-call relaciona
+calls y puts sin ningún modelo, solo por ausencia de arbitraje.
+\end{clave}

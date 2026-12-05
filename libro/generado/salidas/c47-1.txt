@@ -1,0 +1,4 @@
+200 variantes probadas
+mejor dentro de muestra: medias 15/55, Sharpe IS 0.56
+la misma, fuera de muestra: Sharpe OOS -0.32
+correlación IS-OOS entre variantes: -0.10

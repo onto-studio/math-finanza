@@ -1,0 +1,2 @@
+pesos de mínima varianza: [ 0.135 -0.068  0.673  0.26 ]
+volatilidad: 8.40%

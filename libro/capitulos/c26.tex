@@ -1,0 +1,134 @@
+\chapter{Errores silenciosos en NumPy}
+\label{cap:errnumpy}
+\idcap{c26}
+
+Este capítulo es un catálogo de errores que NumPy no señala: el código termina, produce números
+con el aspecto correcto y están mal. Cada uno se presenta con el síntoma, la causa y la defensa.
+
+\section{Broadcasting accidental}
+
+Un vector de forma $(n,)$ y otro de forma $(n,1)$ parecen lo mismo, pero no lo son:
+
+\begin{python}
+import numpy as np
+
+r_accion = np.array([0.01, -0.02, 0.03])     # (3,)
+r_mercado = np.array([[0.005], [-0.01], [0.02]])  # (3, 1): una columna
+exceso = r_accion - r_mercado
+print(exceso.shape)
+print(exceso)
+\end{python}
+
+Queríamos tres excesos de rentabilidad y hemos obtenido una matriz $3\times3$ con todas las
+combinaciones. Si después calculamos la media, \py{exceso.mean()} devuelve un número
+perfectamente razonable\dots{} y equivocado. Las columnas de $(n,1)$ aparecen sin querer al
+extraer una columna de una matriz con \py{M[:, [0]]} o al convertir datos de pandas.
+
+\begin{aviso}[Defensa]
+Comprueba las formas con \py{assert}: \py{assert exceso.shape == r\_accion.shape}. Aplana las
+columnas con \py{.ravel()} cuando quieras un vector. Una línea de \py{assert} cuesta un segundo y
+ahorra días.
+\end{aviso}
+
+Compárese con el caso en que las formas no son compatibles: ahí NumPy sí se queja, y es un alivio.
+
+\begin{pythonerror}
+np.array([1.0, 2.0, 3.0]) + np.array([1.0, 2.0])
+\end{pythonerror}
+
+\section{Vistas y copias}
+
+Al recortar un array con \py{a[i:j]} NumPy no copia los datos: devuelve una \textbf{vista} que
+comparte memoria con el original. Modificar la vista modifica el original.
+
+\begin{python}
+precios = np.array([100.0, 101.0, 102.0, 103.0])
+ultimos = precios[2:]          # vista
+ultimos[:] = 0                 # "limpio" mi variable...
+print(precios)                 # ...y he borrado los datos originales
+
+precios = np.array([100.0, 101.0, 102.0, 103.0])
+ultimos = precios[2:].copy()   # copia independiente
+ultimos[:] = 0
+print(precios)
+\end{python}
+
+La indexación con máscaras o listas de índices (\py{a[a > 0]}, \py{a[[0, 2]]}) sí devuelve una
+copia. La regla es difícil de recordar; la defensa es fácil: \py{.copy()} siempre que vayas a
+modificar algo que proviene de otro array.
+
+\section{Enteros que se desbordan}
+
+Los enteros de Python no tienen límite, pero los de NumPy sí: un \py{int8} solo llega hasta 127,
+un \py{int32} hasta unos 2147 millones. Al superarlo, el valor da la vuelta sin avisar.
+
+\begin{python}
+volumen = np.array([2_000_000_000, 1_500_000_000], dtype=np.int32)
+print(volumen.sum(dtype=np.int32))       # suma en int32: se desborda
+print(volumen.sum(dtype=np.int64))       # correcto
+\end{python}
+
+Ocurre con volúmenes de negociación, número de acciones o importes en céntimos guardados en tipos
+pequeños para ahorrar memoria (algunos formatos de fichero lo hacen). La defensa: convierte a
+\py{int64} o \py{float64} antes de sumar o multiplicar.
+
+\section{NaN: el valor que lo contamina todo}
+
+\py{np.nan} (\emph{not a number}) representa un dato ausente. Cualquier operación con él da
+\py{nan}, y \emph{cualquier comparación da falso}, incluida \py{nan == nan}.
+
+\begin{python}
+r = np.array([0.01, np.nan, -0.02, 0.015])
+print(r.mean(), np.nanmean(r))
+print(np.nan == np.nan, np.isnan(r))
+print("días de subida:", (r > 0).sum(), " días de bajada:", (r <= 0).sum())
+\end{python}
+
+El último ejemplo es sutil: hay cuatro días, pero solo se cuentan tres, porque el día con
+\py{nan} no es ni mayor que cero ni menor o igual. Una regla del tipo «si no sube, vende» tratada
+con \py{r <= 0} ignorará los días sin dato; escrita como \py{~(r > 0)} los tratará como caídas. Ambas
+versiones parecen equivalentes y no lo son.
+
+\begin{aviso}[Defensa]
+Cuenta los \py{nan} explícitamente (\py{np.isnan(x).sum()}) al principio de cada análisis y decide
+qué hacer con ellos. Las funciones \py{np.nanmean}, \py{np.nanstd}, etc., los ignoran; las normales
+los propagan.
+\end{aviso}
+
+\section{Precisión acumulada}
+
+En el capítulo~\ref{cap:python} vimos que los decimales tienen errores minúsculos. En cálculos con
+muchos pasos, los errores se acumulan, sobre todo si se usa precisión simple (\py{float32}), que
+tiene unos 7 dígitos significativos frente a los 16 de \py{float64}. La
+figura~\ref{fig:c26-float} muestra el error de un valor de cartera que se actualiza día a día.
+
+\begin{python}
+rng = np.random.default_rng(1)
+r = rng.normal(0.0003, 0.01, size=252 * 40)    # 40 años diarios
+exacto = np.exp(np.log1p(r).sum())
+v32, v64 = np.float32(1), 1.0
+for x in r:
+    v32 = v32 * np.float32(1 + x)
+    v64 = v64 * (1 + x)
+print(f"float64: error relativo {abs(v64 / exacto - 1):.1e}")
+print(f"float32: error relativo {abs(v32 / exacto - 1):.1e}")
+\end{python}
+
+\figura[0.78]{c26-float}{Error relativo acumulado al encadenar diez mil rentabilidades diarias
+en precisión simple (\texttt{float32}) y doble (\texttt{float64}). El error de \texttt{float32}
+crece hasta el orden de $10^{-6}$ (la sexta cifra significativa); el de \texttt{float64} se
+queda en $10^{-14}$.}
+
+\section{El eje equivocado}
+
+Por último, el más simple y quizá el más frecuente: agregar a lo largo del eje que no es. Con una
+matriz cuadrada ---por ejemplo, 250 días y 250 activos--- \py{R.std(axis=1)} devuelve 250
+volatilidades perfectamente plausibles\dots{} de los días, no de los activos. Si la matriz no es
+cuadrada, al menos la forma del resultado delata el error; si lo es, nada lo delata.
+
+\begin{clave}
+NumPy no avisa del broadcasting accidental, de las vistas modificadas, del desbordamiento de
+enteros, de los \py{nan} en comparaciones ni del eje equivocado. Las defensas son baratas:
+comprobar formas con \py{assert}, copiar antes de modificar, usar \py{float64} e \py{int64}, y
+contar los \py{nan}.
+\end{clave}

@@ -1,0 +1,1 @@
+mediana: -0.00052, error estándar bootstrap: 0.00058

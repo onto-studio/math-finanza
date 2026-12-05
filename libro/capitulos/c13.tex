@@ -1,0 +1,108 @@
+\chapter{Probabilidad: sucesos, variables aleatorias y esperanza}
+\label{cap:probabilidad}
+\idcap{c13}
+
+No sabemos qué rentabilidad tendrá mañana una acción. Pero sí podemos decir cosas precisas sobre
+lo que \emph{puede} pasar y con qué frecuencia. La probabilidad es el lenguaje para hacerlo.
+
+\section{Experimentos, sucesos y probabilidad}
+
+Un \textbf{experimento aleatorio} es cualquier proceso cuyo resultado no se conoce de antemano:
+lanzar un dado, observar el precio de cierre de mañana. Un \textbf{suceso} es un conjunto de
+resultados posibles: «sale par», «la acción sube».
+
+\begin{definicion}[probabilidad]
+La \textbf{probabilidad} $\Prob(A)$ de un suceso $A$ es un número entre $0$ y $1$ que cumple:
+$\Prob(\text{algo ocurre}) = 1$, y si $A$ y $B$ no pueden ocurrir a la vez,
+$\Prob(A\text{ o }B) = \Prob(A)+\Prob(B)$. Se interpreta como la fracción de veces que ocurriría
+$A$ si repitiéramos el experimento muchísimas veces.
+\end{definicion}
+
+De ahí se deduce que $\Prob(\text{no }A) = 1-\Prob(A)$. Dos sucesos son \textbf{independientes}
+si saber que uno ha ocurrido no cambia la probabilidad del otro; entonces
+$\Prob(A\text{ y }B) = \Prob(A)\,\Prob(B)$.
+
+\begin{ejemplo}
+Si cada día una acción sube con probabilidad $0.52$, independientemente de los demás días, la
+probabilidad de que suba cinco días seguidos es $0.52^5 \approx 0.038$, y la de que baje al menos
+uno de los cinco es $1-0.038 = 0.962$.
+\end{ejemplo}
+
+\section{Variables aleatorias}
+
+\begin{definicion}[variable aleatoria]
+Una \textbf{variable aleatoria} $X$ es un número que depende del resultado de un experimento
+aleatorio. Su \textbf{distribución} describe qué valores puede tomar y con qué probabilidad. Si
+toma valores aislados $x_1, x_2,\dots$ es \emph{discreta} y su distribución es la lista de
+probabilidades $p_i = \Prob(X = x_i)$, que suman $1$.
+\end{definicion}
+
+La rentabilidad de mañana es una variable aleatoria. La suma de dos dados también; su
+distribución, en la figura~\ref{fig:c13-dados}, ya no es plana como la de un dado: el 7 es seis
+veces más probable que el 2, porque hay seis combinaciones que suman 7 y solo una que suma 2.
+
+\figura[0.78]{c13-dados}{Distribución de la suma de dos dados: probabilidades exactas (barras) y
+frecuencias observadas en 10\,000 lanzamientos simulados (puntos).}
+
+\section{Esperanza}
+
+\begin{definicion}[esperanza]
+La \textbf{esperanza} o valor esperado de una variable aleatoria discreta es la media de sus
+valores ponderada por sus probabilidades:
+\[ \E[X] = \sum_i x_i\,p_i. \]
+\end{definicion}
+
+Para un dado, $\E[X] = (1+2+3+4+5+6)/6 = 3.5$. La esperanza no tiene por qué ser un valor
+posible ---ningún dado saca 3.5---: es el promedio al que tienden los resultados cuando el
+experimento se repite muchas veces (lo precisaremos en el capítulo~\ref{cap:tcl}).
+
+\begin{python}
+import numpy as np
+
+valores = np.arange(1, 7)
+p = np.full(6, 1 / 6)
+print("E[dado] =", (valores * p).sum())
+
+rng = np.random.default_rng(3)
+tiradas = rng.integers(1, 7, size=(10_000, 2))   # 10 000 pares de dados
+suma = tiradas.sum(axis=1)
+print("media de la suma en la simulación:", suma.mean())
+print("frecuencia de 7:", (suma == 7).mean(), " exacta:", round(6 / 36, 4))
+\end{python}
+
+La esperanza es \textbf{lineal}: para cualesquiera variables $X$, $Y$ y números $a$, $b$,
+\[ \E[aX + bY] = a\,\E[X] + b\,\E[Y], \]
+\emph{tanto si $X$ e $Y$ son independientes como si no}. Por eso la rentabilidad esperada de una
+cartera es la media ponderada de las rentabilidades esperadas de sus activos. Pero en general
+$\E[f(X)] \ne f(\E[X])$: el valor esperado de una función no es la función del valor esperado.
+Con la call del capítulo~\ref{cap:opciones}, $\E[\max(S_T-K,0)] > \max(\E[S_T]-K,0)$, y esa
+diferencia es precisamente el valor que la volatilidad añade a una opción.
+
+\section{Una apuesta con esperanza positiva que arruina}
+
+La esperanza no lo es todo. Considera esta apuesta: cada día tu capital se multiplica por $1.5$ o
+por $0.6$ con igual probabilidad. La rentabilidad esperada diaria es
+$0.5(0.5)+0.5(-0.4) = +5\,\%$. Parece excelente. Pero el factor típico de dos días es
+$1.5\times0.6 = 0.9$: lo normal es perder un $10\,\%$ cada dos días.
+
+\begin{python}
+rng = np.random.default_rng(11)
+factores = rng.choice([1.5, 0.6], size=(10_000, 100))   # 10 000 personas
+capital = factores.prod(axis=1)                         # tras 100 días
+print(f"capital medio:   {capital.mean():10.2f}")
+print(f"capital mediano: {np.median(capital):10.4f}")
+print(f"fracción que pierde dinero: {(capital < 1).mean():.1%}")
+\end{python}
+
+La media del grupo crece (la arrastran unos pocos afortunados con ganancias astronómicas), pero
+la mayoría de los jugadores pierde casi todo. Lo que le importa a cada jugador no es la media de
+todos, sino lo que le pasará \emph{a él} repitiendo la apuesta: la media del logaritmo,
+$\E[\log(\text{factor})] = 0.5\log1.5 + 0.5\log0.6 \approx -0.053 < 0$. Esta distinción entre la
+media del conjunto y la evolución de una sola trayectoria es la raíz del criterio de Kelly
+(capítulo~\ref{cap:kelly}).
+
+\begin{clave}
+Una variable aleatoria se describe por su distribución; su esperanza es la media ponderada por
+probabilidades y es lineal. Pero una esperanza positiva no garantiza nada a quien apuesta
+repetidamente: para el crecimiento del capital lo que cuenta es la esperanza del logaritmo.
+\end{clave}

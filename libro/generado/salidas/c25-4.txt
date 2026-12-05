@@ -1,0 +1,4 @@
+0.012 -0.002 [-0.031  0.004]
+[False  True False  True False  True]
+días de caída: 3  media de esos días: -0.0137
+peor día: 1 -0.031

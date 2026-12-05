@@ -1,0 +1,104 @@
+\chapter{Difusión: la raíz del tiempo}
+\label{cap:difusion}
+\idcap{c34}
+
+Una gota de tinta en un vaso de agua se extiende sin que nadie la empuje. Cada molécula de tinta
+sigue un paseo aleatorio, y el conjunto se \emph{difunde}. La ley que gobierna esa difusión es la
+misma regla de la raíz del tiempo que gobierna el riesgo de una inversión.
+
+\section{La ley de Einstein}
+
+Einstein demostró en 1905 que, para una partícula en movimiento browniano, el desplazamiento
+cuadrático medio crece linealmente con el tiempo \cite{einstein1905}:
+\[ \E\big[(x_t - x_0)^2\big] = 2Dt, \]
+donde $D$ es el \textbf{coeficiente de difusión}, que depende de la temperatura, de la viscosidad
+del líquido y del tamaño de la partícula. La distancia típica recorrida es $\sqrt{2Dt}$: para ir el
+doble de lejos hace falta cuatro veces más tiempo. La predicción permitió a Jean Perrin medir el
+tamaño de los átomos, y le valió el Nobel en 1926.
+
+\section{El mismo resultado en finanzas}
+
+Si las rentabilidades logarítmicas son independientes con volatilidad $\sigma$ por unidad de
+tiempo, el logaritmo del precio difunde exactamente igual, con $2D = \sigma^2$:
+\[ \Var\big(\log S_t - \log S_0\big) = \sigma^2 t. \]
+
+\begin{ejemplo}
+Una acción con volatilidad anual del $25\,\%$ tiene una volatilidad diaria de
+$0.25/\sqrt{252}\approx1.57\,\%$, mensual de $0.25/\sqrt{12}\approx7.2\,\%$ y, a diez años, de
+$0.25\sqrt{10}\approx79\,\%$ (en rentabilidad logarítmica). El riesgo no crece proporcionalmente al
+horizonte, sino con su raíz.
+\end{ejemplo}
+
+\figura[0.78]{c34-difusion}{Desviación típica de 5000 paseos aleatorios gaussianos en función del
+número de pasos (puntos) y la ley de difusión $\sigma\sqrt t$ (línea), en escala logarítmica en
+ambos ejes, donde una raíz cuadrada es una recta de pendiente $1/2$.}
+
+\section{¿Se diversifica el riesgo con el tiempo?}
+
+Una consecuencia frecuente y equivocada de la regla de la raíz es que «a largo plazo las acciones no
+tienen riesgo». Lo cierto es que la rentabilidad \emph{anualizada} se vuelve más predecible
+(su desviación típica es $\sigma\sqrt t/t = \sigma/\sqrt t$, que baja con $t$), pero la
+incertidumbre sobre la riqueza \emph{final}, que es lo que importa, crece con $\sqrt t$.
+
+\begin{python}
+import numpy as np
+
+sigma, mu = 0.20, 0.06
+for t in [1, 5, 10, 30]:
+    vol_anualizada = sigma / np.sqrt(t)
+    vol_total = sigma * np.sqrt(t)
+    p_perder = (np.random.default_rng(t).normal(mu * t, vol_total, 100_000)
+                < 0).mean()
+    unidad = "año " if t == 1 else "años"
+    print(f"{t:2d} {unidad}: vol. anualizada {vol_anualizada:6.2%}, "
+          f"vol. total {vol_total:6.2%}, P(perder) {p_perder:.1%}")
+\end{python}
+
+La probabilidad de perder dinero baja con el horizonte (si $\mu>0$), pero el tamaño de las
+pérdidas posibles en euros, no.
+
+\section{¿Difunden de verdad los precios? El cociente de varianzas}
+
+Si los precios difunden como un paseo aleatorio, la varianza de las rentabilidades de $q$ días debe
+ser $q$ veces la de un día. El \textbf{cociente de varianzas} lo comprueba
+\cite{lomackinlay1988}:
+\[ VR(q) = \frac{\Var(r_t + \dots + r_{t-q+1})}{q\,\Var(r_t)}. \]
+Vale $1$ para un paseo aleatorio, más de $1$ si hay \emph{inercia} (las rentabilidades se
+autocorrelacionan positivamente) y menos de $1$ si hay \emph{reversión a la media}.
+
+\begin{python}
+def cociente_varianzas(r, q):
+    rq = np.convolve(r, np.ones(q), mode="valid")   # sumas de q días
+    return rq.var() / (q * r.var())
+
+rng = np.random.default_rng(34)
+n = 20_000
+paseo = rng.normal(0, 0.01, n)
+inercia = np.zeros(n)
+reversion = np.zeros(n)
+e = rng.normal(0, 0.01, n)
+for t in range(1, n):
+    inercia[t] = 0.2 * inercia[t - 1] + e[t]
+    reversion[t] = -0.2 * reversion[t - 1] + e[t]
+for nombre, r in [("paseo", paseo), ("inercia", inercia),
+                  ("reversión", reversion)]:
+    print(f"{nombre:10s} VR(5) = {cociente_varianzas(r, 5):.3f}   "
+          f"VR(20) = {cociente_varianzas(r, 20):.3f}")
+\end{python}
+
+Lo y MacKinlay encontraron, con este contraste, que los índices bursátiles semanales de Estados
+Unidos entre 1962 y 1985 \emph{no} se comportaban como un paseo aleatorio: los cocientes eran
+significativamente mayores que $1$ \cite{lomackinlay1988}. La analogía con la difusión es un
+excelente punto de partida, no una ley de la naturaleza.
+
+\begin{aviso}
+La regla $\sigma\sqrt t$ para escalar el riesgo de un día a diez días (habitual en regulación
+bancaria) supone difusión pura. Con inercia, subestima el riesgo a largo plazo; con reversión a la
+media, lo sobreestima. Compruébala en tus datos con el cociente de varianzas.
+\end{aviso}
+
+\begin{clave}
+Una partícula browniana y el logaritmo de un precio difunden igual: la varianza crece linealmente
+con el tiempo y la dispersión, con su raíz. El cociente de varianzas mide si unos datos se
+desvían de esa ley, hacia la inercia o hacia la reversión a la media.
+\end{clave}

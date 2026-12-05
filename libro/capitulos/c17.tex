@@ -1,0 +1,118 @@
+\chapter{Estimación: error estándar e intervalos de confianza}
+\label{cap:estimacion}
+\idcap{c17}
+
+Ya sabemos que la media muestral se acerca a la verdadera con un error $\sigma/\sqrt n$. Este
+capítulo convierte esa idea en una herramienta práctica y saca una conclusión incómoda: con datos
+financieros, la rentabilidad media es casi imposible de estimar con precisión, mientras que la
+volatilidad se estima con bastante facilidad.
+
+\section{Error estándar}
+
+\begin{definicion}[error estándar]
+El \textbf{error estándar} de un estimador es su desviación típica: cuánto variaría la estimación
+si repitiéramos el experimento con otros datos. Para la media de $n$ observaciones
+independientes,
+\[ \mathrm{EE}(\bar x) = \frac{\hat\sigma}{\sqrt n}. \]
+\end{definicion}
+
+\section{Intervalos de confianza}
+
+Por el teorema central del límite, $\bar x$ es aproximadamente normal alrededor de $\mu$ con
+desviación típica $\mathrm{EE}$. Así que en el $95\,\%$ de las muestras $\bar x$ estará a menos de
+$1.96$ errores estándar de $\mu$, y el intervalo
+\[ \bar x \pm 1.96\,\mathrm{EE}(\bar x) \]
+contendrá a $\mu$ en el $95\,\%$ de las muestras.
+
+\begin{definicion}[intervalo de confianza]
+Un \textbf{intervalo de confianza} al $95\,\%$ es un procedimiento que, aplicado a muchas muestras
+distintas, produce intervalos que contienen el valor verdadero en el $95\,\%$ de los casos.
+\end{definicion}
+
+Ojo a la interpretación: no es que «$\mu$ tenga un $95\,\%$ de probabilidad de estar en este
+intervalo» ---$\mu$ es un número fijo, está o no está---, sino que el método acierta el $95\,\%$ de
+las veces. La figura~\ref{fig:c17-intervalos} lo muestra con cincuenta muestras simuladas.
+
+\figura{c17-intervalos}{Cincuenta intervalos de confianza al $95\,\%$ para la media, cada uno
+calculado con una muestra distinta de 40 datos de una población con media 0 (línea vertical).
+Los que no la contienen están resaltados; en promedio son uno de cada veinte.}
+
+\section{La media de las rentabilidades: un problema serio}
+
+Supongamos una acción con rentabilidad esperada anual $\mu=8\,\%$ y volatilidad
+$\sigma=20\,\%$. ¿Cuántos años de datos necesitamos para estimar $\mu$ con un error estándar del
+$1\,\%$?
+\[ \frac{\sigma}{\sqrt n} = 0.01 \;\Rightarrow\; n = \Big(\frac{0.20}{0.01}\Big)^2 = 400\text{ años}. \]
+Y no ayuda usar datos diarios: la media diaria es $\mu/252$ y su error $\sigma_d/\sqrt{252\,n}$,
+con $\sigma_d = \sigma/\sqrt{252}$; al anualizar, el error vuelve a ser $\sigma/\sqrt{n}$ con $n$
+en años. \textbf{La precisión de la media depende de la longitud del periodo, no del número de
+observaciones.}
+
+\begin{python}
+import numpy as np
+
+rng = np.random.default_rng(21)
+mu, sigma = 0.08, 0.20
+for anios in [5, 10, 30]:
+    dias = 252 * anios
+    r = rng.normal(mu / 252, sigma / np.sqrt(252), size=dias)
+    m = r.mean() * 252
+    ee = r.std(ddof=1) / np.sqrt(dias) * 252
+    print(f"{anios:2d} años: media anual {m:+.1%}, "
+          f"IC95% [{m - 1.96 * ee:+.1%}, {m + 1.96 * ee:+.1%}]")
+\end{python}
+
+Con 30 años de datos diarios simulados ---más de 7500 observaciones--- el intervalo de confianza
+de la rentabilidad media aún tiene una anchura de unos 14 puntos. Lo sabemos porque hemos simulado
+con $\mu=8\,\%$, pero con datos reales nunca sabríamos si la verdadera es el $1\,\%$ o el
+$15\,\%$.
+
+\section{La volatilidad, en cambio, sí se estima bien}
+
+Con la volatilidad la historia es otra: su precisión \emph{sí} mejora al usar datos más
+frecuentes. Para datos normales, el error estándar relativo de $\hat\sigma$ es aproximadamente
+$1/\sqrt{2n}$, con $n$ el número de observaciones.
+
+\begin{python}
+for anios in [1, 5]:
+    vols = []
+    for _ in range(2000):
+        r = rng.normal(0, sigma / np.sqrt(252), size=252 * anios)
+        vols.append(r.std(ddof=1) * np.sqrt(252))
+    vols = np.array(vols)
+    print(f"{anios} año(s) de datos diarios: volatilidad estimada "
+          f"{vols.mean():.2%} +/- {vols.std():.2%}")
+\end{python}
+
+Un solo año de datos diarios basta para estimar una volatilidad del $20\,\%$ con un error de menos
+de un punto. Esta asimetría ---el riesgo se mide mucho mejor que la rentabilidad esperada--- es una
+de las ideas más útiles de las finanzas cuantitativas: explica, por ejemplo, por qué la cartera de
+mínima varianza del capítulo~\ref{cap:optimizacion}, que solo usa covarianzas, suele funcionar
+mejor en la práctica que la que también usa rentabilidades esperadas.
+
+\section{Bootstrap: intervalos sin fórmulas}
+
+Para estimadores complicados no siempre hay una fórmula del error estándar. El \textbf{bootstrap}
+\cite{efron1979} lo calcula por simulación: se generan muchas muestras nuevas
+\emph{remuestreando con reemplazo} los datos originales, se calcula el estimador en cada una y se
+mira cuánto varía.
+
+\begin{python}
+datos = rng.standard_t(4, size=500) * 0.01   # rentabilidades ficticias
+estimaciones = [np.median(rng.choice(datos, size=datos.size))
+                for _ in range(5000)]
+print(f"mediana: {np.median(datos):.5f}, "
+      f"error estándar bootstrap: {np.std(estimaciones):.5f}")
+\end{python}
+
+\begin{aviso}
+El bootstrap simple supone observaciones independientes. Con series temporales que tienen
+dependencia (como la volatilidad agrupada) hay que remuestrear bloques de días consecutivos, o los
+errores saldrán demasiado pequeños.
+\end{aviso}
+
+\begin{clave}
+Toda estimación lleva un error. El de la media es $\sigma/\sqrt n$ y, para las rentabilidades,
+depende de los años de datos, no de su frecuencia: hacen falta décadas para conocer una
+rentabilidad esperada con poca precisión. La volatilidad se estima con mucha más precisión.
+\end{clave}

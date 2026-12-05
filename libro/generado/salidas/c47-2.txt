@@ -1,0 +1,3 @@
+N =    10: Sharpe máximo esperado (10 años) = 0.50
+N =   100: Sharpe máximo esperado (10 años) = 0.80
+N =  1000: Sharpe máximo esperado (10 años) = 1.03

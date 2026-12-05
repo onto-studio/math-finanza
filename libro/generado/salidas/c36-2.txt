@@ -1,0 +1,1 @@
+con dt inestable, máximo |u| tras 200 pasos: 9.31e+12

@@ -1,0 +1,2 @@
+lambda+ = 1.96; mayores valores propios: [10.33  1.47  1.4 ]
+valores propios por encima del ruido: 1

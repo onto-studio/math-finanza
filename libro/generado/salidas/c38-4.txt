@@ -1,0 +1,2 @@
+error simple:     0.01471
+error antitético: 0.01040

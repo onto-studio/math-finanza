@@ -1,0 +1,2 @@
+float64: error relativo 7.5e-15
+float32: error relativo 4.5e-06

@@ -1,0 +1,1 @@
+menor valor propio: original 0.057, limpia 0.513

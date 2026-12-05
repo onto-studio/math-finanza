@@ -1,0 +1,4 @@
+call = 10.4506, put = 5.5735
+sigma = 10%: call = 6.80
+sigma = 20%: call = 10.45
+sigma = 40%: call = 18.02

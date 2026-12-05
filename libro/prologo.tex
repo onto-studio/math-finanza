@@ -1,0 +1,78 @@
+\chapter{Cómo leer este libro}
+\markboth{Cómo leer este libro}{}
+
+Este libro parte de una apuesta: para entender de verdad lo que pasa en un mercado
+financiero hacen falta cuatro cosas a la vez, y casi nunca se enseñan juntas.
+
+\begin{description}[leftmargin=0pt,itemsep=4pt]
+\item[\textcolor{pFin}{I. Finanzas.}] Qué es un precio y de dónde sale: bonos, acciones,
+  libros de órdenes, costes reales, datos que mienten y derivados.
+\item[\textcolor{pMat}{II. Matemáticas.}] Solo las que se usan de verdad: la notación, la
+  probabilidad, la estadística, el álgebra lineal y el cálculo que aparecen en la práctica,
+  y ninguno más.
+\item[\textcolor{pPro}{III. Programación.}] Python sin errores silenciosos: NumPy, pandas y
+  matplotlib, con los errores que no dan ningún mensaje de error y aun así invalidan un análisis.
+\item[\textcolor{pFis}{IV. Física.}] Y dónde se rompe la analogía: difusión, la ecuación del
+  calor que hay dentro de Black-Scholes, Kelly, Monte Carlo y matrices aleatorias.
+\item[\textcolor{pPra}{V. La práctica.}] Los cuatro pilares, trabajando juntos: medir el riesgo
+  de verdad, hacer un backtest sin engañarte y decidir cuánto arriesgar.
+\end{description}
+
+\section*{Lo que encontrarás en cada capítulo}
+
+\begin{definicion}
+Cada idea nueva se define con precisión la primera vez que aparece, en una caja como esta.
+Nada se da por sabido: el libro tiene \textbf{cero requisitos previos}. Si sabes sumar,
+multiplicar y usar una calculadora, puedes empezar por la primera página.
+\end{definicion}
+
+\begin{ejemplo}
+Los ejemplos numéricos están hechos para que los compruebes tú con lápiz, calculadora o
+Python. Un concepto que no se puede comprobar con números de verdad todavía no se ha entendido.
+\end{ejemplo}
+
+\begin{aviso}
+Las cajas rojas señalan errores frecuentes: los que cuestan dinero o, peor aún, los que
+producen un resultado que parece correcto y no lo es.
+\end{aviso}
+
+El código aparece sobre fondo gris y, justo debajo, lo que imprime al ejecutarse:
+
+\begin{lstlisting}[style=py]
+print("Hola, mercados")
+\end{lstlisting}
+\begin{lstlisting}[style=salida]
+Hola, mercados
+\end{lstlisting}
+
+\noindent Esas salidas no están copiadas a mano: el libro se compila ejecutando todo su
+código, de modo que cada número impreso debajo de un bloque es exactamente lo que ese bloque
+produce. Al principio de cada capítulo hay un enlace a su cuaderno de \textbf{Google Colab},
+que se abre en el navegador sin instalar nada y contiene el mismo código, más el que
+dibuja las gráficas del capítulo. Dentro de un capítulo, los bloques se ejecutan en orden
+y cada uno puede usar lo definido en los anteriores, igual que en un cuaderno.
+
+Al final de cada parte hay \textbf{ejercicios con solución}, para que compruebes que lo has
+entendido antes de seguir.
+
+\section*{Convenciones}
+
+\begin{itemize}
+\item Usamos el \textbf{punto decimal} (3.14), igual que Python, para que los números del
+  texto y los del código se lean igual. Los miles no se separan o se separan con un espacio fino.
+\item Una rentabilidad del 5\,\% se escribe indistintamente $5\,\%$ o $0.05$.
+\item $\log$ es siempre el logaritmo natural (en base $e$), como \py{np.log} en NumPy.
+\item Los datos de los ejemplos son \textbf{simulados} con una semilla fija salvo que se diga lo
+  contrario. Así cualquiera obtiene exactamente los mismos números, y conocemos la verdad que
+  hay detrás de los datos, lo que permite comprobar si un método la recupera o no.
+\item Las referencias entre corchetes, como \cite{blackscholes1973}, remiten a la bibliografía
+  final. Todas se han verificado contra el registro oficial de su DOI o ISBN.
+\end{itemize}
+
+\section*{Qué no es este libro}
+
+No es un libro de recetas para ganar dinero, ni contiene recomendaciones de inversión. Es un
+libro para entender: qué significan los números que aparecen en una pantalla de cotizaciones,
+qué suposiciones hay debajo de cada modelo, y cómo distinguir un resultado real de un
+espejismo estadístico. Esto último ---no engañarse--- es probablemente la habilidad más valiosa
+que se puede aprender en finanzas cuantitativas, y es el hilo que recorre todo el libro.

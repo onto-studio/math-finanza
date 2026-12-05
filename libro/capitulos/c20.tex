@@ -1,0 +1,116 @@
+\chapter{Álgebra lineal: vectores, matrices y carteras}
+\label{cap:algebra}
+\idcap{c20}
+
+Una cartera de 500 acciones tiene 500 pesos, 500 rentabilidades esperadas y
+$500\times500$ covarianzas. Escribir todo eso con sumatorios es posible pero agotador. El álgebra
+lineal es la notación ---y la maquinaria de cálculo--- que permite manejar muchas cantidades a la
+vez como si fueran una sola.
+
+\section{Vectores}
+
+\begin{definicion}[vector]
+Un \textbf{vector} de dimensión $n$ es una lista ordenada de $n$ números,
+$\mathbf{w}=(w_1,\dots,w_n)$. Se suma componente a componente y se multiplica por un número
+multiplicando cada componente.
+\end{definicion}
+
+Los pesos de una cartera forman un vector $\mathbf{w}$, con $w_i$ la fracción del capital en el
+activo $i$ y $\sum_i w_i = 1$. Las rentabilidades de un día, otro vector $\mathbf{r}$.
+
+\begin{definicion}[producto escalar]
+El \textbf{producto escalar} de dos vectores de la misma dimensión es
+$\mathbf{w}\cdot\mathbf{r} = \mathbf{w}^\top\mathbf{r} = \sum_{i=1}^n w_i\,r_i$.
+\end{definicion}
+
+La rentabilidad de la cartera es exactamente el producto escalar de pesos y rentabilidades
+simples, $R_p = \mathbf{w}^\top\mathbf{r}$, y su rentabilidad esperada,
+$\mu_p = \mathbf{w}^\top\boldsymbol{\mu}$.
+
+\begin{python}
+import numpy as np
+
+w = np.array([0.5, 0.3, 0.2])          # pesos
+r = np.array([0.012, -0.020, 0.005])   # rentabilidades de hoy
+Rp = w @ r                             # @ = producto matricial
+print(f"rentabilidad de la cartera: {Rp:.4%}")
+bucle = sum(wi * ri for wi, ri in zip(w, r))
+print(f"comprobación con un bucle:  {bucle:.4%}")
+\end{python}
+
+\section{Matrices}
+
+\begin{definicion}[matriz]
+Una \textbf{matriz} $A$ de tamaño $m\times n$ es una tabla de números con $m$ filas y $n$
+columnas; $A_{ij}$ es el elemento de la fila $i$ y la columna $j$. Su \textbf{traspuesta}
+$A^\top$ intercambia filas y columnas.
+\end{definicion}
+
+El producto de una matriz $A$ ($m\times n$) por un vector $\mathbf{x}$ (de dimensión $n$) es el
+vector cuya componente $i$ es el producto escalar de la fila $i$ de $A$ por $\mathbf{x}$. El
+producto de dos matrices $AB$ (con $A$ de $m\times n$ y $B$ de $n\times p$) es la matriz
+$m\times p$ cuyo elemento $(i,j)$ es el producto escalar de la fila $i$ de $A$ por la columna $j$
+de $B$. En general $AB\ne BA$.
+
+Si guardamos las rentabilidades de $T$ días y $n$ activos en una matriz $R$ de $T\times n$ (una
+fila por día), las rentabilidades diarias de la cartera son, de una vez, el vector $R\mathbf{w}$.
+
+\section{La matriz de covarianzas}
+
+\begin{definicion}[matriz de covarianzas]
+La \textbf{matriz de covarianzas} $\Sigma$ de $n$ activos es la matriz $n\times n$ con
+$\Sigma_{ij}=\Cov(r_i,r_j)$. Su diagonal contiene las varianzas. Es simétrica:
+$\Sigma=\Sigma^\top$.
+\end{definicion}
+
+La fórmula de la varianza de una suma (capítulo~\ref{cap:varianza}), generalizada a $n$ activos,
+se escribe de forma compacta:
+\[ \sigma_p^2 = \sum_{i=1}^n\sum_{j=1}^n w_i w_j \Sigma_{ij} = \mathbf{w}^\top\Sigma\,\mathbf{w}. \]
+
+\begin{python}
+vol = np.array([0.20, 0.25, 0.10])
+corr = np.array([[1.0, 0.6, 0.1],
+                 [0.6, 1.0, 0.2],
+                 [0.1, 0.2, 1.0]])
+Sigma = np.outer(vol, vol) * corr       # Sigma_ij = s_i s_j rho_ij
+print(np.round(Sigma, 4))
+var_p = w @ Sigma @ w
+print(f"volatilidad de la cartera: {np.sqrt(var_p):.2%}")
+print(f"media ponderada de volatilidades: {w @ vol:.2%}")
+\end{python}
+
+La volatilidad de la cartera es menor que la media ponderada de las volatilidades: es la
+diversificación, ahora para cualquier número de activos.
+
+\begin{aviso}
+\py{np.cov} supone por defecto que \emph{cada fila es una variable}. Si tu matriz de datos tiene
+un activo por columna, como es lo habitual, necesitas \py{np.cov(R, rowvar=False)} o
+\py{np.cov(R.T)}. Si te equivocas, obtienes una matriz de $T\times T$ en lugar de $n\times n$; con
+pocos días y muchos activos, el error puede pasar desapercibido.
+\end{aviso}
+
+\section{Sistemas de ecuaciones e inversa}
+
+La \textbf{matriz identidad} $I$ tiene unos en la diagonal y ceros fuera; cumple $AI=IA=A$. La
+\textbf{inversa} $A^{-1}$ de una matriz cuadrada, si existe, cumple $AA^{-1}=I$. Con ella, el
+sistema de ecuaciones $A\mathbf{x}=\mathbf{b}$ tiene solución $\mathbf{x}=A^{-1}\mathbf{b}$. Las
+fórmulas de carteras óptimas del capítulo~\ref{cap:optimizacion} tienen esta forma.
+
+\begin{python}
+b = np.ones(3)
+x1 = np.linalg.inv(Sigma) @ b       # funciona, pero no es lo recomendable
+x2 = np.linalg.solve(Sigma, b)      # resuelve Sigma x = b directamente
+print(np.allclose(x1, x2), np.round(x2, 3))
+\end{python}
+
+\py{np.linalg.solve} es más rápido y numéricamente más estable que calcular la inversa y
+multiplicar. Cuando una matriz está cerca de no tener inversa (por ejemplo, una matriz de
+covarianzas con activos casi idénticos), pequeños errores en los datos producen soluciones
+enormes y absurdas. Veremos en los capítulos~\ref{cap:pca} y~\ref{cap:matrices} cómo
+diagnosticarlo con los valores propios.
+
+\begin{clave}
+Los pesos de una cartera son un vector; su rentabilidad es $\mathbf{w}^\top\mathbf{r}$ y su
+varianza $\mathbf{w}^\top\Sigma\mathbf{w}$. En NumPy, \py{@} hace productos de matrices y
+\py{np.linalg.solve} resuelve sistemas sin invertir matrices.
+\end{clave}

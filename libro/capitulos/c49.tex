@@ -1,0 +1,167 @@
+\chapter{Juntándolo todo: un caso de principio a fin}
+\label{cap:caso}
+\idcap{c49}
+
+Terminamos con un caso completo que usa los cuatro pilares: finanzas (rentabilidades, costes),
+matemáticas (estimación, contraste, álgebra lineal), programación (código sin errores silenciosos)
+y física (difusión, matrices aleatorias, Kelly). Lo hacemos, como todo el libro, con datos
+simulados de los que conocemos la verdad, para poder juzgar si cada paso la recupera.
+
+\section{El planteamiento}
+
+Disponemos de diez años de precios diarios de 40 activos. Tenemos una hipótesis: los activos que
+más han subido en los últimos seis meses siguen subiendo algo más que el resto (\emph{inercia
+transversal}). Queremos saber si es cierta, cuánto vale y cuánto arriesgar en ella.
+
+En los datos simulados la verdad es: un factor común, volatilidades distintas, volatilidad agrupada
+y una inercia pequeña, añadida como un término de rentabilidad que persiste.
+
+\begin{python}
+import numpy as np
+import pandas as pd
+from scipy.stats import norm
+
+rng = np.random.default_rng(49)
+N, n = 40, 252 * 10
+dias = pd.bdate_range("2014-01-01", periods=n)
+vol = rng.uniform(0.15, 0.40, N) / np.sqrt(252)
+beta = rng.uniform(0.6, 1.3, N)
+alfa = np.zeros((n, N))                 # tendencia propia persistente
+for t in range(1, n):
+    alfa[t] = 0.998 * alfa[t - 1] + rng.normal(0, 0.00004, N)
+s2 = np.ones(n)                         # volatilidad común agrupada
+for t in range(1, n):
+    s2[t] = 0.02 + 0.97 * s2[t - 1] + 0.01 * rng.chisquare(1)
+mercado = rng.normal(0.0003, 0.01, n) * np.sqrt(s2 / s2.mean())
+R = pd.DataFrame(alfa + np.outer(mercado, beta)
+                 + rng.normal(size=(n, N)) * vol, index=dias)
+precios = 100 * (1 + R).cumprod()
+assert precios.notna().all().all() and (precios > 0).all().all()
+print(precios.shape, "precios sin huecos ni valores no positivos")
+\end{python}
+
+\section{Paso 1: la señal y la cartera, sin anticipación}
+
+\begin{python}
+def pesos_inercia(p, ventana=126, salto=21):
+    """Largo en el tercio con más rentabilidad pasada, corto en el
+    tercio con menos; neutral al mercado. Usa datos hasta t."""
+    mom = p.shift(salto) / p.shift(ventana) - 1   # excluye el último mes
+    rango = mom.rank(axis=1, pct=True)
+    w = ((rango > 2 / 3).astype(float)
+         - (rango <= 1 / 3).astype(float))
+    w = w.where(mom.notna(), 0.0)
+    total = w.abs().sum(axis=1).replace(0, np.nan)
+    return w.div(total, axis=0).fillna(0)
+
+w = pesos_inercia(precios)
+r_act = precios.pct_change()
+bruto = (w.shift(1) * r_act).sum(axis=1)    # posición desde t+1
+rotacion = w.diff().abs().sum(axis=1)
+neto = (bruto - rotacion * 10 / 1e4).iloc[130:]  # 10 pb por operación
+print(f"rotación anual: {rotacion.mean() * 252:.1f} veces la exposición")
+\end{python}
+
+\section{Paso 2: evaluar con la incertidumbre a la vista}
+
+\begin{python}
+anios = len(neto) / 252
+sr = neto.mean() / neto.std() * np.sqrt(252)
+ee = 1 / np.sqrt(anios)
+print(f"Sharpe neto: {sr:.2f} +/- {ee:.2f} (EE, {anios:.1f} años)")
+valor = (1 + neto).cumprod()
+print(f"máxima caída: {(valor / valor.cummax() - 1).min():.1%}")
+# Probamos 3 ventanas x 2 saltos = 6 variantes en total: deflactamos por 6
+g = 0.5772156649
+sr0 = ee * ((1 - g) * norm.ppf(1 - 1 / 6)
+            + g * norm.ppf(1 - 1 / (6 * np.e)))
+print(f"Sharpe máximo esperado por azar con 6 pruebas: {sr0:.2f}")
+p_real = norm.cdf((sr - sr0) * np.sqrt(anios))
+print(f"P(ventaja real) deflactada: {p_real:.1%}")
+\end{python}
+
+El Sharpe es positivo, pero su error estándar es de un tercio de punto y, tras deflactar por las
+seis variantes probadas, la probabilidad de una ventaja real ronda el $70\,\%$: prometedor, no
+concluyente. Es exactamente lo que cabe esperar de un efecto real y pequeño medido durante diez años.
+
+\section{Paso 3: comparar con el ruido}
+
+Aplicamos la misma maquinaria a datos sin inercia ---idénticos salvo por el término \py{alfa}--- para
+ver qué Sharpe produce el azar con este diseño concreto.
+
+\begin{python}
+R0 = R - alfa                       # misma estructura, sin inercia
+p0 = 100 * (1 + R0).cumprod()
+w0 = pesos_inercia(p0)
+bruto0 = (w0.shift(1) * p0.pct_change()).sum(axis=1)
+neto0 = (bruto0 - w0.diff().abs().sum(axis=1) * 10 / 1e4).iloc[130:]
+print(f"Sharpe del mismo diseño sin inercia: "
+      f"{neto0.mean() / neto0.std() * np.sqrt(252):.2f}")
+\end{python}
+
+Sobre datos idénticos sin inercia, el mismo diseño pierde: la rotación cuesta dinero y no hay nada
+que la compense. La diferencia entre ambos resultados es la huella del efecto que pusimos.
+
+\section{Paso 4: riesgo y tamaño}
+
+\begin{python}
+var99 = -np.quantile(neto, 0.01)
+es99 = -neto[neto <= -var99].mean()
+print(f"VaR99 diario {var99:.2%}, ES99 {es99:.2%}"
+      " (por unidad de exposición)")
+vol_anual = neto.std() * np.sqrt(252)
+sr_prudente = max(sr - ee, 0)          # Sharpe rebajado un EE
+f_kelly = sr_prudente / vol_anual      # (mu - r) / sigma^2
+print(f"volatilidad {vol_anual:.1%}; Sharpe prudente {sr_prudente:.2f}")
+print(f"medio Kelly con Sharpe prudente: exposición {f_kelly / 2:.2f}x")
+print(f"volatilidad resultante {f_kelly / 2 * vol_anual:.1%}")
+\end{python}
+
+La estrategia es neutral al mercado y muy poco volátil, así que incluso medio Kelly con un Sharpe
+rebajado pide apalancarla más de dos veces. Ese es el momento de aplicar los límites absolutos del
+capítulo~\ref{cap:tamano}: el modelo propone, pero el apalancamiento máximo lo decide quien asume
+el riesgo de que el Sharpe verdadero sea cero.
+
+\section{Paso 5: la matriz de covarianzas, limpia}
+
+Si quisiéramos combinar esta estrategia con una cartera de mínima varianza de los 40 activos,
+necesitaríamos su matriz de covarianzas. Con 40 activos y un año de datos, $q=40/252\approx0.16$:
+miramos qué valores propios salen del intervalo de ruido de Marčenko-Pastur
+(capítulo~\ref{cap:matrices}).
+
+\begin{python}
+C = np.corrcoef(r_act.iloc[-252:].values, rowvar=False)
+lam = np.linalg.eigvalsh(C)[::-1]
+q = N / 252
+lmax = (1 + np.sqrt(q))**2
+print(f"lambda+ = {lmax:.2f}; mayores valores propios: "
+      f"{np.round(lam[:3], 2)}")
+print("valores propios por encima del ruido:", (lam > lmax).sum())
+\end{python}
+
+Solo uno: el factor de mercado que pusimos en la simulación. Todo lo demás en la matriz es
+indistinguible del ruido y debería limpiarse antes de optimizar.
+
+\section{Conclusión del caso}
+
+Recapitulemos lo que hemos hecho, porque es el método completo del libro:
+
+\begin{enumerate}
+\item Comprobamos los datos con \py{assert} antes de usarlos.
+\item Construimos la señal con información hasta $t$ y la aplicamos en $t+1$.
+\item Pagamos costes proporcionales a la rotación medida.
+\item Presentamos el Sharpe con su error estándar y deflactado por el número de pruebas.
+\item Comparamos con la misma maquinaria aplicada a datos sin efecto.
+\item Medimos el riesgo de cola con VaR y ES.
+\item Elegimos el tamaño con medio Kelly sobre un Sharpe prudente.
+\item Limpiamos la matriz de covarianzas con la teoría de matrices aleatorias.
+\end{enumerate}
+
+Ninguno de estos pasos garantiza ganar dinero. Lo que garantizan es algo más modesto y más valioso:
+que si el análisis dice que hay algo, probablemente lo hay, y que si no lo hay, no te lo creerás.
+
+\begin{clave}
+Entender los mercados no es encontrar la fórmula que predice los precios, sino saber medir lo que
+se puede medir ---el riesgo, los costes, la incertidumbre de cada estimación--- y no engañarse sobre
+lo que no se puede. Ese es el oficio que los cuatro pilares, juntos, permiten ejercer.
+\end{clave}

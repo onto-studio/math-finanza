@@ -1,0 +1,2 @@
+1 año(s) de datos diarios: volatilidad estimada 19.97% +/- 0.89%
+5 año(s) de datos diarios: volatilidad estimada 20.01% +/- 0.40%

@@ -1,0 +1,3 @@
+media simulada:     165.25   teórica:   164.87
+mediana simulada:    74.42   teórica:    74.08
+P(S_T < S0) = 59.3%

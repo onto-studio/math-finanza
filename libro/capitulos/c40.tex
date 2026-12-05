@@ -1,0 +1,121 @@
+\chapter{Matrices aleatorias: separar señal y ruido}
+\label{cap:matrices}
+\idcap{c40}
+
+En los años cincuenta, Eugene Wigner propuso estudiar los niveles de energía de los núcleos
+atómicos pesados ---demasiado complejos para calcularlos--- como si fueran los valores propios de una
+matriz aleatoria. Cuarenta años después, dos grupos de físicos aplicaron la misma idea a las
+matrices de correlación de las bolsas y encontraron que la mayor parte de lo que contenían era ruido
+\cite{laloux1999,plerou1999}.
+
+\section{El problema}
+
+Con $N$ activos y $T$ observaciones, la matriz de correlaciones muestral tiene $N(N-1)/2$
+correlaciones distintas, estimadas con $T$ datos cada una. Con 500 acciones y dos años de datos
+diarios ($T\approx500$) estimamos casi 125\,000 números con 250\,000 observaciones en total. El
+cociente $q=N/T$ mide lo mal planteado que está el problema: cuanto más se acerca a $1$, más ruido.
+
+¿Qué aspecto tendría la matriz si los activos fueran \emph{totalmente independientes}? La matriz de
+correlaciones verdadera sería la identidad, con todos sus valores propios iguales a $1$. Pero la
+estimada no.
+
+\section{La ley de Marčenko-Pastur}
+
+\begin{definicion}[distribución de Marčenko-Pastur]
+Si $N$ series independientes de varianza 1 se observan durante $T$ periodos, con $N,T\to\infty$ y
+$q=N/T<1$ fijo, los valores propios de su matriz de correlaciones muestral se distribuyen según la
+densidad
+\[ \rho(\lambda) = \frac{\sqrt{(\lambda_+-\lambda)(\lambda-\lambda_-)}}{2\pi q\lambda},
+   \qquad \lambda_\pm = (1\pm\sqrt q)^2, \]
+para $\lambda_-\le\lambda\le\lambda_+$, y no hay valores propios fuera de ese intervalo
+\cite{marchenko1967}.
+\end{definicion}
+
+Con $q=0.5$, los valores propios de una matriz de ruido puro se extienden entre $0.09$ y $2.91$,
+aunque los verdaderos sean todos $1$. El ruido de estimación no solo añade errores pequeños: abre
+el espectro de forma sistemática, sobreestimando el riesgo de unas direcciones y subestimando
+gravemente el de otras.
+
+\begin{python}
+import numpy as np
+
+rng = np.random.default_rng(40)
+N, T = 200, 400
+q = N / T
+X = rng.standard_normal((T, N))                # activos independientes
+C = np.corrcoef(X, rowvar=False)
+lam = np.linalg.eigvalsh(C)
+l_min, l_max = (1 - np.sqrt(q))**2, (1 + np.sqrt(q))**2
+print(f"teoría: [{l_min:.3f}, {l_max:.3f}]")
+print(f"simulación: [{lam.min():.3f}, {lam.max():.3f}]")
+\end{python}
+
+\figura[0.78]{c40-mp}{Histograma de los valores propios de la matriz de correlaciones de 200 series
+independientes observadas 400 veces, y la densidad de Marčenko-Pastur con $q=0.5$. Aunque todos los
+valores propios verdaderos valen 1, los estimados se reparten entre $0.09$ y $2.91$.}
+
+\section{Señal frente a ruido}
+
+Ahora la aplicación. Si los datos tienen estructura real ---un factor de mercado, unos sectores---,
+algunos valores propios saldrán \emph{por encima} de $\lambda_+$. Esos son señal; los que quedan
+dentro del intervalo de Marčenko-Pastur son indistinguibles del ruido. En datos reales de acciones,
+Laloux y sus coautores encontraron que solo alrededor del $6\,\%$ de los valores propios quedaba
+fuera del intervalo de ruido \cite{laloux1999}.
+
+\begin{python}
+# Datos con estructura: un factor de mercado y tres sectores
+mercado = rng.standard_normal((T, 1))
+sector = rng.standard_normal((T, 3))
+pertenencia = rng.integers(0, 3, N)
+betas = rng.uniform(-0.2, 1.2, N)              # sensibilidad al mercado
+Y = (mercado * betas + 0.4 * sector[:, pertenencia]
+     + rng.standard_normal((T, N)))
+lam_y = np.linalg.eigvalsh(np.corrcoef(Y, rowvar=False))[::-1]
+print("5 mayores valores propios:", np.round(lam_y[:5], 2))
+print(f"valores propios por encima de lambda+ = {l_max:.2f}:",
+      (lam_y > l_max).sum())
+\end{python}
+
+El análisis recupera exactamente la estructura que pusimos: cuatro valores propios por encima del
+umbral (el mercado y tres sectores), y el resto en el mar de ruido.
+
+\section{Limpiar la matriz}
+
+Una forma sencilla de \textbf{limpiar} la matriz es sustituir todos los valores propios que caen
+dentro del intervalo de ruido por su media, manteniendo los de señal y la traza (la suma de la
+diagonal), y reconstruir la matriz con los mismos vectores propios \cite{laloux1999,bouchaud2003}.
+
+\begin{python}
+def limpiar(C, q):
+    lam, V = np.linalg.eigh(C)
+    l_max = (1 + np.sqrt(q))**2
+    ruido = lam < l_max
+    lam_l = lam.copy()
+    lam_l[ruido] = lam[ruido].mean()           # conserva la traza
+    C_l = V @ np.diag(lam_l) @ V.T
+    d = np.sqrt(np.diag(C_l))
+    return C_l / np.outer(d, d)                # diagonal exactamente 1
+
+C_y = np.corrcoef(Y, rowvar=False)
+C_l = limpiar(C_y, q)
+print(f"menor valor propio: original {np.linalg.eigvalsh(C_y).min():.3f}, "
+      f"limpia {np.linalg.eigvalsh(C_l).min():.3f}")
+\end{python}
+
+El menor valor propio de la matriz original es pequeño: el optimizador del
+capítulo~\ref{cap:optimizacion} encontraría ahí una cartera aparentemente casi sin riesgo, que no es
+más que ruido. La matriz limpia elimina esas direcciones engañosas. Carteras construidas con
+matrices limpias tienen un riesgo realizado mucho más parecido al previsto.
+
+\begin{aviso}
+La ley de Marčenko-Pastur supone series independientes con colas no demasiado gruesas y
+volatilidad constante. Con datos financieros reales el intervalo de ruido es aproximado; úsalo como
+guía, no como umbral exacto.
+\end{aviso}
+
+\begin{clave}
+Con $N$ activos y $T$ observaciones, el ruido de estimación dispersa los valores propios en el
+intervalo $[(1-\sqrt q)^2,(1+\sqrt q)^2]$ con $q=N/T$. Los que salen fuera son señal; los de dentro,
+ruido. Limpiar el espectro evita que un optimizador construya carteras sobre direcciones que solo
+existen en la muestra.
+\end{clave}

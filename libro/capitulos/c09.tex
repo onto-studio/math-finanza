@@ -1,0 +1,135 @@
+\chapter{Datos que mienten}
+\label{cap:datos}
+\idcap{c09}
+
+Todo análisis cuantitativo empieza con una serie de datos, y casi todas las series de datos
+financieros tienen trampas. Lo peligroso no es que los datos tengan errores evidentes ---esos se
+ven---, sino que tengan sesgos sistemáticos que producen resultados plausibles y falsos. Este
+capítulo es un catálogo de los más comunes.
+
+\section{El sesgo de supervivencia}
+
+\begin{definicion}[sesgo de supervivencia]
+Hay \textbf{sesgo de supervivencia} cuando un conjunto de datos solo contiene los elementos que
+han llegado hasta hoy, y se excluyen los que desaparecieron por el camino (empresas que
+quebraron o fueron absorbidas, fondos que cerraron).
+\end{definicion}
+
+Si hoy descargas los precios históricos de las empresas que forman parte de un índice, obtienes
+las que han \emph{sobrevivido}. Las que quebraron no están, y con ellas desaparecen sus
+pérdidas. El resultado parece mejor de lo que fue en realidad. Elton, Gruber y Blake estimaron
+este efecto en los fondos de inversión de Estados Unidos \cite{elton1996}.
+
+Simulemos un universo de empresas cuyo precio evoluciona al azar y donde una empresa desaparece
+si pierde el $70\,\%$ de su valor:
+
+\begin{python}
+import numpy as np
+
+rng = np.random.default_rng(7)
+n_emp, n_anios = 1000, 20
+r = rng.normal(0.05, 0.35, size=(n_emp, n_anios))  # rentab. log anuales
+valor = np.exp(np.cumsum(r, axis=1))
+muertas = (valor < 0.3).any(axis=1)                 # perdió un 70%
+
+# Rentabilidad anual media del universo completo (si invertías en todas)
+media_todas = r.mean()
+# La que calcularías con los datos que hay hoy (solo supervivientes)
+media_sup = r[~muertas].mean()
+print(f"empresas desaparecidas: {muertas.mean():.1%}")
+print(f"rentab. media real (todas):        {media_todas:.2%}")
+print(f"rentab. media de supervivientes:   {media_sup:.2%}")
+\end{python}
+
+Las rentabilidades de todas las empresas tienen la misma distribución, con media del $5\,\%$:
+ninguna es mejor que otra. Pero si solo miras las que siguen vivas, la rentabilidad media sube
+más de dos puntos al año: de algo menos del $5\,\%$ a más del $7\,\%$. La figura~\ref{fig:c09-supervivencia} lo muestra con un índice construido de las
+dos formas.
+
+\figura{c09-supervivencia}{Valor de un índice equiponderado construido con todas las empresas
+(incluidas las que desaparecen, cuyo valor se pierde) y con solo las que sobreviven hasta el final.
+Los datos son simulados y todas las empresas son idénticas en promedio: la diferencia es puro
+sesgo.}
+
+\begin{aviso}
+El sesgo de supervivencia no solo afecta a bases de datos. Las estrategias, los gestores y los
+libros de «cómo me hice rico» que conoces son los supervivientes. Por cada estrategia brillante
+que ves publicada hay muchas que fracasaron en silencio; volveremos a ello con las
+comparaciones múltiples del capítulo~\ref{cap:contrastes}.
+\end{aviso}
+
+\section{Precios ajustados y sin ajustar}
+
+Si una empresa hace un \emph{split} 2 por 1 (cada acción se convierte en dos), el precio cae a
+la mitad de un día para otro sin que nadie pierda nada: ahora tienes el doble de acciones. Algo
+parecido, a menor escala, ocurre con cada dividendo (capítulo~\ref{cap:acciones}). Una serie de
+precios \emph{sin ajustar} muestra esas caídas como si fueran pérdidas.
+
+\begin{definicion}[precio ajustado]
+Un \textbf{precio ajustado} es una serie corregida hacia atrás para que los splits y dividendos no
+aparezcan como saltos: todos los precios anteriores al evento se multiplican por un factor. Con
+ella, la rentabilidad entre dos fechas cualesquiera refleja lo que ganó realmente un inversor que
+reinvirtió los dividendos.
+\end{definicion}
+
+\begin{python}
+precio = np.array([100.0, 102.0, 104.0, 52.5, 53.0, 54.0])  # split 2x1
+                                                         # entre día 2 y 3
+factor = np.ones_like(precio)
+factor[:3] = 0.5                  # los precios previos al split, /2
+ajustado = precio * factor
+
+print("sin ajustar:", np.round(precio[1:] / precio[:-1] - 1, 4))
+print("ajustado:   ", np.round(ajustado[1:] / ajustado[:-1] - 1, 4))
+\end{python}
+
+La serie sin ajustar «cae» un $49.5\,\%$ el día del split. Una estrategia que vende tras grandes
+caídas lo haría ese día por un motivo inexistente.
+
+Pero el ajuste tiene su propia trampa: como se aplica hacia atrás, los precios ajustados
+\emph{cambian} cada vez que hay un nuevo dividendo. El precio ajustado de hace diez años que
+descargas hoy no es un precio al que nadie haya operado. Para calcular rentabilidades es correcto;
+para reglas que dependen del nivel del precio (por ejemplo, «comprar acciones de menos de 5
+euros») no lo es.
+
+\section{El sesgo de anticipación}
+
+\begin{definicion}[sesgo de anticipación]
+Hay \textbf{sesgo de anticipación} (\emph{look-ahead bias}) cuando un análisis usa, en una fecha,
+información que en esa fecha aún no se conocía.
+\end{definicion}
+
+Es el error más grave de un backtest, porque produce resultados espectaculares. Algunas formas en
+que aparece:
+\begin{itemize}
+\item \textbf{Datos revisados}: el PIB o los beneficios empresariales se publican y después se
+  corrigen. La base de datos guarda el valor corregido con la fecha original.
+\item \textbf{Fecha del dato frente a fecha de publicación}: los resultados del primer trimestre
+  se refieren al 31 de marzo, pero se publican semanas después.
+\item \textbf{Composición actual de un índice}: usar la lista de empresas del índice de hoy para
+  decidir qué comprar hace diez años introduce a la vez anticipación y supervivencia.
+\item \textbf{Errores de programación}: una media móvil centrada, un \py{shift} con el signo
+  equivocado o una normalización con toda la muestra. Los veremos en la parte III.
+\end{itemize}
+
+La solución es trabajar con datos \textbf{a fecha} (\emph{point-in-time}): para cada fecha, solo
+lo que se sabía entonces.
+
+\section{Otros problemas habituales}
+
+\begin{itemize}
+\item \textbf{Errores puntuales} (\emph{bad ticks}): un precio mal tecleado que sube un $900\,\%$
+  durante un minuto. Basta uno para arruinar una media o una varianza.
+\item \textbf{Precios rancios}: activos poco negociados repiten el último precio durante días.
+  Su volatilidad parece baja y su correlación con el mercado, también, lo que hace que parezcan
+  mejores diversificadores de lo que son.
+\item \textbf{Horarios distintos}: el cierre de Tokio, el de Madrid y el de Nueva York ocurren en
+  momentos diferentes. Correlaciones calculadas con «precios de cierre del mismo día» mezclan
+  información de distintos momentos.
+\end{itemize}
+
+\begin{clave}
+Antes de analizar unos datos pregúntate: ¿quién falta en ellos?, ¿estos valores se conocían en la
+fecha en que aparecen?, ¿están ajustados por splits y dividendos?, ¿a qué hora se tomaron? Un
+resultado demasiado bueno suele ser un problema de datos.
+\end{clave}

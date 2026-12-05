@@ -1,0 +1,2 @@
+rentabilidad de la cartera: 0.1000%
+comprobación con un bucle:  0.1000%

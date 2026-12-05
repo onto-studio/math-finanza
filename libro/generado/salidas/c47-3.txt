@@ -1,0 +1,3 @@
+Sharpe IS 0.56 tras   1 pruebas: P(ventaja real) = 96.1%
+Sharpe IS 0.56 tras  10 pruebas: P(ventaja real) = 57.5%
+Sharpe IS 0.56 tras 200 pruebas: P(ventaja real) = 15.9%

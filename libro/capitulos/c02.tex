@@ -1,0 +1,129 @@
+\chapter{El valor del dinero en el tiempo}
+\label{cap:interes}
+\idcap{c02}
+
+Un euro hoy vale más que un euro dentro de un año, por la sencilla razón de que el euro de hoy
+se puede prestar y cobrar intereses. Esta idea, el \emph{valor temporal del dinero}, es la base
+sobre la que se construye la valoración de cualquier activo. En este capítulo aprendemos a
+mover dinero hacia delante y hacia atrás en el tiempo.
+
+\section{Interés simple e interés compuesto}
+
+\begin{definicion}[tipo de interés]
+Si prestas un capital $C$ durante un año a un \textbf{tipo de interés} anual $r$, al final del
+año recibes $C(1+r)$. La cantidad $rC$ son los \emph{intereses}.
+\end{definicion}
+
+¿Qué ocurre si el préstamo dura varios años? Hay dos convenciones.
+
+Con \textbf{interés simple} los intereses se calculan siempre sobre el capital inicial: tras
+$T$ años tienes $C(1 + rT)$. Con \textbf{interés compuesto} los intereses de cada año se suman
+al capital y generan a su vez intereses: tras $T$ años tienes
+\[ C\,(1+r)^T. \]
+La diferencia parece pequeña al principio y se vuelve enorme con el tiempo, como muestra la
+figura~\ref{fig:c02-interes}.
+
+\begin{ejemplo}
+Invierte 1000 euros al $5\,\%$ durante 30 años. Con interés simple obtienes
+$1000(1+0.05\cdot30) = 2500$ euros. Con interés compuesto,
+$1000\cdot1.05^{30} \approx 4321.94$ euros: casi el doble. Los $1821.94$ euros de diferencia son
+intereses cobrados sobre intereses.
+\end{ejemplo}
+
+\figura{c02-interes}{Crecimiento de 1000 euros al $5\,\%$ anual con interés simple, compuesto anual y
+compuesto continuo. Las curvas compuestas apenas se distinguen entre sí, pero se separan
+claramente de la recta del interés simple.}
+
+\section{Capitalizar varias veces al año}
+
+Muchos productos pagan intereses más de una vez al año. Si el tipo anual \emph{nominal} es $r$ y
+se capitaliza $m$ veces al año, cada periodo se aplica el tipo $r/m$, y tras un año tienes
+$C(1+r/m)^m$. Cuantas más veces se capitaliza, más crece el capital, pero el efecto tiene un
+límite. Cuando $m\to\infty$,
+\[ \left(1+\frac{r}{m}\right)^{m} \longrightarrow e^{r}, \]
+donde $e\approx 2.71828$ es el número de Euler. Es la definición misma de la función
+exponencial, que estudiaremos en el capítulo~\ref{cap:calculo}.
+
+\begin{definicion}[capitalización continua]
+Con \textbf{capitalización continua} al tipo $r$, un capital $C$ se convierte en $C\,e^{rT}$
+tras $T$ años. Es la convención estándar en los modelos teóricos (Black-Scholes incluido),
+porque las exponenciales son mucho más cómodas de manejar que las potencias.
+\end{definicion}
+
+\begin{python}
+import math
+
+C, r = 1000.0, 0.05
+for m in [1, 2, 4, 12, 365]:
+    print(f"m = {m:4d}:  {C * (1 + r / m) ** m:10.4f}")
+print(f"continuo:  {C * math.exp(r):10.4f}")
+\end{python}
+
+Para comparar productos con distintas frecuencias se usa la \textbf{tasa anual equivalente}
+(TAE): el tipo con capitalización anual que produce el mismo resultado. Con el $5\,\%$ nominal
+capitalizado mensualmente, la TAE es $(1+0.05/12)^{12}-1\approx5.116\,\%$.
+
+\section{Valor presente: traer el dinero al hoy}
+
+Si 1 euro hoy se convierte en $(1+r)^T$ euros dentro de $T$ años, entonces, a la inversa,
+$1$ euro dentro de $T$ años equivale a $1/(1+r)^T$ euros hoy. Este proceso se llama
+\textbf{descontar}.
+
+\begin{definicion}[valor presente y factor de descuento]
+El \textbf{valor presente} de un pago $F$ que se recibirá dentro de $T$ años es
+\[ VP = \frac{F}{(1+r)^T} \qquad \text{o, en continuo,} \qquad VP = F\,e^{-rT}. \]
+El número $D(T) = (1+r)^{-T}$ (o $e^{-rT}$) es el \textbf{factor de descuento}: el precio hoy
+de un euro pagado en $T$.
+\end{definicion}
+
+El valor presente de una serie de pagos es la suma de los valores presentes de cada pago. Si
+recibes $F_1, F_2, \dots, F_n$ en las fechas $t_1, t_2, \dots, t_n$,
+\[ VP = \sum_{i=1}^{n} \frac{F_i}{(1+r)^{t_i}}. \]
+El símbolo $\sum$ significa «suma»; lo explicamos con calma en el
+capítulo~\ref{cap:notacion}. Esta fórmula, en apariencia modesta, es la que pone precio a los
+bonos del capítulo siguiente y a muchas otras cosas.
+
+\begin{ejemplo}
+Te ofrecen 1100 euros dentro de dos años. Si puedes invertir al $4\,\%$ sin riesgo, eso vale hoy
+$1100/1.04^2 = 1100/1.0816 \approx 1017.01$ euros. Si te lo venden por 1000 euros, es buen
+negocio; por 1050, no: invirtiendo 1050 al $4\,\%$ obtendrías $1050\cdot1.0816 = 1135.68$.
+\end{ejemplo}
+
+\begin{python}
+def valor_presente(flujos, tiempos, r):
+    """Suma de flujos descontados al tipo anual compuesto r."""
+    return sum(f / (1 + r) ** t for f, t in zip(flujos, tiempos))
+
+print(round(valor_presente([1100], [2], 0.04), 2))
+# Tres pagos de 100 y uno final de 1100: lo que paga un bono
+print(round(valor_presente([100, 100, 100, 1100], [1, 2, 3, 4], 0.04), 2))
+\end{python}
+
+\section{La regla del 72}
+
+¿Cuánto tarda en duplicarse una inversión al tipo $r$? Hay que resolver $(1+r)^T = 2$, es
+decir, $T = \log 2/\log(1+r)$. Para tipos pequeños $\log(1+r)\approx r$, y como
+$\log 2\approx 0.693$, el tiempo de duplicación es aproximadamente $0.69/r$. En la práctica se
+usa $72/(\text{tipo en \%})$ porque 72 tiene muchos divisores y compensa algo el error de la
+aproximación: al $6\,\%$, unos 12 años (el valor exacto es 11.9).
+
+\begin{python}
+for tipo in [2, 4, 6, 8, 12]:
+    exacto = math.log(2) / math.log(1 + tipo / 100)
+    print(f"{tipo:2d}%: regla del 72 = {72 / tipo:5.1f}"
+          f"   exacto = {exacto:5.2f}")
+\end{python}
+
+\section{Tipos reales e inflación}
+
+Un tipo de interés del $5\,\%$ con una inflación del $3\,\%$ no te hace un $5\,\%$ más rico:
+los precios también han subido. El \textbf{tipo real} $r_{\text{real}}$ cumple
+$(1+r_{\text{real}})(1+\pi) = 1 + r$, donde $\pi$ es la inflación. Con los números de arriba,
+$r_{\text{real}} = 1.05/1.03 - 1 \approx 1.94\,\%$; la aproximación habitual
+$r - \pi = 2\,\%$ es buena solo cuando los tipos son bajos.
+
+\begin{clave}
+Las cantidades de dinero en fechas distintas no se pueden sumar directamente: primero hay que
+llevarlas a la misma fecha, capitalizando hacia delante o descontando hacia atrás. El precio de
+cualquier activo que promete pagos ciertos es la suma de sus pagos descontados.
+\end{clave}

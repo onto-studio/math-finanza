@@ -1,0 +1,3 @@
+P(|X| > 3 sigma): normal 2.7e-03   t(3) 1.4e-02   cociente 5
+P(|X| > 5 sigma): normal 5.7e-07   t(3) 3.2e-03   cociente 5,650
+P(|X| > 7 sigma): normal 2.6e-12   t(3) 1.2e-03   cociente 471,827,877

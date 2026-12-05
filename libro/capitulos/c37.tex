@@ -1,0 +1,118 @@
+\chapter{Black-Scholes: de la cobertura a la ecuación del calor}
+\label{cap:bs}
+\idcap{c37}
+
+En 1973 Fischer Black y Myron Scholes, y en paralelo Robert Merton, resolvieron el problema de
+poner precio a una opción \cite{blackscholes1973,merton1973}. Su idea central no es una fórmula,
+sino un argumento: una opción se puede replicar con el subyacente y dinero, y por tanto su precio
+no depende de la rentabilidad esperada del subyacente.
+
+\section{La cartera sin riesgo}
+
+Supongamos que el precio sigue un MBG (capítulo~\ref{cap:mbg}) y que podemos negociar sin costes y
+de forma continua. Sea $V(S,t)$ el precio de una opción. Formamos una cartera con una opción
+comprada y $\Delta$ acciones vendidas:
+\[ \Pi = V - \Delta\,S. \]
+Por el lema de Itô, en un instante $dt$ el valor de la opción cambia en
+\[ dV = \frac{\partial V}{\partial t}dt + \frac{\partial V}{\partial S}dS
+        + \frac12\sigma^2S^2\frac{\partial^2V}{\partial S^2}dt. \]
+Si elegimos $\Delta = \partial V/\partial S$, el término aleatorio $dS$ se cancela en $d\Pi$: la
+cartera no tiene riesgo durante ese instante. Y una cartera sin riesgo debe rendir el tipo sin
+riesgo, $d\Pi = r\,\Pi\,dt$, o habría arbitraje (capítulo~\ref{cap:futuros}). Igualando ambas
+expresiones se obtiene la \textbf{ecuación de Black-Scholes}:
+\[ \frac{\partial V}{\partial t} + \frac12\sigma^2S^2\frac{\partial^2V}{\partial S^2}
+   + rS\frac{\partial V}{\partial S} - rV = 0. \]
+La rentabilidad esperada $\mu$ ha desaparecido. Dos inversores que discrepen sobre si la acción
+va a subir deben estar de acuerdo en el precio de la opción, siempre que coincidan en la
+volatilidad.
+
+\section{La ecuación del calor escondida}
+
+Con el cambio de variables $x=\log S$, $\tau = T-t$ (el tiempo hasta el vencimiento) y
+$V = e^{-r\tau}u$, más un desplazamiento de $x$ proporcional a $\tau$, la ecuación de
+Black-Scholes se convierte en
+\[ \frac{\partial u}{\partial \tau} = \frac{\sigma^2}{2}\,\frac{\partial^2u}{\partial y^2}, \]
+la ecuación del calor del capítulo anterior con $D=\sigma^2/2$. El valor de la opción al
+vencimiento, $\max(S-K,0)$, hace de temperatura inicial, y el tiempo hasta el vencimiento hace de
+tiempo físico: a medida que nos alejamos del vencimiento, el codo del valor final se «difunde» y
+se suaviza (figura~\ref{fig:c37-bs}).
+
+\figura[0.78]{c37-bs}{Precio de una call ($K=100$, $r=5\,\%$, $\sigma=20\,\%$) en función del
+precio del subyacente, para distintos plazos hasta el vencimiento. Al acercarse el vencimiento la
+curva se acerca al codo $\protect\max(S-K,0)$: es la ecuación del calor recorrida hacia atrás.}
+
+\section{La fórmula}
+
+Resolviendo la ecuación del calor con esa condición inicial y deshaciendo el cambio de variables
+se llega a la fórmula de Black-Scholes para una call europea sin dividendos:
+\[ C = S\,N(d_1) - K e^{-rT} N(d_2), \qquad
+   d_{1,2} = \frac{\log(S/K) + (r \pm \tfrac12\sigma^2)T}{\sigma\sqrt T}, \]
+donde $N$ es la función de distribución de la normal estándar. La put se obtiene por la paridad
+put-call (capítulo~\ref{cap:opciones}).
+
+\begin{python}
+import numpy as np
+from scipy.stats import norm
+
+def bs_call(S, K, r, sigma, T):
+    d1 = (np.log(S / K) + (r + 0.5 * sigma**2) * T) / (sigma * np.sqrt(T))
+    d2 = d1 - sigma * np.sqrt(T)
+    return S * norm.cdf(d1) - K * np.exp(-r * T) * norm.cdf(d2)
+
+def bs_put(S, K, r, sigma, T):
+    return bs_call(S, K, r, sigma, T) - S + K * np.exp(-r * T)
+
+C = bs_call(100, 100, 0.05, 0.20, 1.0)
+P = bs_put(100, 100, 0.05, 0.20, 1.0)
+print(f"call = {C:.4f}, put = {P:.4f}")
+for sigma in [0.10, 0.20, 0.40]:
+    c = bs_call(100, 100, 0.05, sigma, 1.0)
+    print(f"sigma = {sigma:.0%}: call = {c:.2f}")
+\end{python}
+
+La call vale $10.45$: el número que usamos en el capítulo~\ref{cap:opciones} para comprobar la
+paridad. Y, como anunciamos allí, su precio aumenta con la volatilidad.
+
+\section{Las griegas}
+
+Las derivadas del precio de la opción se llaman \textbf{griegas} y miden sus sensibilidades:
+\textbf{delta} $\Delta=\partial V/\partial S$ (la cantidad de acciones de la cobertura; para una
+call, $N(d_1)$), \textbf{gamma} $\Gamma=\partial^2V/\partial S^2$ (la curvatura: cuánto cambia la
+delta), \textbf{vega} $\partial V/\partial\sigma$ y \textbf{theta} $\partial V/\partial t$.
+
+\begin{python}
+S, K, r, s, T, h = 100.0, 100.0, 0.05, 0.20, 1.0, 1e-3
+delta = (bs_call(S + h, K, r, s, T) - bs_call(S - h, K, r, s, T)) / (2 * h)
+gamma = (bs_call(S + h, K, r, s, T) - 2 * bs_call(S, K, r, s, T)
+         + bs_call(S - h, K, r, s, T)) / h**2
+d1 = (np.log(S / K) + (r + 0.5 * s**2) * T) / (s * np.sqrt(T))
+print(f"delta numérica {delta:.5f}   N(d1) = {norm.cdf(d1):.5f}")
+print(f"gamma numérica {gamma:.5f}")
+\end{python}
+
+\section{Volatilidad implícita}
+
+En la fórmula todo es observable salvo $\sigma$. En la práctica se hace al revés: se toma el precio
+de mercado de la opción y se busca la $\sigma$ que lo reproduce. Esa es la \textbf{volatilidad
+implícita}, la forma estándar de cotizar opciones.
+
+\begin{python}
+from scipy.optimize import brentq
+
+precio_mercado = 12.00
+vol_impl = brentq(lambda v: bs_call(100, 100, 0.05, v, 1.0) - precio_mercado,
+                  1e-4, 3.0)
+print(f"volatilidad implícita: {vol_impl:.4%}")
+\end{python}
+
+Si el modelo fuera exacto, todas las opciones sobre un mismo subyacente tendrían la misma
+volatilidad implícita. No es así: las opciones con strikes alejados del precio actual suelen tener
+volatilidades implícitas mayores, la llamada \emph{sonrisa} de volatilidad. Es la forma en que el
+mercado corrige el modelo por las colas gruesas que la lognormal no tiene
+(capítulo~\ref{cap:analogia}).
+
+\begin{clave}
+La cobertura dinámica con $\Delta=\partial V/\partial S$ elimina el riesgo y, por ausencia de
+arbitraje, da la ecuación de Black-Scholes, en la que no aparece la rentabilidad esperada. Con un
+cambio de variables es la ecuación del calor, y su solución es la fórmula de Black-Scholes.
+\end{clave}

@@ -1,0 +1,3 @@
+nan 0.0016666666666666663
+False [False  True False False]
+días de subida: 2  días de bajada: 1

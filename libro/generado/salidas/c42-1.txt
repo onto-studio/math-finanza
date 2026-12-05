@@ -1,0 +1,2 @@
+ventana 60 días  error medio abs. 2.72%
+EWMA 0.94        error medio abs. 1.02%

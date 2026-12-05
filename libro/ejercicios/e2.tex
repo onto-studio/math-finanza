@@ -1,0 +1,63 @@
+\capejercicios{II}
+
+Para ampliar la estadística de esta parte, \cite{wasserman2004} es un compendio riguroso y breve;
+para el álgebra lineal, \cite{strang2016}.
+
+\ejercicio{Un dado}
+Calcula la esperanza, la varianza y la desviación típica del resultado de un dado equilibrado.
+(Capítulos~\ref{cap:probabilidad} y~\ref{cap:varianza}.)
+
+\ejercicio{Dos activos}
+Una cartera invierte la mitad en un activo con volatilidad $20\,\%$ y la otra mitad en uno con
+volatilidad $30\,\%$. La correlación es $0.3$. ¿Cuál es la volatilidad de la cartera? ¿Es menor que
+la media de las dos volatilidades? (Capítulo~\ref{cap:varianza}.)
+
+\ejercicio{Cuánto se sabe de una media}
+Un activo tiene una rentabilidad diaria media del $0.04\,\%$ y una desviación típica diaria del
+$1\,\%$. Con diez años de datos (252 días por año), ¿cuál es la rentabilidad media anual estimada y
+su error estándar? ¿Qué intervalo al $95\,\%$ obtienes? (Capítulo~\ref{cap:estimacion}.)
+
+\ejercicio{Cien contrastes}
+Pruebas 100 estrategias, ninguna con ventaja real, y declaras significativa cualquiera con
+$p<0.05$. ¿Cuántos falsos positivos esperas? ¿Cuál es la probabilidad de obtener al menos uno, si
+los contrastes son independientes? ¿Qué umbral impone la corrección de Bonferroni?
+(Capítulo~\ref{cap:contrastes}.)
+
+\ejercicio{Beta}
+La covarianza diaria entre una acción y el mercado es $0.0002$ y la varianza diaria del mercado es
+$0.0001$. ¿Cuál es la beta de la acción? Si el mercado cae un $2\,\%$, ¿qué movimiento predice la
+regresión para la acción? (Capítulo~\ref{cap:regresion}.)
+
+\ejercicio{Aproximación de Taylor}
+Compara $\ln(1+r)$ con su aproximación $r-r^2/2$ para $r=10\,\%$, $r=-10\,\%$ y $r=50\,\%$. ¿Cuándo
+deja de ser buena? (Capítulo~\ref{cap:calculo}.)
+
+\ejercicio{La media de una lognormal}
+Si $X\sim\mathcal N(0,\,0.2^2)$, ¿cuánto vale $\E[e^X]$? ¿Y la mediana de $e^X$? ¿Por qué no
+coinciden? (Capítulo~\ref{cap:distribuciones}.)
+
+\section*{Soluciones}
+
+\solucion{1} $\E=3.5$; $\Var=\E[X^2]-3.5^2=91/6-12.25=35/12\approx2.92$; desviación típica $1.71$.
+
+\solucion{2} $\sigma_p^2=0.25\cdot0.04+0.25\cdot0.09+2\cdot0.25\cdot0.3\cdot0.2\cdot0.3=0.0415$, así
+que $\sigma_p=20.4\,\%$, menos que la media simple, $25\,\%$. Es el efecto de la diversificación:
+mientras $\rho<1$, la volatilidad de la cartera queda por debajo de la media de las volatilidades.
+
+\solucion{3} Media anual $0.04\,\%\times252=10.1\,\%$. Volatilidad anual $1\,\%\times\sqrt{252}=
+15.9\,\%$; error estándar de la media anual $15.9\,\%/\sqrt{10}=5.0\,\%$. Intervalo:
+$10.1\,\%\pm9.8\,\%$, es decir, entre casi $0$ y $20\,\%$. Diez años no bastan para saber si el
+activo rinde $1\,\%$ o $19\,\%$.
+
+\solucion{4} Se esperan $100\times0.05=5$ falsos positivos. $P(\text{al menos uno})=1-0.95^{100}=
+99.4\,\%$. Bonferroni: $0.05/100=0.0005$.
+
+\solucion{5} $\beta=0.0002/0.0001=2$. Predicción: $-4\,\%$ (más el término constante, normalmente
+despreciable a un día).
+
+\solucion{6} Para $r=0.1$: $\ln1.1=0.0953$ y la aproximación da $0.0950$. Para $r=-0.1$:
+$-0.1054$ frente a $-0.1050$. Para $r=0.5$: $0.405$ frente a $0.375$, un error del $7\,\%$. Es
+excelente para rentabilidades diarias y mensuales, no para movimientos grandes.
+
+\solucion{7} $\E[e^X]=e^{0+0.2^2/2}=1.0202$; la mediana es $e^0=1$. La exponencial amplifica más
+las subidas que las bajadas, así que la media queda por encima de la mediana.

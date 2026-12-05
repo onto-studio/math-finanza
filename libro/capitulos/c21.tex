@@ -1,0 +1,99 @@
+\chapter{Valores propios y componentes principales}
+\label{cap:pca}
+\idcap{c21}
+
+Una matriz de covarianzas de 500 acciones contiene más de 125\,000 números distintos. ¿Hay una
+estructura sencilla escondida en ellos? Los valores y vectores propios la revelan, y casi siempre
+dicen lo mismo: buena parte del riesgo de cualquier cartera de acciones procede de un único
+factor, el mercado.
+
+\section{Valores y vectores propios}
+
+\begin{definicion}[valor y vector propio]
+Un vector $\mathbf{v}\ne0$ es un \textbf{vector propio} de una matriz cuadrada $A$, con
+\textbf{valor propio} $\lambda$, si
+\[ A\mathbf{v} = \lambda\mathbf{v}. \]
+Es decir, al multiplicar $\mathbf{v}$ por $A$ no cambia su dirección: solo se estira o se encoge
+por el factor $\lambda$.
+\end{definicion}
+
+Para una matriz simétrica como la de covarianzas hay un resultado fundamental, el
+\textbf{teorema espectral}: tiene $n$ vectores propios perpendiculares entre sí y $n$ valores
+propios reales. Y como una matriz de covarianzas cumple $\mathbf{w}^\top\Sigma\mathbf{w}\ge0$
+(una varianza no puede ser negativa), todos sus valores propios son mayores o iguales que cero.
+
+\section{La interpretación en carteras}
+
+Tomemos un vector propio $\mathbf{v}$ de $\Sigma$ de longitud 1 y usémoslo como vector de pesos.
+Su varianza es
+\[ \mathbf{v}^\top\Sigma\mathbf{v} = \mathbf{v}^\top(\lambda\mathbf{v}) = \lambda. \]
+\textbf{Cada valor propio es la varianza de una cartera concreta}: la definida por su vector
+propio. Además, esas carteras están incorreladas entre sí. El vector propio con el mayor valor
+propio es la dirección de máxima varianza de los datos; el siguiente, la de máxima varianza entre
+las perpendiculares a la primera, y así sucesivamente. La figura~\ref{fig:c21-pca} lo muestra con
+dos activos.
+
+\figura[0.75]{c21-pca}{Rentabilidades simuladas de dos activos con correlación $0.8$ y los dos
+vectores propios de su matriz de covarianzas, con longitud proporcional a la raíz del valor
+propio. El primero apunta en la dirección en que los dos activos se mueven juntos.}
+
+\begin{definicion}[análisis de componentes principales]
+El \textbf{análisis de componentes principales} (PCA) describe unos datos multidimensionales con
+los vectores propios de su matriz de covarianzas, ordenados de mayor a menor valor propio. La
+fracción de varianza total explicada por el componente $k$ es $\lambda_k/\sum_j\lambda_j$.
+\end{definicion}
+
+\section{El factor de mercado}
+
+Simulemos 50 acciones cuyas rentabilidades dependen de un factor común (el mercado) con betas
+distintas, más un ruido propio de cada una:
+
+\begin{python}
+import numpy as np
+
+rng = np.random.default_rng(17)
+n_dias, n_acc = 1000, 50
+mercado = rng.normal(0, 0.01, n_dias)
+betas = rng.uniform(0.5, 1.5, n_acc)
+R = np.outer(mercado, betas) + rng.normal(0, 0.012, (n_dias, n_acc))
+
+Sigma = np.cov(R, rowvar=False)
+lam, V = np.linalg.eigh(Sigma)          # eigh: para matrices simétricas
+lam, V = lam[::-1], V[:, ::-1]          # de mayor a menor
+expl = lam / lam.sum()
+print("varianza explicada por los 5 primeros:", np.round(expl[:5], 3))
+
+v1 = V[:, 0] * np.sign(V[:, 0].sum())   # el signo de un v. propio es libre
+print("todos los pesos del 1.er componente > 0:", (v1 > 0).all())
+print(f"correlación con las betas: {np.corrcoef(v1, betas)[0, 1]:.3f}")
+\end{python}
+
+El primer componente explica por sí solo casi la mitad de toda la varianza, todos sus pesos
+tienen el mismo signo y son proporcionales a las betas: es el mercado. Los demás componentes
+explican cada uno una fracción pequeña y parecida. Con datos reales de acciones aparece el mismo
+patrón, más algunos componentes adicionales asociados a sectores
+\cite{laloux1999,plerou1999}.
+
+\begin{aviso}
+El signo de un vector propio es arbitrario: si $\mathbf{v}$ es vector propio, $-\mathbf{v}$
+también. Distintas versiones de NumPy, o distintos datos, pueden devolver signos distintos. Si tu
+código interpreta el signo de un componente, fíjalo explícitamente, como hacemos arriba.
+\end{aviso}
+
+\section{Para qué sirve}
+
+\begin{itemize}
+\item \textbf{Reducir dimensión}: describir 500 activos con unos pocos factores.
+\item \textbf{Diagnosticar}: si el menor valor propio es casi cero, hay una combinación de
+  activos casi sin riesgo según los datos, que probablemente sea un artefacto de la estimación. Es
+  la causa de las carteras «óptimas» absurdas del capítulo~\ref{cap:optimizacion}.
+\item \textbf{Separar señal y ruido}: con pocos datos y muchos activos, la mayoría de valores
+  propios estimados son ruido. La teoría de matrices aleatorias, que veremos en el
+  capítulo~\ref{cap:matrices}, dice exactamente cuánto ruido esperar.
+\end{itemize}
+
+\begin{clave}
+Los vectores propios de la matriz de covarianzas son carteras incorreladas, y sus valores propios,
+las varianzas de esas carteras. En los mercados de acciones el primer componente es el mercado y
+explica una parte grande del riesgo total.
+\end{clave}

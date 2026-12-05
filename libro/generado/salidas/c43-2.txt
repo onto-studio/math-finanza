@@ -1,0 +1,2 @@
+VaR95 de un bono:    0
+VaR95 de la cartera: 100

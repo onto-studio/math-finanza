@@ -1,0 +1,3 @@
+['compra']
+['compra', 'venta']
+['compra'] ['venta']

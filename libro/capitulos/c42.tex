@@ -1,0 +1,103 @@
+\chapter{Volatilidad: estimarla y predecirla}
+\label{cap:volatilidad}
+\idcap{c42}
+
+Esta última parte del libro pone a trabajar juntos los cuatro pilares. Empezamos por la magnitud
+que más se usa en la gestión del riesgo: la volatilidad. Vimos en el capítulo~\ref{cap:estimacion}
+que, a diferencia de la rentabilidad esperada, se puede estimar con precisión; y en el
+capítulo~\ref{cap:analogia}, que cambia con el tiempo. La pregunta práctica es: ¿cuál es la
+volatilidad \emph{ahora}, y cuál será mañana?
+
+\section{Tres estimadores}
+
+\begin{description}[leftmargin=0pt]
+\item[Ventana fija.] La desviación típica de las últimas $n$ rentabilidades. Todas pesan igual, y
+  una rentabilidad extrema afecta a la estimación durante exactamente $n$ días y después desaparece
+  de golpe, produciendo saltos artificiales.
+\item[Media móvil exponencial (EWMA).] Da a cada rentabilidad pasada un peso que decae
+  geométricamente:
+  \[ \hat\sigma_t^2 = \lambda\,\hat\sigma_{t-1}^2 + (1-\lambda)\,r_{t-1}^2. \]
+  Con $\lambda=0.94$ para datos diarios, el valor popularizado por J.\,P. Morgan en los años
+  noventa, la «memoria» efectiva es de unos $1/(1-\lambda)\approx17$ días.
+\item[GARCH.] El modelo del capítulo~\ref{cap:analogia}, $\sigma_t^2=\omega+\alpha r_{t-1}^2+\beta\sigma_{t-1}^2$.
+  La EWMA es un GARCH con $\omega=0$ y $\alpha+\beta=1$: sin un nivel de largo plazo al que volver.
+\end{description}
+
+Observa que en las fórmulas se usa $r_t^2$ y no $(r_t-\bar r)^2$. Con datos diarios la media es
+tan pequeña comparada con la volatilidad que restarla apenas cambia nada, y estimarla añade ruido
+(capítulo~\ref{cap:estimacion}).
+
+\section{Comparación con datos simulados}
+
+Como siempre, probamos los métodos donde conocemos la verdad: simulamos un GARCH, del que sabemos
+la volatilidad real de cada día, y comparamos.
+
+\begin{python}
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(42)
+n, omega, a, b = 3000, 2e-6, 0.09, 0.90
+r, s2_real = np.zeros(n), np.zeros(n)
+s2 = omega / (1 - a - b)
+for t in range(n):
+    s2_real[t] = s2
+    r[t] = np.sqrt(s2) * rng.standard_normal()
+    s2 = omega + a * r[t]**2 + b * s2
+r = pd.Series(r)
+vol_real = np.sqrt(s2_real * 252)
+
+# Todas las estimaciones usan solo datos HASTA EL DÍA ANTERIOR (shift)
+v_60 = r.rolling(60).std().shift(1) * np.sqrt(252)
+v_ewma = np.sqrt((r**2).ewm(alpha=1 - 0.94, adjust=False).mean()
+                 .shift(1) * 252)
+for nombre, v in [("ventana 60 días", v_60), ("EWMA 0.94", v_ewma)]:
+    err = (v - vol_real).iloc[100:]
+    print(f"{nombre:16s} error medio abs. {err.abs().mean():.2%}")
+\end{python}
+
+\figura{c42-vol}{Volatilidad anualizada real de un proceso GARCH simulado y sus estimaciones con
+una ventana de 60 días y con EWMA ($\lambda=0.94$). La ventana fija reacciona tarde y con saltos;
+la EWMA sigue mejor los cambios.}
+
+La EWMA sigue mejor a la volatilidad real porque reacciona antes a los cambios de régimen
+(figura~\ref{fig:c42-vol}). Con datos reales no conocemos la volatilidad verdadera, pero podemos
+comparar previsiones con la rentabilidad al cuadrado del día siguiente, que es una medida ruidosa
+pero insesgada de la varianza.
+
+\section{La volatilidad estandarizada}
+
+Si la estimación es buena, las rentabilidades divididas por la volatilidad prevista,
+$z_t = r_t/\hat\sigma_t$, deberían tener desviación típica 1 y menos colas gruesas que las
+rentabilidades originales: buena parte de las colas gruesas procede de la volatilidad cambiante
+(capítulo~\ref{cap:analogia}).
+
+\begin{python}
+def curtosis(x):
+    x = x.dropna()
+    return ((x - x.mean())**4).mean() / x.var()**2
+
+z = r / (v_ewma / np.sqrt(252))
+print(f"curtosis de r: {curtosis(r):.2f};  "
+      f"de r/sigma_ewma: {curtosis(z):.2f}")
+print(f"desviación típica de z: {z.std():.3f}")
+\end{python}
+
+\begin{aviso}
+Las rentabilidades estandarizadas de mercados reales siguen teniendo algo de exceso de curtosis
+incluso con buenos modelos de volatilidad: hay saltos que ningún modelo anticipa. No supongas que
+dividir por la volatilidad convierte los datos en normales.
+\end{aviso}
+
+\section{Para qué sirve predecir la volatilidad}
+
+Predecir la volatilidad es útil aunque no se pueda predecir la dirección del precio: permite
+dimensionar posiciones (capítulo~\ref{cap:tamano}), fijar límites de riesgo (capítulo~\ref{cap:var})
+y valorar opciones. Y es una de las pocas cosas en finanzas que se pueden predecir razonablemente
+bien, precisamente porque la volatilidad se agrupa.
+
+\begin{clave}
+Estima la volatilidad con EWMA o GARCH, que reaccionan antes que una ventana fija, y usa solo datos
+anteriores al día de la decisión. Comprueba el estimador en datos simulados y mira si las
+rentabilidades estandarizadas tienen varianza 1.
+\end{clave}

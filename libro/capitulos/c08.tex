@@ -1,0 +1,101 @@
+\chapter{Costes reales: comisiones, horquilla, deslizamiento e impuestos}
+\label{cap:costes}
+\idcap{c08}
+
+Una estrategia que gana un $10\,\%$ al año sobre el papel puede perder dinero en la realidad. La
+diferencia está en los costes, que se dividen en dos clases: los que se ven en el extracto del
+bróker y los que no aparecen en ninguna parte pero se pagan igual.
+
+\section{Inventario de costes}
+
+\begin{description}[leftmargin=0pt]
+\item[Comisiones.] Lo que cobra el intermediario por cada operación: una cantidad fija, un
+  porcentaje del importe o una combinación. Son los únicos costes que aparecen explícitamente.
+\item[Horquilla.] Cada vez que compras al ask y vendes al bid pagas la horquilla completa en un
+  viaje de ida y vuelta; es decir, media horquilla en cada operación respecto al precio medio.
+\item[Deslizamiento (\emph{slippage}).] La diferencia entre el precio al que decidiste operar y
+  el que obtuviste de verdad. Incluye el retraso entre la señal y la orden y el recorrido del
+  libro (capítulo~\ref{cap:libro}).
+\item[Impacto de mercado.] El movimiento de precio que provoca tu propia orden, que crece con
+  la raíz cuadrada de su tamaño (capítulo~\ref{cap:formacion}).
+\item[Financiación y préstamo.] Comprar con dinero prestado o vender en corto (vender acciones
+  que no tienes, tomándolas prestadas) tiene un coste periódico.
+\item[Impuestos.] Las plusvalías realizadas tributan. Una estrategia que vende con frecuencia
+  realiza plusvalías antes y paga impuestos antes que otra que mantiene las posiciones.
+\end{description}
+
+\begin{definicion}[punto básico]
+Los costes se miden en \textbf{puntos básicos} (pb): un punto básico es una centésima de punto
+porcentual, $1\,\text{pb} = 0.01\,\% = 0.0001$.
+\end{definicion}
+
+\section{La rotación lo multiplica todo}
+
+El coste anual de una estrategia no depende solo del coste por operación, sino de cuántas veces
+renueva la cartera.
+
+\begin{definicion}[rotación]
+La \textbf{rotación} (\emph{turnover}) anual es el valor total comprado y vendido durante el año
+dividido por el valor medio de la cartera. Una rotación de $1$ (o $100\,\%$) equivale a
+cambiar la cartera entera una vez al año.
+\end{definicion}
+
+Si el coste de una operación (comisión, media horquilla e impacto) es $c$, el coste anual es
+aproximadamente rotación $\times\,c$. Atención a cómo se cuenta: cambiar toda la cartera una vez
+implica vender todo y comprar todo, y cada una de las dos operaciones paga $c$.
+
+\begin{ejemplo}
+Una estrategia rota la cartera entera cada semana: 52 veces al año, es decir, vende y compra un
+$100\,\%$ cada semana, lo que suma $104$ veces el valor de la cartera en operaciones. Con un coste
+de $10$\,pb por operación, el coste anual es $104\times0.001 = 10.4\,\%$. Una rentabilidad bruta
+del $10\,\%$ se convierte en una pérdida.
+\end{ejemplo}
+
+\begin{python}
+bruta = 0.10                      # rentabilidad anual antes de costes
+coste_pb = [2, 5, 10, 20]         # coste por operación, en pb
+rotaciones = [1, 4, 12, 52, 252]  # veces que se cambia la cartera al año
+
+print("rotación " + "".join(f"{c:>8d}pb" for c in coste_pb))
+for rot in rotaciones:
+    netas = [bruta - 2 * rot * c / 10_000 for c in coste_pb]
+    print(f"{rot:8d} " + "".join(f"{n:10.2%}" for n in netas))
+\end{python}
+
+La tabla, representada en la figura~\ref{fig:c08-costes}, muestra la regla de oro de los costes:
+\textbf{las estrategias lentas casi no notan los costes; las rápidas viven o mueren por ellos}.
+Una estrategia diaria necesita costes por debajo de un par de puntos básicos para sobrevivir con
+una rentabilidad bruta del $10\,\%$, lo que solo está al alcance de participantes muy
+especializados.
+
+\figura{c08-costes}{Rentabilidad anual neta de una estrategia con un $10\,\%$ bruto, en función
+del número de veces que cambia la cartera al año (escala logarítmica) y del coste por operación.
+Por encima de unas pocas decenas de rotaciones, incluso costes pequeños eliminan todo el beneficio.}
+
+\section{Costes ocultos en un backtest}
+
+Un \emph{backtest} es la simulación de una estrategia con datos históricos; lo estudiaremos a
+fondo en la parte V. Los costes son una de las formas más frecuentes de engañarse en él:
+
+\begin{itemize}
+\item \textbf{Operar al precio de cierre.} El precio de cierre ya se conoce cuando se calcula la
+  señal; ejecutar \emph{a ese mismo precio} es imposible. Lo honesto es ejecutar, como pronto,
+  en la apertura siguiente o al cierre siguiente.
+\item \textbf{Ignorar la horquilla} cuando los datos solo tienen último precio
+  (capítulo~\ref{cap:libro}).
+\item \textbf{Suponer liquidez infinita}: un backtest no sufre impacto de mercado, pero el dinero
+  real sí. Una regla práctica prudente es no superar un pequeño porcentaje del volumen diario.
+\item \textbf{Olvidar el coste del corto}: algunas acciones son difíciles de tomar prestadas y su
+  coste puede superar el $10\,\%$ anual, justamente en las que parecen más atractivas para vender.
+\end{itemize}
+
+\begin{aviso}
+Calcula siempre la rotación de una estrategia antes de mirar su rentabilidad. Si no sabes cuánto
+rota, no sabes cuánto cuesta, y por tanto no sabes si gana dinero.
+\end{aviso}
+
+\begin{clave}
+Los costes reales incluyen comisiones, horquilla, deslizamiento, impacto, financiación e
+impuestos. El coste anual es aproximadamente la rotación por el coste de cada operación, de modo
+que una estrategia que opera mucho necesita costes minúsculos para ser rentable.
+\end{clave}

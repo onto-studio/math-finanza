@@ -1,0 +1,5 @@
+[[0.04   0.03   0.002 ]
+ [0.03   0.0625 0.005 ]
+ [0.002  0.005  0.01  ]]
+volatilidad de la cartera: 16.13%
+media ponderada de volatilidades: 19.50%

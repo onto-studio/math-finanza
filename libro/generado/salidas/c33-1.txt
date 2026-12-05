@@ -1,0 +1,3 @@
+n =   10: media +0.009, desv. típica   3.16  (sqrt(n) = 3.16)
+n =  100: media +0.042, desv. típica  10.04  (sqrt(n) = 10.00)
+n = 1000: media -0.171, desv. típica  31.84  (sqrt(n) = 31.62)
