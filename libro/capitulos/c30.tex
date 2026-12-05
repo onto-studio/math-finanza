@@ -1,12 +1,14 @@
 \chapter{matplotlib: gráficas que no mienten}
 \label{cap:graficas}
+\entradilla{Una gráfica convence antes de que nadie lea los números. Por eso tiene que ser honesta.}
 \idcap{c30}
 
-Una gráfica es a menudo la única parte de un análisis que alguien mira. matplotlib \cite{hunter2007}
-permite dibujar casi cualquier cosa; este capítulo enseña lo básico y, sobre todo, las decisiones
-que hacen que una gráfica diga la verdad o la distorsione.
+Muchas veces, la gráfica es la única parte de un análisis que alguien mira. matplotlib
+\cite{hunter2007} dibuja casi cualquier cosa. Este capítulo enseña lo básico y, sobre todo, las
+decisiones que hacen que una gráfica diga la verdad o la deforme.
 
-\section{Figuras y ejes}
+
+\section{Figuras y ejes: la estructura de una gráfica}
 
 La forma recomendada de usar matplotlib es crear explícitamente una figura (\py{fig}) y uno o
 varios ejes (\py{ax}), y dibujar sobre los ejes:
@@ -49,7 +51,7 @@ Para precios o valores de cartera de periodos largos, usa \py{ax.set\_yscale("lo
 rentabilidades (que pueden ser negativas) no se puede usar escala logarítmica.
 \end{aviso}
 
-\section{El eje truncado}
+\section{El eje truncado: exagerar sin mentir}
 
 Un gráfico de barras compara longitudes. Si el eje vertical no empieza en cero, las longitudes
 dejan de ser proporcionales a los valores, y una diferencia del $2\,\%$ puede parecer del

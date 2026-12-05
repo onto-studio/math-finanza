@@ -1,18 +1,21 @@
-\chapter{Valores propios y componentes principales}
+\chapter{Componentes principales: las direcciones en que se mueve el mercado}
 \label{cap:pca}
+\entradilla{Cuarenta acciones no se mueven de cuarenta maneras distintas: casi siempre lo hacen a la vez.}
 \idcap{c21}
 
-Una matriz de covarianzas de 500 acciones contiene más de 125\,000 números distintos. ¿Hay una
-estructura sencilla escondida en ellos? Los valores y vectores propios la revelan, y casi siempre
-dicen lo mismo: buena parte del riesgo de cualquier cartera de acciones procede de un único
-factor, el mercado.
+Una matriz de covarianzas de 500 acciones tiene más de 125\,000 números distintos. ¿Hay algo
+sencillo escondido ahí dentro? Los valores y vectores propios lo revelan, y casi siempre dicen lo
+mismo: buena parte del riesgo de cualquier cartera de acciones viene de un único factor, el
+mercado.
 
-\section{Valores y vectores propios}
+
+\section{Valores y vectores propios: direcciones que no giran}
 
 \begin{definicion}[valor y vector propio]
 Un vector $\mathbf{v}\ne0$ es un \textbf{vector propio} de una matriz cuadrada $A$, con
 \textbf{valor propio} $\lambda$, si
 \[ A\mathbf{v} = \lambda\mathbf{v}. \]
+\lee{«Hay direcciones que la matriz solo estira o encoge, sin girarlas»}
 Es decir, al multiplicar $\mathbf{v}$ por $A$ no cambia su dirección: solo se estira o se encoge
 por el factor $\lambda$.
 \end{definicion}
@@ -22,18 +25,19 @@ Para una matriz simétrica como la de covarianzas hay un resultado fundamental, 
 propios reales. Y como una matriz de covarianzas cumple $\mathbf{w}^\top\Sigma\mathbf{w}\ge0$
 (una varianza no puede ser negativa), todos sus valores propios son mayores o iguales que cero.
 
-\section{La interpretación en carteras}
+\section{En carteras: riesgos que no se mezclan}
 
 Tomemos un vector propio $\mathbf{v}$ de $\Sigma$ de longitud 1 y usémoslo como vector de pesos.
 Su varianza es
 \[ \mathbf{v}^\top\Sigma\mathbf{v} = \mathbf{v}^\top(\lambda\mathbf{v}) = \lambda. \]
+\lee{«Invertir en un vector propio da una cartera cuya varianza es su valor propio»}
 \textbf{Cada valor propio es la varianza de una cartera concreta}: la definida por su vector
 propio. Además, esas carteras están incorreladas entre sí. El vector propio con el mayor valor
 propio es la dirección de máxima varianza de los datos; el siguiente, la de máxima varianza entre
 las perpendiculares a la primera, y así sucesivamente. La figura~\ref{fig:c21-pca} lo muestra con
 dos activos.
 
-\figura[0.75]{c21-pca}{Rentabilidades simuladas de dos activos con correlación $0.8$ y los dos
+\figura[0.54]{c21-pca}{Rentabilidades simuladas de dos activos con correlación $0.8$ y los dos
 vectores propios de su matriz de covarianzas, con longitud proporcional a la raíz del valor
 propio. El primero apunta en la dirección en que los dos activos se mueven juntos.}
 
@@ -43,7 +47,7 @@ los vectores propios de su matriz de covarianzas, ordenados de mayor a menor val
 fracción de varianza total explicada por el componente $k$ es $\lambda_k/\sum_j\lambda_j$.
 \end{definicion}
 
-\section{El factor de mercado}
+\section{El factor de mercado: el primer componente}
 
 Simulemos 50 acciones cuyas rentabilidades dependen de un factor común (el mercado) con betas
 distintas, más un ruido propio de cada una:

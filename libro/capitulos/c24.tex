@@ -1,13 +1,14 @@
-\chapter{Python mínimo: tipos, funciones y números decimales}
+\chapter{Python mínimo: lo justo para empezar}
 \label{cap:python}
+\entradilla{No hace falta saber programar para seguir este libro. Hace falta saber leer una docena de construcciones, y son estas.}
 \idcap{c24}
 
-Hemos usado Python desde el primer capítulo, leyendo el código como una receta. Ahora lo
-aprendemos de verdad, con un objetivo concreto: escribir análisis que no fallen en silencio. Un
-error que detiene el programa con un mensaje es una bendición; el peligroso es el que deja que el
-programa termine y produzca un número equivocado.
+Hasta aquí hemos leído el código como una receta. Ahora lo aprendemos de verdad, con un objetivo
+concreto: escribir análisis que no fallen en silencio. Un error que detiene el programa es una
+bendición. El peligroso es el que le deja terminar y entregar un número equivocado.
 
-\section{Valores, tipos y variables}
+
+\section{Tipos y variables: qué guarda cada nombre}
 
 Todo valor en Python tiene un \textbf{tipo}: \py{int} (enteros), \py{float} (números decimales),
 \py{str} (texto), \py{bool} (\py{True}/\py{False}), \py{list} (listas ordenadas y modificables),
@@ -33,7 +34,7 @@ Python sí avisa cuando mezclas tipos incompatibles. Este error es de los buenos
 "El precio es " + precio
 \end{pythonerror}
 
-\section{Control de flujo y funciones}
+\section{Bucles, condiciones y funciones}
 
 \begin{python}
 def rentabilidades(precios):

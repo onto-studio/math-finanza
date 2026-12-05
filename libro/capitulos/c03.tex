@@ -1,12 +1,14 @@
-\chapter{Bonos: precio, rendimiento y duración}
+\chapter{Bonos: prestar dinero a cambio de un calendario de pagos}
 \label{cap:bonos}
+\entradilla{Un bono es la promesa más sencilla de las finanzas, y aun así su precio se mueve todos los días.}
 \idcap{c03}
 
-Un bono es la aplicación más directa de la idea del capítulo anterior: un activo que promete
-una serie de pagos fijos en fechas conocidas. Por eso es el lugar natural para aprender cómo se
-relacionan precio, tipo de interés y riesgo.
+Un bono promete pagos fijos en fechas conocidas. Nada más. Es la aplicación más directa del
+capítulo anterior y el mejor sitio para ver cómo se relacionan el precio, el tipo de interés y el
+riesgo.
 
-\section{Qué es un bono}
+
+\section{Qué es un bono: un préstamo con calendario}
 
 \begin{definicion}[bono]
 Un \textbf{bono} es un préstamo dividido en títulos negociables. El emisor se compromete a pagar
@@ -20,7 +22,7 @@ de los cinco años y, además, 1000 euros al final del quinto. Si el emisor es u
 podemos considerar esos pagos prácticamente seguros; si es una empresa, existe \emph{riesgo de
 crédito}: la posibilidad de que no pague.
 
-\section{Precio y rendimiento}
+\section{Precio y rendimiento: dos caras de lo mismo}
 
 Por lo visto en el capítulo~\ref{cap:interes}, el precio de un bono debería ser el valor presente
 de sus pagos. Pero ¿a qué tipo de interés descontamos? En la práctica se hace al revés: el
@@ -30,6 +32,7 @@ mercado fija el precio y, a partir de él, se calcula el tipo implícito.
 El \textbf{rendimiento al vencimiento} (\emph{yield to maturity}, YTM) de un bono es el único
 tipo $y$ que hace que el valor presente de sus pagos coincida con su precio $P$:
 \[ P = \sum_{t=1}^{T} \frac{c\,N}{(1+y)^t} + \frac{N}{(1+y)^T}, \]
+\lee{«El precio de un bono es lo que valen hoy sus cupones más lo que vale hoy la devolución del nominal»}
 donde $N$ es el nominal, $c$ el cupón y $T$ los años hasta el vencimiento.
 \end{definicion}
 
@@ -79,8 +82,10 @@ los pagos: un pago lejano se descuenta muchos años y es muy sensible al tipo; u
 La \textbf{duración de Macaulay} es la media de los plazos de pago ponderada por el peso de cada
 pago en el precio:
 \[ D = \sum_{t} t\,\frac{VP_t}{P}, \qquad VP_t = \frac{F_t}{(1+y)^t}. \]
+\lee{«La fecha media en que cobras, ponderada por lo que pesa cada pago»}
 La \textbf{duración modificada} $D_{\text{mod}} = D/(1+y)$ mide la sensibilidad del precio:
 \[ \frac{\Delta P}{P} \approx -D_{\text{mod}}\,\Delta y. \]
+\lee{«Si el tipo sube un punto, el precio cae, en porcentaje, unas $D_{\text{mod}}$ veces ese punto»}
 \end{definicion}
 
 La duración se mide en años y nunca supera el vencimiento; un bono cupón cero tiene una duración
@@ -115,7 +120,7 @@ precio sube más cuando bajan los tipos de lo que cae cuando suben en la misma c
 (curva) y la aproximación lineal por duración en $y=4\,\%$ (recta). La distancia entre ambas
 es el efecto de la convexidad.}
 
-\section{Los riesgos de un bono}
+\section{Los riesgos: lo que la promesa no garantiza}
 
 Un bono «seguro» no está libre de riesgos. Tiene \textbf{riesgo de tipo de interés}: si vendes
 antes del vencimiento, el precio dependerá de los tipos de ese momento, y la duración te dice

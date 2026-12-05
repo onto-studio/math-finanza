@@ -1,11 +1,12 @@
-\chapter{Series temporales en pandas y el sesgo de anticipación}
+\chapter{Series temporales: no mirar el futuro}
 \label{cap:temporales}
+\entradilla{Un solo desfase mal puesto convierte una estrategia mediocre en una máquina de imprimir dinero que no existe.}
 \idcap{c29}
 
-Las herramientas de series temporales de pandas ---\py{shift}, \py{rolling}, \py{resample},
-\py{ewm}--- son las piezas de cualquier estrategia. También son la vía principal por la que el
-futuro se cuela en un backtest. En el capítulo~\ref{cap:datos} vimos el sesgo de anticipación como
-problema de datos; aquí lo vemos como problema de código.
+\py{shift}, \py{rolling}, \py{resample} y \py{ewm} son las piezas de cualquier estrategia. También
+son la puerta por la que el futuro se cuela en un backtest. En el capítulo~\ref{cap:datos} vimos el
+sesgo de anticipación como un problema de datos. Aquí lo vemos como un problema de código.
+
 
 \section{shift: mover en el tiempo}
 
@@ -49,11 +50,11 @@ será positivo antes de decidir. La correcta no gana nada, como debe ser con un 
 única diferencia es un \py{shift(1)}. La figura~\ref{fig:c29-anticipacion} muestra ambas curvas de
 capital.
 
-\figura[0.78]{c29-anticipacion}{Valor de una inversión que sigue la regla «comprar si el día es
+\figura[0.58]{c29-anticipacion}{Valor de una inversión que sigue la regla «comprar si el día es
 positivo» sobre un paseo aleatorio, con y sin el \texttt{shift(1)}. La versión con anticipación
 (escala logarítmica) crece de forma imposible; la correcta oscila alrededor de su valor inicial.}
 
-\section{Ventanas móviles}
+\section{Ventanas móviles: estadísticas que avanzan}
 
 \py{rolling(n)} calcula estadísticos sobre las últimas $n$ observaciones, \emph{incluida la
 actual}. Por eso \py{r.rolling(20).std()} en la fecha $t$ usa la rentabilidad de $t$: para decidir
@@ -85,7 +86,7 @@ z_bien = (x - x.expanding(60).mean()) / x.expanding(60).std()
 print(z_mal.iloc[100].round(3), z_bien.iloc[100].round(3))
 \end{python}
 
-\section{resample y ewm}
+\section{resample y ewm: cambiar de frecuencia y suavizar}
 
 \py{resample} cambia la frecuencia: \py{r.resample("ME")} agrupa por mes (\py{"ME"} es fin de mes).
 Para rentabilidades hay que componer, no sumar ni promediar: la rentabilidad mensual es
@@ -100,14 +101,12 @@ print(f"volatilidad EWMA al final: {vol_ewm.iloc[-1]:.2%}")
 \end{python}
 
 \begin{aviso}[Una prueba de anticipación]
-Una forma mecánica de detectar anticipación: calcula tu señal, después \emph{modifica los datos
-posteriores} a una fecha $t$ (por ejemplo, multiplícalos por 2) y vuelve a calcularla. Si cambia
-algún valor de la señal anterior o igual a $t$, tu código mira el futuro. Lo convertiremos en una
-prueba automática en el capítulo~\ref{cap:estructura}.
+Calcula tu señal, \emph{modifica los datos posteriores} a una fecha $t$ (multiplícalos por 2) y
+vuelve a calcularla. Si cambia algún valor hasta $t$, tu código mira el futuro. En el
+capítulo~\ref{cap:estructura} lo convertiremos en una prueba automática.
 \end{aviso}
 
 \begin{clave}
-La posición del día $t$ solo puede usar información hasta $t-1$: \py{shift(1)}. Las ventanas
-centradas, \py{bfill}, \py{interpolate} y las normalizaciones con toda la muestra miran el futuro.
-Un resultado espectacular es, casi siempre, un \py{shift} que falta.
+La posición del día $t$ solo puede usar información hasta $t-1$: \py{shift(1)}. Un resultado
+espectacular es, casi siempre, un \py{shift} que falta.
 \end{clave}

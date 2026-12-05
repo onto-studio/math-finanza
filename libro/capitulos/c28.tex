@@ -1,12 +1,14 @@
-\chapter{Alineación de índices y otros errores silenciosos en pandas}
+\chapter{Errores silenciosos en pandas: la trampa de las etiquetas}
 \label{cap:errpandas}
+\entradilla{pandas alinea los datos por su etiqueta, no por su posición. Casi siempre es lo que quieres; cuando no lo es, no avisa.}
 \idcap{c28}
 
-pandas tiene una regla que lo hace potente y peligroso a la vez: \textbf{las operaciones entre
-Series y DataFrames se alinean por etiquetas, no por posición}. Este capítulo recorre las
-consecuencias de esa regla y otros errores que pandas comete sin avisar.
+pandas tiene una regla que lo hace potente y peligroso a la vez: \textbf{las operaciones se alinean
+por etiqueta, no por posición}. Este capítulo recorre sus consecuencias, y otros errores que pandas
+comete sin avisar.
 
-\section{La alineación automática}
+
+\section{La alineación automática: sumar por etiqueta}
 
 \begin{python}
 import numpy as np

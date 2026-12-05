@@ -1,13 +1,15 @@
 \chapter{Backtesting II: sobreajuste y el Sharpe deflactado}
 \label{cap:sobreajuste}
+\entradilla{Elige la mejor de doscientas estrategias inútiles y tendrás un resultado espectacular, y falso.}
 \idcap{c47}
 
-El backtest del capítulo anterior probaba una sola estrategia con un solo parámetro. En la práctica
-se prueban decenas de ventanas, filtros y combinaciones, y se elige la mejor. Ese proceso de
-selección es, en sí mismo, la mayor fuente de resultados falsos en finanzas cuantitativas
+El backtest anterior probaba una sola estrategia con un solo parámetro. En la práctica se prueban
+decenas de ventanas, filtros y combinaciones, y se elige la mejor. Ese proceso de elegir es, por sí
+solo, la mayor fuente de resultados falsos en finanzas cuantitativas
 \cite{bailey2014pm,lopezdeprado2018}.
 
-\section{Sobreajuste}
+
+\section{Sobreajuste: aprender el ruido}
 
 \begin{definicion}[sobreajuste]
 Hay \textbf{sobreajuste} cuando un modelo o estrategia se adapta a las particularidades aleatorias
@@ -55,7 +57,7 @@ muestra, su rendimiento cae al nivel del ruido. La figura~\ref{fig:c47-sobreajus
 variantes: no hay relación entre lo bien que lo hicieron en la primera mitad y lo bien que lo
 hicieron en la segunda.
 
-\figura[0.78]{c47-sobreajuste}{Sharpe dentro de la muestra (primeros diez años) frente a fuera de la
+\figura[0.66]{c47-sobreajuste}{Sharpe dentro de la muestra (primeros diez años) frente a fuera de la
 muestra (diez años siguientes) para 200 variantes de una estrategia de medias móviles sobre un paseo
 aleatorio. La variante elegida (rombo) es la mejor dentro de la muestra y una más fuera de ella.}
 
@@ -76,6 +78,7 @@ capítulo~\ref{cap:sharpe}, es aproximadamente $1/\sqrt T$), el máximo esperado
 \cite{bailey2014dsr}
 \[ \E[\max \widehat{\mathrm{SR}}] \approx \sigma_{\mathrm{SR}}\Big[(1-\gamma)\,\Phi^{-1}\!\big(1-\tfrac1N\big)
    + \gamma\,\Phi^{-1}\!\big(1-\tfrac{1}{Ne}\big)\Big], \]
+\lee{«El mejor Sharpe que cabe esperar de $N$ estrategias sin ninguna ventaja»}
 donde $\Phi^{-1}$ es la inversa de la función de distribución normal y $\gamma\approx0.5772$ es la
 constante de Euler-Mascheroni. Crece despacio con $N$, pero crece sin límite.
 
@@ -102,6 +105,7 @@ el Sharpe verdadero supere al que cabría esperar de la mejor de $N$ pruebas sin
 versión con rentabilidades aproximadamente normales:
 \[ \mathrm{DSR} = \Phi\!\left(\frac{(\widehat{\mathrm{SR}} - \mathrm{SR}_0)\sqrt{T}}
    {\sqrt{1 + \tfrac12\widehat{\mathrm{SR}}^2/252}}\right), \qquad \mathrm{SR}_0=\E[\max\widehat{\mathrm{SR}}], \]
+\lee{«Probabilidad de que el Sharpe supere al que daría el azar tras $N$ pruebas»}
 con todo expresado en términos anuales y $T$ en años.
 
 \begin{python}

@@ -1,12 +1,14 @@
-\chapter{Contrastes de hipótesis y comparaciones múltiples}
+\chapter{Contrastes: cómo saber si algo es casualidad}
 \label{cap:contrastes}
+\entradilla{Si pruebas suficientes ideas, alguna parecerá brillante por pura suerte.}
 \idcap{c18}
 
-¿Gana dinero esta estrategia o ha tenido suerte? Es la pregunta más importante de las finanzas
-cuantitativas, y la estadística tiene una herramienta para abordarla: el contraste de hipótesis.
-También tiene una trampa, las comparaciones múltiples, en la que cae casi todo el mundo.
+¿Esta estrategia gana dinero o ha tenido suerte? Es la pregunta más importante de las finanzas
+cuantitativas. La estadística tiene una herramienta para contestarla, el contraste de hipótesis, y
+una trampa en la que cae casi todo el mundo: las comparaciones múltiples.
 
-\section{La lógica del contraste}
+
+\section{La lógica del contraste: suponer que no hay nada}
 
 \begin{definicion}[hipótesis nula y p-valor]
 La \textbf{hipótesis nula} $H_0$ es la explicación aburrida: «la estrategia no tiene ventaja; su
@@ -19,6 +21,7 @@ resultado es \emph{estadísticamente significativo}.
 Para la media de unas rentabilidades se usa el \textbf{estadístico t}, que mide a cuántos errores
 estándar está la media observada del valor que predice $H_0$:
 \[ t = \frac{\bar x - 0}{\hat\sigma/\sqrt n}. \]
+\lee{«A cuántos errores estándar de cero está la media observada»}
 Con muchos datos, bajo $H_0$, $t$ es aproximadamente normal estándar, así que $|t|>1.96$
 corresponde a un p-valor menor que $0.05$.
 
@@ -27,7 +30,7 @@ El p-valor \emph{no} es la probabilidad de que la estrategia no funcione. Es la 
 los datos suponiendo que no funciona. Confundir ambas cosas es el error más común en estadística.
 \end{aviso}
 
-\section{Dos tipos de error}
+\section{Dos tipos de error: falsas alarmas y oportunidades perdidas}
 
 Rechazar $H_0$ cuando es cierta es un \textbf{error de tipo I} (un falso positivo: creer que una
 estrategia funciona cuando no); el umbral $0.05$ es su probabilidad. No rechazarla cuando es falsa
@@ -43,10 +46,11 @@ volatilidad, ambas anualizadas \cite{sharpe1966,sharpe1994}; la estudiaremos a f
 capítulo~\ref{cap:sharpe}. Con $T$ años de datos, el estadístico t de la media es
 aproximadamente
 \[ t \approx \mathrm{SR}\,\sqrt{T}. \]
+\lee{«El Sharpe anual por la raíz del número de años»}
 Una estrategia con Sharpe de $0.5$ ---que sería excelente--- necesita $T=(1.96/0.5)^2\approx15$
 años de datos para ser significativa al $5\,\%$.
 
-\section{El problema de las comparaciones múltiples}
+\section{Comparaciones múltiples: el problema de probar mucho}
 
 Ahora el problema central. Supón que pruebas 100 estrategias, todas sin ninguna ventaja. Cada una
 tiene un $5\,\%$ de probabilidad de salir «significativa» por azar, así que esperas unas cinco
@@ -76,11 +80,11 @@ Sharpe de casi $1.3$ en cinco años, con un estadístico t cercano a 3. Presenta
 La figura~\ref{fig:c18-multiples} muestra cómo crece el mejor Sharpe esperado con el número de
 intentos.
 
-\figura[0.78]{c18-multiples}{Distribución del Sharpe máximo de $N$ estrategias sin ninguna ventaja
+\figura[0.66]{c18-multiples}{Distribución del Sharpe máximo de $N$ estrategias sin ninguna ventaja
 (5 años de datos diarios simulados), para $N=1$, $10$, $100$ y $1000$. Cuantas más estrategias
 se prueban, mejor parece la mejor, sin que ninguna sea buena.}
 
-\section{Correcciones}
+\section{Correcciones: subir el listón}
 
 \begin{itemize}
 \item \textbf{Bonferroni}: con $m$ contrastes, exigir $p<0.05/m$ a cada uno. Controla la

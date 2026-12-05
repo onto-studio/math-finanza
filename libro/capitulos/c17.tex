@@ -1,27 +1,31 @@
-\chapter{Estimación: error estándar e intervalos de confianza}
+\chapter{Estimación: cuánto sabes de verdad}
 \label{cap:estimacion}
+\entradilla{Cada número calculado con datos lleva un error pegado. Este capítulo enseña a medirlo.}
 \idcap{c17}
 
-Ya sabemos que la media muestral se acerca a la verdadera con un error $\sigma/\sqrt n$. Este
-capítulo convierte esa idea en una herramienta práctica y saca una conclusión incómoda: con datos
-financieros, la rentabilidad media es casi imposible de estimar con precisión, mientras que la
-volatilidad se estima con bastante facilidad.
+La media muestral se acerca a la verdadera con un error $\sigma/\sqrt n$. Este capítulo convierte
+esa idea en una herramienta y llega a una conclusión incómoda: con datos financieros, la
+rentabilidad media es casi imposible de estimar con precisión. La volatilidad, en cambio, sale
+bastante bien.
 
-\section{Error estándar}
+
+\section{Error estándar: la incertidumbre de una estimación}
 
 \begin{definicion}[error estándar]
 El \textbf{error estándar} de un estimador es su desviación típica: cuánto variaría la estimación
 si repitiéramos el experimento con otros datos. Para la media de $n$ observaciones
 independientes,
 \[ \mathrm{EE}(\bar x) = \frac{\hat\sigma}{\sqrt n}. \]
+\lee{«La dispersión de los datos dividida por la raíz del número de datos»}
 \end{definicion}
 
-\section{Intervalos de confianza}
+\section{Intervalos de confianza: un rango en lugar de un número}
 
 Por el teorema central del límite, $\bar x$ es aproximadamente normal alrededor de $\mu$ con
 desviación típica $\mathrm{EE}$. Así que en el $95\,\%$ de las muestras $\bar x$ estará a menos de
 $1.96$ errores estándar de $\mu$, y el intervalo
 \[ \bar x \pm 1.96\,\mathrm{EE}(\bar x) \]
+\lee{«La estimación, más o menos dos errores estándar»}
 contendrá a $\mu$ en el $95\,\%$ de las muestras.
 
 \begin{definicion}[intervalo de confianza]
@@ -33,7 +37,7 @@ Ojo a la interpretación: no es que «$\mu$ tenga un $95\,\%$ de probabilidad de
 intervalo» ---$\mu$ es un número fijo, está o no está---, sino que el método acierta el $95\,\%$ de
 las veces. La figura~\ref{fig:c17-intervalos} lo muestra con cincuenta muestras simuladas.
 
-\figura{c17-intervalos}{Cincuenta intervalos de confianza al $95\,\%$ para la media, cada uno
+\figura[0.6]{c17-intervalos}{Cincuenta intervalos de confianza al $95\,\%$ para la media, cada uno
 calculado con una muestra distinta de 40 datos de una población con media 0 (línea vertical).
 Los que no la contienen están resaltados; en promedio son uno de cada veinte.}
 

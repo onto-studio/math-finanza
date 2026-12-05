@@ -1,13 +1,15 @@
-\chapter{El valor del dinero en el tiempo}
+\chapter{Interés: por qué un euro hoy vale más que mañana}
 \label{cap:interes}
+\entradilla{Todo lo demás en finanzas se construye sobre una sola idea: esperar tiene un precio.}
 \idcap{c02}
 
-Un euro hoy vale más que un euro dentro de un año, por la sencilla razón de que el euro de hoy
-se puede prestar y cobrar intereses. Esta idea, el \emph{valor temporal del dinero}, es la base
-sobre la que se construye la valoración de cualquier activo. En este capítulo aprendemos a
-mover dinero hacia delante y hacia atrás en el tiempo.
+Un euro hoy vale más que un euro dentro de un año. No por la inflación, sino por algo más
+sencillo: el euro de hoy se puede prestar y cobrar intereses. A esa idea se le llama \emph{valor
+temporal del dinero}, y sobre ella se valora cualquier activo. Aquí aprendemos a mover dinero hacia
+delante y hacia atrás en el tiempo.
 
-\section{Interés simple e interés compuesto}
+
+\section{Interés compuesto: intereses sobre intereses}
 
 \begin{definicion}[tipo de interés]
 Si prestas un capital $C$ durante un año a un \textbf{tipo de interés} anual $r$, al final del
@@ -20,6 +22,7 @@ Con \textbf{interés simple} los intereses se calculan siempre sobre el capital 
 $T$ años tienes $C(1 + rT)$. Con \textbf{interés compuesto} los intereses de cada año se suman
 al capital y generan a su vez intereses: tras $T$ años tienes
 \[ C\,(1+r)^T. \]
+\lee{«Cada año el capital se multiplica por $1+r$; tras $T$ años, $T$ veces seguidas»}
 La diferencia parece pequeña al principio y se vuelve enorme con el tiempo, como muestra la
 figura~\ref{fig:c02-interes}.
 
@@ -34,13 +37,14 @@ intereses cobrados sobre intereses.
 compuesto continuo. Las curvas compuestas apenas se distinguen entre sí, pero se separan
 claramente de la recta del interés simple.}
 
-\section{Capitalizar varias veces al año}
+\section{Capitalizar más a menudo}
 
 Muchos productos pagan intereses más de una vez al año. Si el tipo anual \emph{nominal} es $r$ y
 se capitaliza $m$ veces al año, cada periodo se aplica el tipo $r/m$, y tras un año tienes
 $C(1+r/m)^m$. Cuantas más veces se capitaliza, más crece el capital, pero el efecto tiene un
 límite. Cuando $m\to\infty$,
 \[ \left(1+\frac{r}{m}\right)^{m} \longrightarrow e^{r}, \]
+\lee{«Capitalizar cada vez más a menudo tiene un techo: el número $e$ elevado al tipo»}
 donde $e\approx 2.71828$ es el número de Euler. Es la definición misma de la función
 exponencial, que estudiaremos en el capítulo~\ref{cap:calculo}.
 
@@ -72,6 +76,7 @@ $1$ euro dentro de $T$ años equivale a $1/(1+r)^T$ euros hoy. Este proceso se l
 \begin{definicion}[valor presente y factor de descuento]
 El \textbf{valor presente} de un pago $F$ que se recibirá dentro de $T$ años es
 \[ VP = \frac{F}{(1+r)^T} \qquad \text{o, en continuo,} \qquad VP = F\,e^{-rT}. \]
+\lee{«Lo que vale hoy un pago futuro: el pago, descontado por el tiempo que hay que esperar»}
 El número $D(T) = (1+r)^{-T}$ (o $e^{-rT}$) es el \textbf{factor de descuento}: el precio hoy
 de un euro pagado en $T$.
 \end{definicion}
@@ -79,6 +84,7 @@ de un euro pagado en $T$.
 El valor presente de una serie de pagos es la suma de los valores presentes de cada pago. Si
 recibes $F_1, F_2, \dots, F_n$ en las fechas $t_1, t_2, \dots, t_n$,
 \[ VP = \sum_{i=1}^{n} \frac{F_i}{(1+r)^{t_i}}. \]
+\lee{«Trae cada pago al presente y súmalos todos»}
 El símbolo $\sum$ significa «suma»; lo explicamos con calma en el
 capítulo~\ref{cap:notacion}. Esta fórmula, en apariencia modesta, es la que pone precio a los
 bonos del capítulo siguiente y a muchas otras cosas.
@@ -99,7 +105,7 @@ print(round(valor_presente([1100], [2], 0.04), 2))
 print(round(valor_presente([100, 100, 100, 1100], [1, 2, 3, 4], 0.04), 2))
 \end{python}
 
-\section{La regla del 72}
+\section{La regla del 72: duplicar de cabeza}
 
 ¿Cuánto tarda en duplicarse una inversión al tipo $r$? Hay que resolver $(1+r)^T = 2$, es
 decir, $T = \log 2/\log(1+r)$. Para tipos pequeños $\log(1+r)\approx r$, y como
@@ -114,7 +120,7 @@ for tipo in [2, 4, 6, 8, 12]:
           f"   exacto = {exacto:5.2f}")
 \end{python}
 
-\section{Tipos reales e inflación}
+\section{Tipos reales: descontar la inflación}
 
 Un tipo de interés del $5\,\%$ con una inflación del $3\,\%$ no te hace un $5\,\%$ más rico:
 los precios también han subido. El \textbf{tipo real} $r_{\text{real}}$ cumple

@@ -1,17 +1,19 @@
-\chapter{Rentabilidades: simples, logarítmicas y cómo agregarlas}
+\chapter{Rentabilidades: medir lo que se gana sin engañarse}
 \label{cap:rentabilidades}
+\entradilla{Subir un 50\,\% y bajar un 50\,\% no te deja donde estabas. Este capítulo explica por qué.}
 \idcap{c05}
 
-En el capítulo~\ref{cap:intro} vimos que las rentabilidades se encadenan multiplicando. Eso
-complica cualquier cálculo con muchos periodos. Existe otra forma de medir la rentabilidad que
-convierte esos productos en sumas, y conocer bien la diferencia entre ambas evita errores muy
-frecuentes.
+Las rentabilidades se encadenan multiplicando (capítulo~\ref{cap:intro}), y multiplicar muchos
+periodos es incómodo. Hay otra forma de medirlas que convierte los productos en sumas. Saber cuándo
+usar cada una evita errores muy frecuentes.
 
-\section{La rentabilidad logarítmica}
+
+\section{La rentabilidad logarítmica: la que se puede sumar}
 
 \begin{definicion}[rentabilidad logarítmica]
 La \textbf{rentabilidad logarítmica} (o \emph{continua}) entre $P_0$ y $P_1$ es
 \[ r = \log\frac{P_1}{P_0} = \log(1+R), \]
+\lee{«El logaritmo del cociente entre el precio final y el inicial»}
 donde $R$ es la rentabilidad simple y $\log$ el logaritmo natural. A la inversa,
 $R = e^{r} - 1$.
 \end{definicion}
@@ -20,6 +22,7 @@ Su gran ventaja procede de la propiedad $\log(ab) = \log a + \log b$. Como el fa
 varios periodos es el producto de los factores de cada uno, la rentabilidad logarítmica total
 es la \emph{suma} de las rentabilidades logarítmicas de cada periodo:
 \[ \log\frac{P_T}{P_0} = \log\frac{P_1}{P_0} + \log\frac{P_2}{P_1} + \dots + \log\frac{P_T}{P_{T-1}}. \]
+\lee{«La rentabilidad logarítmica total es la suma de las de cada periodo»}
 Además es simétrica: subir de 100 a 125 es $r=\log 1.25 = 0.2231$ y bajar de 125 a 100 es
 $r=-0.2231$; con rentabilidades simples serían $+25\,\%$ y $-20\,\%$.
 
@@ -65,17 +68,19 @@ $75 + 25 = 100$. Con logarítmicas: $0.5\log1.5 + 0.5\log0.5 = -0.1438$, que dar
 que has perdido un $13.4\,\%$. Falso.
 \end{ejemplo}
 
-\section{Media aritmética y media geométrica}
+\section{Media aritmética y geométrica: lo que promete y lo que obtienes}
 
 Supongamos que un activo sube un $10\,\%$ un año y cae un $10\,\%$ el siguiente. La media
 aritmética de las rentabilidades es $0\,\%$, pero has perdido dinero:
 $1.1\times0.9 = 0.99$. La rentabilidad que de verdad has obtenido cada año es la
 \textbf{media geométrica}:
 \[ \bar R_{\text{geo}} = \Big(\prod_{t=1}^{T}(1+R_t)\Big)^{1/T} - 1, \]
+\lee{«Multiplica los factores de crecimiento de todos los años y toma la raíz $T$-ésima»}
 que en el ejemplo es $\sqrt{0.99}-1 \approx -0.50\,\%$ anual. La media geométrica es siempre
 menor o igual que la aritmética, y la diferencia crece con la variabilidad de las rentabilidades.
 Una aproximación muy útil, que justificaremos en el capítulo~\ref{cap:mbg}, es
 \[ \bar R_{\text{geo}} \approx \bar R_{\text{arit}} - \tfrac{1}{2}\sigma^2, \]
+\lee{«Lo que obtienes de verdad es la media menos la mitad de la varianza»}
 donde $\sigma$ es la volatilidad (la desviación típica de las rentabilidades, que definiremos en
 el capítulo~\ref{cap:varianza}). A este término $-\sigma^2/2$ se le llama \textbf{lastre de
 volatilidad} (\emph{volatility drag}).
@@ -97,13 +102,14 @@ la inversión durante muchos años obtiene en realidad algo menos del $6\,\%$ an
 \py{np.log1p(x)} calcula $\log(1+x)$ con más precisión que \py{np.log(1 + x)} cuando $x$ es
 pequeño.
 
-\section{Anualizar}
+\section{Anualizar: de días a años}
 
 Las rentabilidades se miden con frecuencias distintas (diaria, mensual, anual) y para
 compararlas se \emph{anualizan}. Si las rentabilidades logarítmicas diarias son independientes
 con media $\mu_d$ y varianza $\sigma_d^2$, la rentabilidad logarítmica de un año de $252$ sesiones
 (el número habitual de días hábiles) es la suma de 252 de ellas, de modo que
 \[ \mu_{\text{anual}} = 252\,\mu_d, \qquad \sigma_{\text{anual}} = \sqrt{252}\,\sigma_d. \]
+\lee{«La media se multiplica por el número de días; la volatilidad, solo por su raíz»}
 La media crece con el tiempo pero la volatilidad crece con la \emph{raíz cuadrada} del tiempo.
 Esta «regla de la raíz» es una de las ideas más importantes del libro: la justificaremos en el
 capítulo~\ref{cap:varianza} y veremos en el capítulo~\ref{cap:difusion} que es exactamente la

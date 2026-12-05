@@ -1,9 +1,11 @@
-\chapter{Errores silenciosos en NumPy}
+\chapter{Errores silenciosos en NumPy: todo funciona y está mal}
 \label{cap:errnumpy}
+\entradilla{Los errores peligrosos no son los que detienen el programa, sino los que le dejan terminar.}
 \idcap{c26}
 
-Este capítulo es un catálogo de errores que NumPy no señala: el código termina, produce números
-con el aspecto correcto y están mal. Cada uno se presenta con el síntoma, la causa y la defensa.
+Este capítulo es un catálogo de errores que NumPy no señala. El código termina, los números tienen
+buen aspecto y están mal. De cada uno veremos el síntoma, la causa y la defensa.
+
 
 \section{Broadcasting accidental}
 
@@ -36,7 +38,7 @@ Compárese con el caso en que las formas no son compatibles: ahí NumPy sí se q
 np.array([1.0, 2.0, 3.0]) + np.array([1.0, 2.0])
 \end{pythonerror}
 
-\section{Vistas y copias}
+\section{Vistas y copias: modificar lo que no querías}
 
 Al recortar un array con \py{a[i:j]} NumPy no copia los datos: devuelve una \textbf{vista} que
 comparte memoria con el original. Modificar la vista modifica el original.
@@ -95,7 +97,7 @@ qué hacer con ellos. Las funciones \py{np.nanmean}, \py{np.nanstd}, etc., los i
 los propagan.
 \end{aviso}
 
-\section{Precisión acumulada}
+\section{Precisión acumulada: errores que se suman}
 
 En el capítulo~\ref{cap:python} vimos que los decimales tienen errores minúsculos. En cálculos con
 muchos pasos, los errores se acumulan, sobre todo si se usa precisión simple (\py{float32}), que
@@ -114,7 +116,7 @@ print(f"float64: error relativo {abs(v64 / exacto - 1):.1e}")
 print(f"float32: error relativo {abs(v32 / exacto - 1):.1e}")
 \end{python}
 
-\figura[0.78]{c26-float}{Error relativo acumulado al encadenar diez mil rentabilidades diarias
+\figura[0.66]{c26-float}{Error relativo acumulado al encadenar diez mil rentabilidades diarias
 en precisión simple (\texttt{float32}) y doble (\texttt{float64}). El error de \texttt{float32}
 crece hasta el orden de $10^{-6}$ (la sexta cifra significativa); el de \texttt{float64} se
 queda en $10^{-14}$.}

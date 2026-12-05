@@ -1,14 +1,15 @@
-\chapter{pandas: Series, DataFrames e índices de fechas}
+\chapter{pandas: tablas con fechas}
 \label{cap:pandas}
+\entradilla{pandas es NumPy con etiquetas. Las etiquetas lo hacen cómodo, y también son la fuente de sus sorpresas.}
 \idcap{c27}
 
-Los datos financieros casi siempre llegan como tablas con fechas: un precio por día y por activo.
-pandas \cite{mckinney2010,mckinney2022} añade a los arrays de NumPy lo que les falta para este
-trabajo: etiquetas. Cada fila tiene una fecha y cada columna un nombre, y las operaciones usan
-esas etiquetas. Es una gran ventaja y, como veremos en el capítulo siguiente, una fuente de
-sorpresas.
+Los datos financieros llegan casi siempre como tablas con fechas: un precio por día y por activo.
+pandas \cite{mckinney2010,mckinney2022} añade a NumPy lo que le falta para ese trabajo: etiquetas.
+Cada fila tiene una fecha y cada columna un nombre. Es una gran ventaja y, como veremos en el
+capítulo siguiente, una fuente de sorpresas.
 
-\section{Series y DataFrame}
+
+\section{Series y DataFrame: columnas con nombre}
 
 \begin{definicion}[Series y DataFrame]
 Una \textbf{Series} es un array unidimensional con un \textbf{índice}: una etiqueta para cada
@@ -65,7 +66,7 @@ print("volatilidad anualizada:\n", (r.std() * np.sqrt(252)).round(4))
 precio anterior, y \py{dropna} la elimina. Recuerda que \py{r.std()} de pandas divide por $n-1$
 (capítulo~\ref{cap:varianza}).
 
-\section{Leer datos}
+\section{Leer datos: el primer sitio donde algo se rompe}
 
 En la práctica los datos se leen de ficheros. El formato más común es CSV (valores separados por
 comas). Para que este ejemplo funcione sin ficheros externos, simulamos uno en memoria:

@@ -1,18 +1,21 @@
 \chapter{Monte Carlo: integrar tirando dados}
 \label{cap:montecarlo}
+\entradilla{Cuando una cuenta es demasiado difícil, se puede simular un millón de veces y promediar.}
 \idcap{c38}
 
 El método de Monte Carlo nació en Los Álamos en los años cuarenta, entre físicos que necesitaban
-calcular integrales imposibles sobre el comportamiento de neutrones \cite{metropolis1949}. La idea
-es de una simplicidad desconcertante: para calcular una esperanza, simula muchas veces y haz la
-media. Boyle la llevó a la valoración de opciones en 1977 \cite{boyle1977}, y hoy es la herramienta
-más versátil de las finanzas cuantitativas \cite{glasserman2003}.
+calcular integrales imposibles sobre neutrones \cite{metropolis1949}. La idea desconcierta por lo
+simple: para calcular una esperanza, simula muchas veces y haz la media. Boyle la llevó a las
+opciones en 1977 \cite{boyle1977}, y hoy es la herramienta más versátil de las finanzas
+cuantitativas \cite{glasserman2003}.
 
-\section{La idea}
+
+\section{La idea: una media de simulaciones}
 
 Por la ley de los grandes números (capítulo~\ref{cap:tcl}), si $X_1,\dots,X_N$ son simulaciones
 independientes de una variable $X$, entonces
 \[ \E[f(X)] \approx \frac1N\sum_{i=1}^N f(X_i), \]
+\lee{«Simula muchas veces y promedia»}
 con un error estándar de $\sigma_f/\sqrt N$, donde $\sigma_f$ es la desviación típica de $f(X)$.
 Como toda integral se puede escribir como una esperanza, Monte Carlo es un método general de
 integración.
@@ -47,6 +50,7 @@ de su pago, calculado como si el subyacente rindiera en promedio el tipo sin rie
 $\mu$ (la llamada \emph{valoración neutral al riesgo}):
 \[ C = e^{-rT}\,\E\big[\max(S_T-K,0)\big], \qquad
    S_T = S_0\exp\!\big((r-\tfrac12\sigma^2)T+\sigma\sqrt T Z\big). \]
+\lee{«El precio de la call es el pago medio al vencimiento, descontado»}
 
 \begin{python}
 from scipy.stats import norm
@@ -84,7 +88,7 @@ print(f"call asiática: {pago.mean():.4f} +/- {pago.std() / np.sqrt(N):.4f}")
 La asiática vale bastante menos que la europea: la media de los precios es menos volátil que el
 precio final, y ya sabemos que menos volatilidad significa una opción más barata.
 
-\section{Reducir la varianza}
+\section{Reducir la varianza: el mismo error con menos simulaciones}
 
 Como el error es $\sigma_f/\sqrt N$, hay dos formas de reducirlo: aumentar $N$ o reducir
 $\sigma_f$. La segunda suele ser mucho más barata. La técnica más sencilla son las
@@ -106,7 +110,7 @@ print(f"error antitético: {ee_a:.5f}")
 Con el mismo número de simulaciones, el error se reduce sensiblemente
 (figura~\ref{fig:c38-mc}).
 
-\figura[0.72]{c38-mc}{Error absoluto del precio de una call por Monte Carlo frente al número de
+\figura[0.62]{c38-mc}{Error absoluto del precio de una call por Monte Carlo frente al número de
 simulaciones, en escala logarítmica, promediado sobre 200 repeticiones. Ambos métodos siguen la
 pendiente $-1/2$ de la ley $1/\sqrt N$; las variables antitéticas la desplazan hacia abajo.}
 

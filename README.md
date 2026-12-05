@@ -4,7 +4,7 @@ Los cuatro pilares de las finanzas cuantitativas (finanzas, matemáticas,
 programación y física) explicados desde cero. Tiene definiciones precisas,
 ejemplos que puedes comprobar y código en Python listo para ejecutar.
 
-**184 páginas · 49 capítulos · 40 gráficas · 0 requisitos previos**
+**184 páginas · 49 capítulos · 40 gráficas · 0 requisitos previos** · formato 185 × 260 mm
 
 - 📘 **Libro (PDF):** <https://ontoterrorist.github.io/Math-Slop-finanza/libro.pdf>
 - 🌐 **Web del libro:** <https://ontoterrorist.github.io/Math-Slop-finanza/>
@@ -36,7 +36,8 @@ make pdf       # compila el libro con XeLaTeX y genera docs/index.html
 ```
 
 Requisitos para compilar: Python 3 con NumPy, pandas, SciPy y matplotlib, y
-TeX Live con XeLaTeX y las fuentes TeX Gyre Pagella, Inter y JetBrains Mono.
+TeX Live con XeLaTeX y las fuentes Inter y JetBrains Mono. La tipografía del texto,
+Source Serif 4, viene incluida en `libro/fuentes/` (licencia SIL Open Font License 1.1).
 
 | Carpeta | Qué contiene |
 |---|---|

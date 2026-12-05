@@ -1,13 +1,15 @@
-\chapter{Optimización: la cartera de mínima varianza}
+\chapter{Optimización: elegir lo mejor y desconfiar del resultado}
 \label{cap:optimizacion}
+\entradilla{Un optimizador hace exactamente lo que le pides, incluidos tus errores de estimación.}
 \idcap{c23}
 
-Elegir una cartera es un problema de optimización: hacer mínimo el riesgo, o máxima la
-rentabilidad por unidad de riesgo, respetando ciertas restricciones. Este capítulo presenta la
-herramienta matemática ---derivadas igualadas a cero y multiplicadores de Lagrange--- y su
-resultado más famoso, la frontera eficiente de Markowitz \cite{markowitz1952}.
+Elegir una cartera es optimizar: hacer mínimo el riesgo, o máxima la rentabilidad por unidad de
+riesgo, respetando unas restricciones. Este capítulo presenta la herramienta, que son derivadas
+igualadas a cero y multiplicadores de Lagrange, y su resultado más famoso: la frontera eficiente de
+Markowitz \cite{markowitz1952}.
 
-\section{Mínimos y máximos}
+
+\section{Mínimos y máximos: donde la pendiente se anula}
 
 En un mínimo de una función suave la pendiente es cero: si no lo fuera, moverse un poco en la
 dirección de bajada reduciría el valor. Por tanto los candidatos a mínimo o máximo de $f$
@@ -35,6 +37,7 @@ los puntos donde se anulan las derivadas de
 $\mathcal{L}(\mathbf{w},\lambda) = f(\mathbf{w}) - \lambda\,g(\mathbf{w})$. Aplicado a la
 varianza $\mathbf{w}^\top\Sigma\mathbf{w}$ con la restricción $\mathbf{1}^\top\mathbf{w}=1$, da
 \[ \mathbf{w}_{\text{mv}} = \frac{\Sigma^{-1}\mathbf{1}}{\mathbf{1}^\top\Sigma^{-1}\mathbf{1}}, \]
+\lee{«Los pesos que dan la menor varianza posible, normalizados para que sumen uno»}
 donde $\mathbf{1}$ es un vector de unos. Es la \textbf{cartera de mínima varianza}: solo depende
 de las covarianzas, no de las rentabilidades esperadas.
 
@@ -54,7 +57,7 @@ print("pesos de mínima varianza:", np.round(w_mv, 3))
 print(f"volatilidad: {np.sqrt(w_mv @ Sigma @ w_mv):.2%}")
 \end{python}
 
-\section{La frontera eficiente}
+\section{La frontera eficiente: el menor riesgo para cada rentabilidad}
 
 Si además fijamos una rentabilidad esperada objetivo $\mu_p = \mathbf{w}^\top\boldsymbol{\mu}$,
 el mismo método da, para cada objetivo, la cartera de mínima varianza que lo alcanza. El conjunto
@@ -74,7 +77,7 @@ print(f"rentabilidad {mu_t:.2%}, volatilidad {vol_t:.2%}, "
       f"Sharpe {(mu_t - rf) / vol_t:.3f}")
 \end{python}
 
-\figura[0.78]{c23-frontera}{Frontera eficiente de los cuatro activos del ejemplo (curva), los
+\figura[0.66]{c23-frontera}{Frontera eficiente de los cuatro activos del ejemplo (curva), los
 activos individuales (puntos), la cartera de mínima varianza y la cartera tangente con la recta
 que la une con el activo sin riesgo ($r_f=2\,\%$).}
 

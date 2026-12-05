@@ -1,17 +1,20 @@
-\chapter{Varianza, covarianza y correlación}
+\chapter{Varianza y correlación: cuánto se mueve algo y con quién}
 \label{cap:varianza}
+\entradilla{La media dice dónde está el centro. La varianza dice cuánto te puedes alejar de él.}
 \idcap{c14}
 
-La esperanza dice dónde está el centro de una distribución. Ahora necesitamos medir cuánto se
-dispersan los valores alrededor de ese centro ---el riesgo--- y cómo se mueven dos variables
-juntas ---la diversificación---.
+La esperanza dice dónde está el centro. Falta medir dos cosas: cuánto se dispersan los valores
+alrededor de ese centro, que es el riesgo, y cómo se mueven dos variables juntas, que es la
+diversificación.
 
-\section{Varianza y desviación típica}
+
+\section{Varianza: cuánto se aleja del centro}
 
 \begin{definicion}[varianza y desviación típica]
 La \textbf{varianza} de una variable aleatoria $X$ con media $\mu=\E[X]$ es el valor esperado de
 su desviación al cuadrado:
 \[ \Var(X) = \E\big[(X-\mu)^2\big] = \E[X^2]-\mu^2. \]
+\lee{«La media de las distancias al cuadrado entre cada resultado y la media»}
 La \textbf{desviación típica} es su raíz cuadrada, $\sigma = \sqrt{\Var(X)}$, y tiene las mismas
 unidades que $X$. En finanzas, la desviación típica de las rentabilidades se llama
 \textbf{volatilidad}.
@@ -21,13 +24,15 @@ Se eleva al cuadrado para que las desviaciones por arriba y por abajo no se canc
 propiedades fundamentales: sumar una constante no cambia la varianza, y multiplicar por $a$ la
 multiplica por $a^2$:
 \[ \Var(aX + b) = a^2\Var(X), \qquad \sigma_{aX+b} = |a|\,\sigma_X. \]
+\lee{«Multiplicar por $a$ multiplica la varianza por $a^2$; sumar una constante no la cambia»}
 Si inviertes el doble, la volatilidad de tu resultado en euros se duplica.
 
-\section{Covarianza y correlación}
+\section{Covarianza y correlación: moverse juntos}
 
 \begin{definicion}[covarianza]
 La \textbf{covarianza} entre $X$ e $Y$ es
 \[ \Cov(X,Y) = \E\big[(X-\mu_X)(Y-\mu_Y)\big]. \]
+\lee{«¿Están $X$ e $Y$ por encima de su media a la vez? Si suele ocurrir, la covarianza es positiva»}
 Es positiva si $X$ e $Y$ tienden a estar a la vez por encima (o por debajo) de su media, y
 negativa si cuando una está por encima la otra suele estar por debajo. $\Cov(X,X)=\Var(X)$.
 \end{definicion}
@@ -37,6 +42,7 @@ La covarianza depende de las unidades. Para tener una medida comparable se norma
 \begin{definicion}[correlación]
 La \textbf{correlación} es la covarianza dividida por el producto de las desviaciones típicas:
 \[ \rho_{XY} = \Corr(X,Y) = \frac{\Cov(X,Y)}{\sigma_X\,\sigma_Y}, \qquad -1\le\rho\le1. \]
+\lee{«La covarianza, quitándole las unidades: un número entre $-1$ y $1$»}
 \end{definicion}
 
 $\rho=1$ significa que $Y$ es exactamente una recta creciente de $X$; $\rho=-1$, decreciente;
@@ -60,10 +66,11 @@ print(f"Corr(x, x^2)       = {np.corrcoef(x, y)[0, 1]:+.4f}")
 print(f"Corr(|x|, x^2)     = {np.corrcoef(np.abs(x), y)[0, 1]:+.4f}")
 \end{python}
 
-\section{La varianza de una suma}
+\section{La varianza de una suma: dos consecuencias enormes}
 
 Esta es probablemente la fórmula más importante de todo el libro:
 \[ \Var(X+Y) = \Var(X) + \Var(Y) + 2\,\Cov(X,Y). \]
+\lee{«El riesgo de una suma es la suma de los riesgos más un término de cómo se mueven juntos»}
 Y, con pesos, $\Var(aX+bY) = a^2\Var(X) + b^2\Var(Y) + 2ab\,\Cov(X,Y)$. De ella salen dos
 resultados clave.
 
@@ -88,10 +95,11 @@ for rho in [1.0, 0.5, 0.0, -0.5]:
     print(f"rho = {rho:+.1f}:  volatilidad de la cartera = {vol:.2%}")
 \end{python}
 
-\section{Estimar con datos}
+\section{Estimar con datos: de la fórmula a la muestra}
 
 Con $n$ observaciones $x_1,\dots,x_n$, la varianza se estima con
 \[ \hat\sigma^2 = \frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)^2. \]
+\lee{«La media de las distancias al cuadrado a la media muestral, dividiendo por $n-1$»}
 Se divide por $n-1$ y no por $n$ porque $\bar x$ se ha calculado con los mismos datos y está, por
 construcción, más cerca de ellos que la media verdadera; dividir por $n$ subestimaría la varianza.
 
@@ -109,7 +117,6 @@ print("np.std (ddof=1):", np.std(datos, ddof=1).round(6))
 \end{python}
 
 \begin{clave}
-La volatilidad mide la dispersión; la correlación, el movimiento conjunto lineal. La varianza de
-una suma incluye las covarianzas: de ahí salen la regla de la raíz del tiempo (con rentabilidades
-independientes) y el beneficio de diversificar (con activos poco correlacionados).
+La volatilidad mide la dispersión; la correlación, cómo se mueven dos cosas juntas. De la
+varianza de una suma salen la raíz del tiempo y el beneficio de diversificar.
 \end{clave}

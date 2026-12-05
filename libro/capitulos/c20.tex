@@ -1,13 +1,14 @@
-\chapter{Álgebra lineal: vectores, matrices y carteras}
+\chapter{Álgebra lineal: muchas cuentas a la vez}
 \label{cap:algebra}
+\entradilla{Una cartera es una lista de pesos y su riesgo es una tabla. El álgebra lineal enseña a operar con listas y tablas sin perderse.}
 \idcap{c20}
 
-Una cartera de 500 acciones tiene 500 pesos, 500 rentabilidades esperadas y
-$500\times500$ covarianzas. Escribir todo eso con sumatorios es posible pero agotador. El álgebra
-lineal es la notación ---y la maquinaria de cálculo--- que permite manejar muchas cantidades a la
-vez como si fueran una sola.
+Una cartera de 500 acciones tiene 500 pesos, 500 rentabilidades esperadas y $500\times500$
+covarianzas. Escribirlo todo con sumatorios es posible, pero agotador. El álgebra lineal es la
+notación, y la maquinaria de cálculo, para manejar muchas cantidades como si fueran una sola.
 
-\section{Vectores}
+
+\section{Vectores: listas de números con significado}
 
 \begin{definicion}[vector]
 Un \textbf{vector} de dimensión $n$ es una lista ordenada de $n$ números,
@@ -38,7 +39,7 @@ bucle = sum(wi * ri for wi, ri in zip(w, r))
 print(f"comprobación con un bucle:  {bucle:.4%}")
 \end{python}
 
-\section{Matrices}
+\section{Matrices: tablas que transforman vectores}
 
 \begin{definicion}[matriz]
 Una \textbf{matriz} $A$ de tamaño $m\times n$ es una tabla de números con $m$ filas y $n$
@@ -55,7 +56,7 @@ de $B$. En general $AB\ne BA$.
 Si guardamos las rentabilidades de $T$ días y $n$ activos en una matriz $R$ de $T\times n$ (una
 fila por día), las rentabilidades diarias de la cartera son, de una vez, el vector $R\mathbf{w}$.
 
-\section{La matriz de covarianzas}
+\section{La matriz de covarianzas: todo el riesgo en una tabla}
 
 \begin{definicion}[matriz de covarianzas]
 La \textbf{matriz de covarianzas} $\Sigma$ de $n$ activos es la matriz $n\times n$ con
@@ -66,6 +67,7 @@ $\Sigma=\Sigma^\top$.
 La fórmula de la varianza de una suma (capítulo~\ref{cap:varianza}), generalizada a $n$ activos,
 se escribe de forma compacta:
 \[ \sigma_p^2 = \sum_{i=1}^n\sum_{j=1}^n w_i w_j \Sigma_{ij} = \mathbf{w}^\top\Sigma\,\mathbf{w}. \]
+\lee{«Suma la covarianza de cada pareja de activos, ponderada por sus dos pesos»}
 
 \begin{python}
 vol = np.array([0.20, 0.25, 0.10])
@@ -89,7 +91,7 @@ un activo por columna, como es lo habitual, necesitas \py{np.cov(R, rowvar=False
 pocos días y muchos activos, el error puede pasar desapercibido.
 \end{aviso}
 
-\section{Sistemas de ecuaciones e inversa}
+\section{Sistemas de ecuaciones: deshacer una matriz}
 
 La \textbf{matriz identidad} $I$ tiene unos en la diagonal y ceros fuera; cumple $AI=IA=A$. La
 \textbf{inversa} $A^{-1}$ de una matriz cuadrada, si existe, cumple $AA^{-1}=I$. Con ella, el

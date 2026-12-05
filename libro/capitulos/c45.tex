@@ -1,11 +1,13 @@
 \chapter{Carteras: la diversificación en la práctica}
 \label{cap:carteras}
+\entradilla{Diversificar es lo más parecido a algo gratis en finanzas, pero tiene un límite: el riesgo que todos comparten.}
 \idcap{c45}
 
-En el capítulo~\ref{cap:varianza} vimos que combinar dos activos poco correlacionados reduce el
-riesgo, y en el~\ref{cap:optimizacion}, que optimizar con parámetros estimados es peligroso. Este
-capítulo responde a dos preguntas prácticas: ¿cuánto riesgo se elimina diversificando?, y ¿qué
-pesos funcionan mejor fuera de la muestra?
+Combinar activos poco correlacionados reduce el riesgo (capítulo~\ref{cap:varianza}), y optimizar
+con parámetros estimados es peligroso (capítulo~\ref{cap:optimizacion}). Quedan dos preguntas
+prácticas: ¿cuánto riesgo se elimina diversificando? ¿Y qué pesos funcionan mejor fuera de la
+muestra?
+
 
 \section{El límite de la diversificación}
 
@@ -14,6 +16,7 @@ cada par, en una cartera equiponderada ($w_i=1/N$). Por la fórmula $\mathbf{w}^
 del capítulo~\ref{cap:algebra}:
 \[ \sigma_p^2 = \frac{\sigma^2}{N} + \Big(1-\frac1N\Big)\rho\,\sigma^2
    \;\xrightarrow{N\to\infty}\; \rho\,\sigma^2. \]
+\lee{«El riesgo propio de cada activo se diluye; el común, no»}
 El primer término, el riesgo específico de cada activo, desaparece al aumentar $N$. El segundo, el
 riesgo común, no: por muchos activos que añadas, la volatilidad nunca baja de $\sigma\sqrt\rho$
 (figura~\ref{fig:c45-diversificacion}).
@@ -29,7 +32,7 @@ for rho in [0.0, 0.2, 0.5]:
           + f"   límite {sigma * np.sqrt(rho):.1%}")
 \end{python}
 
-\figura[0.78]{c45-diversificacion}{Volatilidad de una cartera equiponderada en función del número
+\figura[0.66]{c45-diversificacion}{Volatilidad de una cartera equiponderada en función del número
 de activos, para activos con volatilidad del $30\,\%$ y distintas correlaciones. La mayor parte del
 beneficio se obtiene con los primeros 10--20 activos; después, el riesgo común domina.}
 
@@ -98,7 +101,7 @@ a partes iguales: persigue diferencias de rentabilidad que en su mayoría son ru
 varianza, que solo estima covarianzas, es la mejor. Es también lo que se observa con datos reales:
 con estimaciones ingenuas, la optimización media-varianza rara vez bate a la cartera $1/N$.
 
-\section{Reequilibrar}
+\section{Reequilibrar: volver a los pesos objetivo}
 
 Con el tiempo, los activos que suben ganan peso y la cartera se aleja de los pesos objetivo.
 \textbf{Reequilibrar} es volver a ellos, vendiendo lo que ha subido y comprando lo que ha bajado.

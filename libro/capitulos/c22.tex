@@ -1,17 +1,20 @@
-\chapter{Cálculo: derivadas, exponenciales y series de Taylor}
+\chapter{Cálculo: cómo cambian las cosas}
 \label{cap:calculo}
+\entradilla{La derivada mide la sensibilidad: cuánto cambia el resultado cuando se toca un poco la entrada.}
 \idcap{c22}
 
-El cálculo estudia cómo cambian las cosas. En finanzas lo necesitamos para tres tareas: medir
+El cálculo estudia cómo cambian las cosas. En finanzas sirve para tres tareas: medir
 sensibilidades (cuánto cambia un precio si cambia otra variable), aproximar funciones complicadas
 por otras sencillas y calcular áreas, que son probabilidades y esperanzas.
 
-\section{La derivada}
+
+\section{La derivada: sensibilidad a un cambio pequeño}
 
 \begin{definicion}[derivada]
 La \textbf{derivada} de una función $f$ en un punto $x$ es la pendiente de su gráfica en ese
 punto:
 \[ f'(x) = \frac{\dd f}{\dd x} = \lim_{h\to0}\frac{f(x+h)-f(x)}{h}. \]
+\lee{«Cuánto cambia $f$ cuando $x$ se mueve un poquito, por unidad de movimiento»}
 Mide cuánto cambia $f$ por cada unidad que cambia $x$, para cambios muy pequeños.
 \end{definicion}
 
@@ -53,20 +56,22 @@ pendiente, es decir, la curvatura. Si $f''>0$ la función es \textbf{convexa} (c
 arriba, como el precio de un bono o el valor de una opción); si $f''<0$, \textbf{cóncava} (como el
 logaritmo).
 
-\section{Series de Taylor}
+\section{Series de Taylor: aproximar con rectas y parábolas}
 
 Cerca de un punto, cualquier función suave se parece a un polinomio. La \textbf{aproximación de
 Taylor} de segundo orden alrededor de $x$ es
 \[ f(x+h) \approx f(x) + f'(x)\,h + \tfrac12 f''(x)\,h^2. \]
+\lee{«Valor de hoy, más pendiente por el paso, más media curvatura por el paso al cuadrado»}
 El primer término corrige por la pendiente y el segundo por la curvatura. Con
 $f(x)=\log(1+x)$ alrededor de $0$, como $f'(0)=1$ y $f''(0)=-1$,
 \[ \log(1+R) \approx R - \tfrac12 R^2. \]
+\lee{«La rentabilidad logarítmica es la simple menos la mitad de su cuadrado»}
 Esta línea explica dos cosas que vimos sin justificar: que las rentabilidades logarítmica y
 simple coinciden para movimientos pequeños, y el lastre de volatilidad. Tomando esperanzas,
 $\E[\log(1+R)] \approx \E[R] - \tfrac12\E[R^2] \approx \mu - \tfrac12\sigma^2$: el crecimiento
 del capital a largo plazo es la media menos la mitad de la varianza.
 
-\figura[0.78]{c22-taylor}{La función $\log(1+R)$ y sus aproximaciones de Taylor de primer orden
+\figura[0.66]{c22-taylor}{La función $\log(1+R)$ y sus aproximaciones de Taylor de primer orden
 ($R$) y segundo orden ($R-R^2/2$) alrededor de cero. La de segundo orden es excelente para
 movimientos de hasta un $\pm30\,\%$.}
 
@@ -81,7 +86,7 @@ reemplazar una curva por su recta tangente. La de segundo orden añade la convex
 IV veremos que el lema de Itô, la pieza central del cálculo estocástico, es «solo» una serie de
 Taylor de segundo orden en la que el término $h^2$ no se puede despreciar.
 
-\section{La integral}
+\section{La integral: sumar infinitos trozos}
 
 \begin{definicion}[integral]
 La \textbf{integral} $\int_a^b f(x)\dd x$ es el área bajo la gráfica de $f$ entre $a$ y $b$. Se

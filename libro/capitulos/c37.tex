@@ -1,27 +1,32 @@
 \chapter{Black-Scholes: de la cobertura a la ecuación del calor}
 \label{cap:bs}
+\entradilla{La fórmula más famosa de las finanzas no necesita saber si el precio va a subir o a bajar.}
 \idcap{c37}
 
-En 1973 Fischer Black y Myron Scholes, y en paralelo Robert Merton, resolvieron el problema de
-poner precio a una opción \cite{blackscholes1973,merton1973}. Su idea central no es una fórmula,
-sino un argumento: una opción se puede replicar con el subyacente y dinero, y por tanto su precio
-no depende de la rentabilidad esperada del subyacente.
+En 1973, Fischer Black y Myron Scholes, y en paralelo Robert Merton, resolvieron cómo poner precio
+a una opción \cite{blackscholes1973,merton1973}. Lo importante no es su fórmula, sino su argumento:
+una opción se puede fabricar con el subyacente y dinero prestado. Por eso su precio no depende de lo
+que se espere que rinda el subyacente.
 
-\section{La cartera sin riesgo}
+
+\section{La cartera sin riesgo: cubrir la opción}
 
 Supongamos que el precio sigue un MBG (capítulo~\ref{cap:mbg}) y que podemos negociar sin costes y
 de forma continua. Sea $V(S,t)$ el precio de una opción. Formamos una cartera con una opción
 comprada y $\Delta$ acciones vendidas:
 \[ \Pi = V - \Delta\,S. \]
+\lee{«Una opción comprada y $\Delta$ acciones vendidas»}
 Por el lema de Itô, en un instante $dt$ el valor de la opción cambia en
 \[ dV = \frac{\partial V}{\partial t}dt + \frac{\partial V}{\partial S}dS
         + \frac12\sigma^2S^2\frac{\partial^2V}{\partial S^2}dt. \]
+\lee{«Cómo cambia la opción: por el paso del tiempo, por el precio y por la curvatura»}
 Si elegimos $\Delta = \partial V/\partial S$, el término aleatorio $dS$ se cancela en $d\Pi$: la
 cartera no tiene riesgo durante ese instante. Y una cartera sin riesgo debe rendir el tipo sin
 riesgo, $d\Pi = r\,\Pi\,dt$, o habría arbitraje (capítulo~\ref{cap:futuros}). Igualando ambas
 expresiones se obtiene la \textbf{ecuación de Black-Scholes}:
 \[ \frac{\partial V}{\partial t} + \frac12\sigma^2S^2\frac{\partial^2V}{\partial S^2}
    + rS\frac{\partial V}{\partial S} - rV = 0. \]
+\lee{«El precio de una opción no depende de la rentabilidad esperada»}
 La rentabilidad esperada $\mu$ ha desaparecido. Dos inversores que discrepen sobre si la acción
 va a subir deben estar de acuerdo en el precio de la opción, siempre que coincidan en la
 volatilidad.
@@ -32,21 +37,23 @@ Con el cambio de variables $x=\log S$, $\tau = T-t$ (el tiempo hasta el vencimie
 $V = e^{-r\tau}u$, más un desplazamiento de $x$ proporcional a $\tau$, la ecuación de
 Black-Scholes se convierte en
 \[ \frac{\partial u}{\partial \tau} = \frac{\sigma^2}{2}\,\frac{\partial^2u}{\partial y^2}, \]
+\lee{«Con las variables adecuadas, Black-Scholes es la ecuación del calor»}
 la ecuación del calor del capítulo anterior con $D=\sigma^2/2$. El valor de la opción al
 vencimiento, $\max(S-K,0)$, hace de temperatura inicial, y el tiempo hasta el vencimiento hace de
 tiempo físico: a medida que nos alejamos del vencimiento, el codo del valor final se «difunde» y
 se suaviza (figura~\ref{fig:c37-bs}).
 
-\figura[0.78]{c37-bs}{Precio de una call ($K=100$, $r=5\,\%$, $\sigma=20\,\%$) en función del
+\figura[0.66]{c37-bs}{Precio de una call ($K=100$, $r=5\,\%$, $\sigma=20\,\%$) en función del
 precio del subyacente, para distintos plazos hasta el vencimiento. Al acercarse el vencimiento la
 curva se acerca al codo $\protect\max(S-K,0)$: es la ecuación del calor recorrida hacia atrás.}
 
-\section{La fórmula}
+\section{La fórmula: el precio de una call}
 
 Resolviendo la ecuación del calor con esa condición inicial y deshaciendo el cambio de variables
 se llega a la fórmula de Black-Scholes para una call europea sin dividendos:
 \[ C = S\,N(d_1) - K e^{-rT} N(d_2), \qquad
    d_{1,2} = \frac{\log(S/K) + (r \pm \tfrac12\sigma^2)T}{\sigma\sqrt T}, \]
+\lee{«El precio de una call: el activo ponderado por una probabilidad, menos el precio de ejercicio descontado y ponderado por otra»}
 donde $N$ es la función de distribución de la normal estándar. La put se obtiene por la paridad
 put-call (capítulo~\ref{cap:opciones}).
 
@@ -73,7 +80,7 @@ for sigma in [0.10, 0.20, 0.40]:
 La call vale $10.45$: el número que usamos en el capítulo~\ref{cap:opciones} para comprobar la
 paridad. Y, como anunciamos allí, su precio aumenta con la volatilidad.
 
-\section{Las griegas}
+\section{Las griegas: las sensibilidades del precio}
 
 Las derivadas del precio de la opción se llaman \textbf{griegas} y miden sus sensibilidades:
 \textbf{delta} $\Delta=\partial V/\partial S$ (la cantidad de acciones de la cobertura; para una
@@ -90,7 +97,7 @@ print(f"delta numérica {delta:.5f}   N(d1) = {norm.cdf(d1):.5f}")
 print(f"gamma numérica {gamma:.5f}")
 \end{python}
 
-\section{Volatilidad implícita}
+\section{Volatilidad implícita: leer la fórmula al revés}
 
 En la fórmula todo es observable salvo $\sigma$. En la práctica se hace al revés: se toma el precio
 de mercado de la opción y se busca la $\sigma$ que lo reproduce. Esa es la \textbf{volatilidad

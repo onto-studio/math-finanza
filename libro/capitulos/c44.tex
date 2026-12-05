@@ -1,17 +1,20 @@
-\chapter{La ratio de Sharpe, su incertidumbre y las caídas}
+\chapter{Sharpe y caídas: cuánto creer en un historial}
 \label{cap:sharpe}
+\entradilla{Cinco buenos años de una estrategia demuestran mucho menos de lo que parece.}
 \idcap{c44}
 
-Dos números resumen casi siempre el historial de una estrategia: la ratio de Sharpe, que mide la
-rentabilidad por unidad de riesgo, y la máxima caída, que mide lo peor que se ha vivido. Ambos se
-calculan en una línea. Lo difícil es saber cuánto creer en ellos.
+Dos números resumen casi siempre el historial de una estrategia: la ratio de Sharpe, que mide lo
+que se gana por unidad de riesgo, y la máxima caída, que mide lo peor que se ha vivido. Los dos se
+calculan en una línea. Lo difícil es saber cuánto creerlos.
 
-\section{La ratio de Sharpe}
+
+\section{La ratio de Sharpe: rentabilidad por unidad de riesgo}
 
 \begin{definicion}[ratio de Sharpe]
 La \textbf{ratio de Sharpe} es la rentabilidad media en exceso sobre el tipo sin riesgo dividida
 por su volatilidad \cite{sharpe1966,sharpe1994}:
 \[ \mathrm{SR} = \frac{\E[r - r_f]}{\sigma(r - r_f)}. \]
+\lee{«Cuánto se gana por encima del tipo sin riesgo por cada unidad de riesgo»}
 Con datos diarios se anualiza multiplicando por $\sqrt{252}$ (la media escala con 252 y la
 volatilidad con $\sqrt{252}$).
 \end{definicion}
@@ -25,9 +28,11 @@ frecuencia, sospecha de un error (capítulo~\ref{cap:temporales}).
 Lo~\cite{lo2002} calculó el error estándar del Sharpe estimado. Con $n$ rentabilidades
 independientes y normales de una frecuencia dada, y $s$ el Sharpe a esa misma frecuencia,
 \[ \mathrm{EE}(\hat s) \approx \sqrt{\frac{1 + \tfrac12 s^2}{n}}. \]
+\lee{«La incertidumbre del Sharpe estimado se reduce con la raíz del número de datos»}
 Con datos diarios el Sharpe diario es pequeño ($s=\mathrm{SR}/\sqrt{252}$), el término
 $\tfrac12s^2$ es despreciable y, al anualizar, queda una regla muy sencilla: con $T$ años de datos,
 \[ \mathrm{EE}(\widehat{\mathrm{SR}}_{\text{anual}}) \approx \frac{1}{\sqrt T}. \]
+\lee{«Error estándar del Sharpe anual: uno entre la raíz del número de años»}
 Con cinco años de datos el error estándar es $0.45$: una estrategia con un Sharpe verdadero de $1$
 puede mostrar cualquier cosa entre $0.1$ y $1.9$, y una mediocre, con Sharpe $0.3$, puede aparentar
 más de $1$ con una probabilidad cercana al $6\,\%$.

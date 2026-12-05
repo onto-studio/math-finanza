@@ -1,12 +1,13 @@
 \chapter{Volatilidad: estimarla y predecirla}
 \label{cap:volatilidad}
+\entradilla{La dirección del precio apenas se puede predecir. Su volatilidad, sorprendentemente bien.}
 \idcap{c42}
 
-Esta última parte del libro pone a trabajar juntos los cuatro pilares. Empezamos por la magnitud
-que más se usa en la gestión del riesgo: la volatilidad. Vimos en el capítulo~\ref{cap:estimacion}
-que, a diferencia de la rentabilidad esperada, se puede estimar con precisión; y en el
-capítulo~\ref{cap:analogia}, que cambia con el tiempo. La pregunta práctica es: ¿cuál es la
-volatilidad \emph{ahora}, y cuál será mañana?
+Esta última parte pone a trabajar juntos los cuatro pilares. Empezamos por la magnitud más usada
+para gestionar el riesgo: la volatilidad. Sabemos que se estima bien
+(capítulo~\ref{cap:estimacion}) y que cambia con el tiempo (capítulo~\ref{cap:analogia}). La
+pregunta práctica es otra: ¿cuánta volatilidad hay \emph{ahora}, y cuánta habrá mañana?
+
 
 \section{Tres estimadores}
 
@@ -17,6 +18,7 @@ volatilidad \emph{ahora}, y cuál será mañana?
 \item[Media móvil exponencial (EWMA).] Da a cada rentabilidad pasada un peso que decae
   geométricamente:
   \[ \hat\sigma_t^2 = \lambda\,\hat\sigma_{t-1}^2 + (1-\lambda)\,r_{t-1}^2. \]
+\lee{«La estimación de hoy: casi toda la de ayer, más un poco del último dato»}
   Con $\lambda=0.94$ para datos diarios, el valor popularizado por J.\,P. Morgan en los años
   noventa, la «memoria» efectiva es de unos $1/(1-\lambda)\approx17$ días.
 \item[GARCH.] El modelo del capítulo~\ref{cap:analogia}, $\sigma_t^2=\omega+\alpha r_{t-1}^2+\beta\sigma_{t-1}^2$.
@@ -27,7 +29,7 @@ Observa que en las fórmulas se usa $r_t^2$ y no $(r_t-\bar r)^2$. Con datos dia
 tan pequeña comparada con la volatilidad que restarla apenas cambia nada, y estimarla añade ruido
 (capítulo~\ref{cap:estimacion}).
 
-\section{Comparación con datos simulados}
+\section{Comparación: cuál sigue mejor a la verdadera}
 
 Como siempre, probamos los métodos donde conocemos la verdad: simulamos un GARCH, del que sabemos
 la volatilidad real de cada día, y comparamos.

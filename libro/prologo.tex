@@ -32,11 +32,17 @@ Python. Un concepto que no se puede comprobar con números de verdad todavía no
 \end{ejemplo}
 
 \begin{aviso}
-Las cajas rojas señalan errores frecuentes: los que cuestan dinero o, peor aún, los que
-producen un resultado que parece correcto y no lo es.
+Las cajas marcadas en naranja señalan errores frecuentes: los que cuestan dinero o, peor aún,
+los que producen un resultado que parece correcto y no lo es.
 \end{aviso}
 
-El código aparece sobre fondo gris y, justo debajo, lo que imprime al ejecutarse:
+Las fórmulas importantes llevan debajo cómo se leen, en palabras:
+\[ \bar x = \frac{1}{n}\sum_{i=1}^{n} x_i \]
+\lee{«Suma los $n$ datos y divide entre $n$»}
+Si la frase se entiende, la fórmula también. Si una fórmula te bloquea, lee primero la frase.
+
+El código aparece sobre fondo gris y, justo debajo y en gris más claro, lo que imprime al
+ejecutarse:
 
 \begin{lstlisting}[style=py]
 print("Hola, mercados")
@@ -45,7 +51,7 @@ print("Hola, mercados")
 Hola, mercados
 \end{lstlisting}
 
-\noindent Esas salidas no están copiadas a mano: el libro se compila ejecutando todo su
+Esas salidas no están copiadas a mano: el libro se compila ejecutando todo su
 código, de modo que cada número impreso debajo de un bloque es exactamente lo que ese bloque
 produce. Al principio de cada capítulo hay un enlace a su cuaderno de \textbf{Google Colab},
 que se abre en el navegador sin instalar nada y contiene el mismo código, más el que

@@ -1,12 +1,14 @@
-\chapter{El libro de órdenes: bid, ask y spread}
+\chapter{El libro de órdenes: donde se encuentran compradores y vendedores}
 \label{cap:libro}
+\entradilla{Detrás de cada precio en pantalla hay una cola de gente esperando a que alguien acepte su oferta.}
 \idcap{c06}
 
-En el capítulo~\ref{cap:intro} dijimos que en cada instante hay dos precios, el bid y el ask.
-¿De dónde salen? En casi todas las bolsas modernas salen de una estructura de datos llamada
-\emph{libro de órdenes}. Entenderla es entender qué es, mecánicamente, un precio.
+En cada instante hay dos precios: el bid y el ask (capítulo~\ref{cap:intro}). ¿De dónde salen? En
+casi todas las bolsas modernas, de una estructura de datos llamada \emph{libro de órdenes}.
+Entenderla es entender qué es, mecánicamente, un precio.
 
-\section{Órdenes limitadas y órdenes de mercado}
+
+\section{Órdenes limitadas y de mercado: esperar o pagar por no esperar}
 
 \begin{definicion}[orden limitada]
 Una \textbf{orden limitada} es una instrucción del tipo «compro hasta 100 acciones a un precio
@@ -88,7 +90,7 @@ Este pequeño experimento contiene tres ideas que reaparecerán una y otra vez:
   se queda a medias.
 \end{enumerate}
 
-\section{Por qué existe la horquilla}
+\section{Por qué existe la horquilla: el precio de la inmediatez}
 
 Quien deja una orden limitada de compra a 49.98 está ofreciendo a todo el mundo una opción
 gratuita: la de venderle a 49.98. Si llega una noticia que hace bajar el valor de la acción a

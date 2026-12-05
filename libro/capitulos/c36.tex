@@ -1,17 +1,19 @@
-\chapter{La ecuación del calor}
+\chapter{La ecuación del calor: cómo se reparte una perturbación}
 \label{cap:calor}
+\entradilla{Una gota de tinta en un vaso de agua y el precio de una opción obedecen a la misma ecuación.}
 \idcap{c36}
 
-Joseph Fourier escribió en 1822 la ecuación que describe cómo se reparte el calor en una barra de
-metal. Es la misma ecuación que describe cómo se difunde una gota de tinta, y la misma que, con un
-cambio de variables, da el precio de una opción. Este capítulo la presenta y la resuelve
-numéricamente.
+En 1822, Joseph Fourier escribió la ecuación que dice cómo se reparte el calor en una barra de
+metal. Es la misma que describe cómo se difunde una gota de tinta y, con un cambio de variables, la
+que da el precio de una opción. Este capítulo la presenta y la resuelve con el ordenador.
 
-\section{La ecuación}
+
+\section{La ecuación: el calor va de lo caliente a lo frío}
 
 \begin{definicion}[ecuación del calor]
 La \textbf{ecuación del calor} (o de difusión) en una dimensión es
 \[ \frac{\partial u}{\partial t} = D\,\frac{\partial^2 u}{\partial x^2}, \]
+\lee{«La temperatura cambia con el tiempo según lo curvada que esté en el espacio»}
 donde $u(x,t)$ es la temperatura (o la concentración) en la posición $x$ y el instante $t$, y $D$
 es el coeficiente de difusión.
 \end{definicion}
@@ -23,17 +25,18 @@ derivada $\partial^2u/\partial x^2$ mide exactamente eso: es positiva donde la c
 es convexa (un valle) y negativa donde es cóncava (un pico). Los picos se aplanan y los valles se
 rellenan.
 
-\section{La solución fundamental}
+\section{La solución fundamental: una campana que se ensancha}
 
 Si en el instante $0$ todo el calor está concentrado en un punto, la solución es una campana de
 Gauss que se ensancha:
 \[ u(x,t) = \frac{1}{\sqrt{4\pi Dt}}\exp\!\Big(-\frac{x^2}{4Dt}\Big), \]
+\lee{«Todo el calor empieza en un punto y se reparte como una campana cada vez más ancha»}
 es decir, la densidad de una normal con media $0$ y varianza $2Dt$. Es la misma ley de Einstein
 del capítulo~\ref{cap:difusion}. No es casualidad: \textbf{la densidad de probabilidad de una
 partícula browniana satisface la ecuación del calor}. La ecuación describe a la vez el calor que
 se reparte y la probabilidad que se dispersa (figura~\ref{fig:c36-calor}).
 
-\figura[0.78]{c36-calor}{Solución de la ecuación del calor partiendo de una concentración inicial
+\figura[0.66]{c36-calor}{Solución de la ecuación del calor partiendo de una concentración inicial
 estrecha: perfiles en distintos instantes calculados por diferencias finitas (líneas) y la
 solución gaussiana exacta (puntos). El área bajo cada curva se conserva.}
 
@@ -42,6 +45,7 @@ solución gaussiana exacta (puntos). El área bajo cada curva se conserva.}
 Para resolver la ecuación con un ordenador sustituimos las derivadas por diferencias en una malla
 de puntos separados $\Delta x$ en el espacio y $\Delta t$ en el tiempo:
 \[ \frac{u_i^{n+1}-u_i^n}{\Delta t} = D\,\frac{u_{i+1}^n - 2u_i^n + u_{i-1}^n}{(\Delta x)^2}, \]
+\lee{«Cada punto se acerca a la media de sus dos vecinos»}
 donde $u_i^n$ es la aproximación de $u$ en el punto $i$ y el paso de tiempo $n$. Despejando
 $u_i^{n+1}$ obtenemos una regla para avanzar en el tiempo. La segunda derivada se aproxima con la
 diferencia de las diferencias: compara cada punto con la media de sus dos vecinos.

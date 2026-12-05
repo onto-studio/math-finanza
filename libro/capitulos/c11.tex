@@ -1,12 +1,14 @@
-\chapter{Derivados II: opciones y paridad put-call}
+\chapter{Derivados II: opciones, el derecho a no hacer nada}
 \label{cap:opciones}
+\entradilla{Una opción vale precisamente porque no obliga: si al final no te conviene, la dejas caducar.}
 \idcap{c11}
 
-Un contrato a plazo obliga a comprar. Una opción da el \emph{derecho}, pero no la obligación.
-Esa pequeña diferencia rompe la simetría de los resultados y convierte la volatilidad, que hasta
-ahora era solo riesgo, en algo con precio.
+Un contrato a plazo obliga a comprar. Una opción da el \emph{derecho}, pero no la obligación. Esa
+diferencia pequeña rompe la simetría de los resultados y convierte la volatilidad, que hasta ahora
+era solo riesgo, en algo que tiene precio.
 
-\section{Opciones de compra y de venta}
+
+\section{Calls y puts: derecho a comprar, derecho a vender}
 
 \begin{definicion}[opción]
 Una \textbf{opción de compra} (\emph{call}) da a su titular el derecho a comprar el subyacente a
@@ -20,6 +22,7 @@ Al vencimiento, el titular de una call ejercerá solo si $S_T > K$: compra a $K$
 $S_T$. El titular de una put ejercerá solo si $S_T < K$. Por tanto, los valores al vencimiento
 (\emph{payoffs}) son
 \[ \text{call: } \max(S_T - K,\, 0), \qquad \text{put: } \max(K - S_T,\, 0). \]
+\lee{«Una opción paga la diferencia si te conviene, y nada si no»}
 
 \begin{python}
 import numpy as np
@@ -40,7 +43,7 @@ comprar una call y una put.
 una prima de 8. La pérdida máxima está limitada a la prima; la ganancia de la call no tiene límite.
 Comparado con la figura~\ref{fig:c10-forward}, el «codo» en $K$ es lo que hace especial a una opción.}
 
-\section{Vocabulario}
+\section{Vocabulario: las palabras del oficio}
 
 Una call está \textbf{dentro del dinero} si $S > K$ (ejercerla hoy daría beneficio),
 \textbf{en el dinero} si $S\approx K$ y \textbf{fuera del dinero} si $S<K$; con la put es al
@@ -61,7 +64,7 @@ central del precio de las opciones, que calcularemos con Black-Scholes en el
 capítulo~\ref{cap:bs} y con Monte Carlo en el capítulo~\ref{cap:montecarlo}. Matemáticamente es
 una consecuencia de que $\max(x,0)$ es una función convexa.
 
-\section{La paridad put-call}
+\section{La paridad put-call: una relación que no admite opiniones}
 
 Aunque todavía no sabemos calcular el precio de una opción, el argumento de no arbitraje del
 capítulo anterior ya nos da una relación exacta entre el precio de una call y el de una put.
@@ -76,6 +79,7 @@ En $T$, si $S_T > K$, la cartera A vale $(S_T-K)+K = S_T$ y la B vale $0 + S_T =
 $S_T\le K$, A vale $0 + K = K$ y B vale $(K-S_T)+S_T = K$. Valen exactamente lo mismo en todos
 los escenarios, luego deben costar lo mismo hoy:
 \[ \boxed{\,C - P = S_0 - K e^{-rT}\,} \]
+\lee{«Una call menos una put vale lo mismo que el activo menos el valor presente del precio de ejercicio»}
 para un subyacente sin dividendos. Esta es la \textbf{paridad put-call}.
 
 \begin{python}

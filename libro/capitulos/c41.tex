@@ -1,11 +1,12 @@
-\chapter{Dónde se rompe la analogía}
+\chapter{Dónde se rompe la analogía: los mercados no son gases}
 \label{cap:analogia}
+\entradilla{La física da las herramientas. Pero los mercados, a diferencia de las partículas, cambian cuando alguien las usa.}
 \idcap{c41}
 
 La física nos ha dado el paseo aleatorio, la difusión, la ecuación del calor, Monte Carlo, la
-entropía y las matrices aleatorias. Pero un precio no es una partícula de polen. Este capítulo
-reúne los puntos en los que la analogía falla, y por qué esos fallos son exactamente donde se pierde
-(o se gana) el dinero.
+entropía y las matrices aleatorias. Pero un precio no es un grano de polen. Este capítulo reúne los
+puntos donde la analogía falla, que son justo donde se pierde, o se gana, el dinero.
+
 
 \section{1. Las colas son gruesas}
 
@@ -26,6 +27,7 @@ propuso modelarlo haciendo que la varianza de hoy dependa de los movimientos de 
 En el \textbf{modelo GARCH(1,1)}, la rentabilidad es $r_t=\sigma_t Z_t$, con $Z_t$ normal estándar,
 y la varianza evoluciona según
 \[ \sigma_t^2 = \omega + \alpha\,r_{t-1}^2 + \beta\,\sigma_{t-1}^2. \]
+\lee{«La varianza de hoy depende del susto de ayer y de la varianza de ayer»}
 Con $\alpha+\beta<1$ la varianza vuelve a largo plazo hacia $\omega/(1-\alpha-\beta)$.
 \end{definicion}
 

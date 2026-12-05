@@ -1,8 +1,7 @@
 \capejercicios{III}
 
-Estos ejercicios se resuelven mejor ejecutando el código: predice primero la respuesta y
-compruébala después. SciPy, que usamos para las distribuciones, se describe en
-\cite{virtanen2020}.
+Predice cada respuesta y compruébala después ejecutando el código. SciPy, que usamos para las
+distribuciones, se describe en \cite{virtanen2020}.
 
 \ejercicio{Desbordamiento}
 ¿Qué imprime este código? ¿Por qué no aparece ningún error?
@@ -15,8 +14,7 @@ print(a)
 \ejercicio{Comparar decimales}
 ¿Qué devuelve \py{0.1 + 0.2 == 0.3}? ¿Cómo debe compararse? (Capítulo~\ref{cap:errnumpy}.)
 
-\ejercicio{Huecos} Con la serie
-\py{x = pd.Series([1.0, np.nan, 3.0])}, ¿qué valen \py{x.mean()}, \py{np.mean(x.values)},
+\ejercicio{Huecos} Sea \py{x = pd.Series([1.0, np.nan, 3.0])}. ¿Qué valen \py{x.mean()}, \py{np.mean(x.values)},
 \py{x.sum()} y \py{x.count()}? ¿Qué riesgo tiene que pandas ignore los huecos por defecto?
 (Capítulo~\ref{cap:errpandas}.)
 
@@ -45,9 +43,8 @@ dentro de arrays.
 \solucion{2} \py{False}: $0.1+0.2$ vale \py{0.30000000000000004} en coma flotante. Usa
 \py{np.isclose(0.1 + 0.2, 0.3)} o compara la diferencia con una tolerancia.
 
-\solucion{3} \py{x.mean()} da $2.0$ (ignora el hueco); \py{np.mean(x.values)} da \py{nan};
-\py{x.sum()} da $4.0$; \py{x.count()} da $2$. El riesgo es que un análisis lleno de huecos produzca
-números de aspecto normal: comprueba \py{x.isna().sum()} antes de resumir.
+\solucion{3} $2.0$ (ignora el hueco), \py{nan}, $4.0$ y $2$. El riesgo: un análisis lleno de
+huecos da números de aspecto normal. Comprueba \py{x.isna().sum()} antes de resumir.
 
 \solucion{4} Cinco filas: cada \py{"A"} de la izquierda se empareja con las dos de la derecha
 ($2\times2=4$) más la pareja de \py{"B"}. Se detecta con \py{validate="one\_to\_one"} en
@@ -57,5 +54,5 @@ números de aspecto normal: comprueba \py{x.isna().sum()} antes de resumir.
 estrategia gana $|r_t|$ cada día. Sobre un paseo aleatorio daría un Sharpe enorme, de decenas. La
 corrección es \py{senal.shift(1)}.
 
-\solucion{6} Las mil llamadas devuelven exactamente el mismo resultado, y la variabilidad aparente
-es cero. La semilla se fija una vez, fuera, y se pasa el generador como argumento.
+\solucion{6} Las mil llamadas dan el mismo resultado: variabilidad cero. La semilla se fija una
+vez, fuera, y el generador se pasa como argumento.

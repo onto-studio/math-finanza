@@ -1,13 +1,14 @@
-\chapter{Derivados I: contratos a plazo y futuros}
+\chapter{Derivados I: fijar hoy el precio de mañana}
 \label{cap:futuros}
+\entradilla{Un contrato a plazo parece una apuesta sobre el futuro. En realidad, su precio no depende de ninguna predicción.}
 \idcap{c10}
 
-Un \emph{derivado} es un contrato cuyo valor depende del precio de otro activo, llamado
-\emph{subyacente}. Los más sencillos son los contratos a plazo y los futuros, que permiten fijar
-hoy el precio de una compraventa futura. Con ellos aparece el argumento más poderoso de las
-finanzas cuantitativas: la ausencia de arbitraje.
+Un \emph{derivado} es un contrato cuyo valor depende del precio de otro activo, el
+\emph{subyacente}. Los más sencillos fijan hoy el precio de una compraventa futura. Con ellos
+aparece el argumento más poderoso de las finanzas cuantitativas: la ausencia de arbitraje.
 
-\section{Contratos a plazo}
+
+\section{Contratos a plazo: acordar hoy, pagar mañana}
 
 \begin{definicion}[contrato a plazo]
 Un \textbf{contrato a plazo} (\emph{forward}) es un acuerdo para comprar o vender un activo en
@@ -18,6 +19,7 @@ contrato no cuesta nada.
 
 Al vencimiento, la posición larga paga $F$ y recibe un activo que vale $S_T$, de modo que gana
 \[ \text{resultado del largo} = S_T - F, \qquad \text{resultado del corto} = F - S_T. \]
+\lee{«Lo que gana el comprador lo pierde el vendedor, y al revés»}
 Ambos resultados suman cero: lo que gana uno lo pierde el otro. La
 figura~\ref{fig:c10-forward} muestra estas dos rectas.
 
@@ -49,6 +51,7 @@ Hay dos formas de tener el activo en la fecha $T$:
 Ambas acaban igual (tienes el activo en $T$ y debes una cantidad fija), así que deben costar lo
 mismo:
 \[ F = S_0\,e^{rT}. \]
+\lee{«Precio a plazo: el precio de hoy más los intereses de esperar»}
 Si $F$ fuera mayor, cualquiera podría pedir prestado, comprar el activo y venderlo a plazo,
 embolsándose $F - S_0e^{rT}$ sin riesgo. Si fuera menor, haría lo contrario. Si el activo paga
 dividendos a una tasa continua $q$ (o tiene un coste de almacenamiento negativo como ese), la
@@ -97,7 +100,7 @@ cuenta de margen ese mismo día. Si el saldo baja de cierto nivel, recibirás un
 margen}: aportar más dinero o ver cerrada tu posición.
 \end{ejemplo}
 
-\section{Apalancamiento}
+\section{Apalancamiento: poco dinero, mucha exposición}
 
 En el ejemplo, con 4000 euros controlas una exposición de 40\,000: un apalancamiento de 10 a 1.
 Una caída del índice del $10\,\%$ te hace perder el $100\,\%$ del margen. El apalancamiento no

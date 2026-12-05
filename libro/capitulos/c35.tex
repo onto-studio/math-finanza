@@ -1,18 +1,21 @@
-\chapter{Movimiento browniano geométrico y el lema de Itô}
+\chapter{Movimiento browniano geométrico: el modelo estándar de un precio}
 \label{cap:mbg}
+\entradilla{Si los precios suben y bajan en porcentaje, su logaritmo pasea al azar. De ahí sale casi todo lo demás.}
 \idcap{c35}
 
 El movimiento browniano de Bachelier tiene un defecto como modelo de precios: puede volverse
-negativo. El modelo estándar desde los años setenta aplica el movimiento browniano no al precio
-sino a su logaritmo. Para trabajar con él hace falta una regla nueva del cálculo, el lema de Itô,
-que explica de una vez por qué aparece $\sigma^2/2$ por todas partes.
+negativo. Desde los años setenta, el modelo estándar se lo aplica al logaritmo del precio, no al
+precio. Para trabajar con él hace falta una regla nueva de cálculo, el lema de Itô, que explica de
+una vez por qué $\sigma^2/2$ aparece por todas partes.
 
-\section{El modelo}
+
+\section{El modelo: rentabilidades que pasean}
 
 \begin{definicion}[movimiento browniano geométrico]
 Un precio sigue un \textbf{movimiento browniano geométrico} (MBG) si sus cambios relativos en un
 intervalo pequeño $dt$ son
 \[ \frac{dS}{S} = \mu\,dt + \sigma\,dW, \]
+\lee{«Cambio relativo del precio: una tendencia más un empujón al azar»}
 donde $\mu$ es la tendencia (rentabilidad esperada por unidad de tiempo), $\sigma$ la volatilidad
 y $dW$ el incremento de un movimiento browniano, normal con media 0 y varianza $dt$.
 \end{definicion}
@@ -31,18 +34,21 @@ En el cálculo ordinario $(dS)^2$ es despreciable frente a $dS$. Aquí no, porqu
 $(dS)^2 = S^2(\mu\,dt + \sigma\,dW)^2 \approx S^2\sigma^2(dW)^2$, y vimos en el
 capítulo~\ref{cap:paseo} que $(dW)^2 = dt$: es del mismo orden que $dt$, no más pequeño. Así que
 \[ d(\log S) = \Big(\mu - \tfrac12\sigma^2\Big)dt + \sigma\,dW. \]
+\lee{«El logaritmo del precio crece a $\mu - \sigma^2/2$, no a $\mu$»}
 Esto es, en esencia, el \textbf{lema de Itô} \cite{ito1944}: al aplicar una función a un proceso
 browniano, el término de segundo orden de Taylor sobrevive y añade una corrección
 $\tfrac12 f''\sigma^2\,dt$.
 
 Integrando, la solución exacta del MBG es
 \[ S_t = S_0\exp\!\Big(\big(\mu-\tfrac12\sigma^2\big)t + \sigma W_t\Big). \]
+\lee{«El precio es la exponencial de un paseo aleatorio con tendencia»}
 El logaritmo del precio es normal: el precio es lognormal (capítulo~\ref{cap:distribuciones}).
 
 \section{Media y mediana: el lastre de volatilidad, otra vez}
 
 De la solución se deducen dos números que conviene no confundir:
 \[ \E[S_t] = S_0\,e^{\mu t}, \qquad \text{mediana}(S_t) = S_0\,e^{(\mu-\sigma^2/2)t}. \]
+\lee{«La media crece a $\mu$; la trayectoria típica, a $\mu-\sigma^2/2$»}
 La media crece al ritmo $\mu$; la trayectoria típica, al ritmo $\mu-\sigma^2/2$. Es el lastre de
 volatilidad del capítulo~\ref{cap:rentabilidades}, ahora deducido con exactitud. Si
 $\sigma^2/2>\mu$, la media crece mientras que casi todas las trayectorias tienden a cero.
@@ -67,7 +73,7 @@ Con una rentabilidad esperada del $5\,\%$ y una volatilidad del $40\,\%$, la med
 165, pero el resultado típico es 74 y seis de cada diez trayectorias acaban perdiendo dinero.
 La figura~\ref{fig:c35-mbg} lo muestra.
 
-\figura[0.78]{c35-mbg}{Trayectorias de un movimiento browniano geométrico con $\mu=5\,\%$ y
+\figura[0.66]{c35-mbg}{Trayectorias de un movimiento browniano geométrico con $\mu=5\,\%$ y
 $\sigma=40\,\%$, junto con la media teórica $S_0e^{\mu t}$ (creciente) y la mediana
 $S_0e^{(\mu-\sigma^2/2)t}$ (decreciente). La mayoría de trayectorias sigue a la mediana.}
 

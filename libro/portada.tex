@@ -3,17 +3,17 @@
   \fill[tinta] (current page.south west) rectangle (current page.north east);
   % cuatro franjas: los cuatro pilares
   \foreach \c [count=\i] in {pFin,pMat,pPro,pFis}{
-    \fill[\c] ([xshift=(\i-1)*42.5mm]current page.south west) rectangle
-              ([xshift=\i*42.5mm,yshift=9mm]current page.south west);}
+    \fill[\c] ([xshift=(\i-1)*0.25*\paperwidth]current page.south west) rectangle
+              ([xshift=\i*0.25*\paperwidth,yshift=9mm]current page.south west);}
   % un paseo aleatorio decorativo (semilla fija)
   \pgfmathsetseed{7}
   \draw[white,opacity=.18,line width=.6pt]
     (current page.west) ++(0,-10mm)
-    \foreach \k in {1,...,170}{ -- ++(1mm,{rand*3.2mm}) };
+    \foreach \k in {1,...,186}{ -- ++(1mm,{rand*3.2mm}) };
   \node[anchor=north west,text width=135mm,align=left] at ([xshift=17mm,yshift=-26mm]current page.north west) {%
-    {\color{white!70}\sffamily\bfseries\small FINANZAS · MATEMÁTICAS · PROGRAMACIÓN · FÍSICA}\\[12mm]
-    {\color{white}\sffamily\bfseries\fontsize{34}{38}\selectfont Todo lo que necesitas\\ para entender\\ los mercados}\\[10mm]
-    {\color{white!85}\large Los cuatro pilares de las finanzas cuantitativas ---finanzas, matemáticas,
+    {\color{white!70}\espaciada\fontsize{8.5}{10}\selectfont FINANZAS · MATEMÁTICAS · PROGRAMACIÓN · FÍSICA}\\[12mm]
+    {\color{white}\portadafont\bfseries\fontsize{36}{41}\selectfont Todo\hspace{0.26em}lo\hspace{0.26em}que\hspace{0.26em}necesitas\\ para\hspace{0.26em}entender\\ los\hspace{0.26em}mercados\par}\vspace{10mm}
+    {\color{white!85}\large\itshape Los cuatro pilares de las finanzas cuantitativas ---finanzas, matemáticas,
      programación y física--- explicados desde cero.}\\[8mm]
     {\color{white!70}\normalsize Con definiciones precisas, ejemplos que puedes comprobar
      y código en Python listo para ejecutar.}};

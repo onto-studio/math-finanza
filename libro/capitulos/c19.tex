@@ -1,16 +1,19 @@
-\chapter{Regresión lineal y mínimos cuadrados}
+\chapter{Regresión: la recta que resume una nube de puntos}
 \label{cap:regresion}
+\entradilla{Una regresión no dice qué causa qué. Dice cuánto se mueve una cosa, en promedio, cuando se mueve la otra.}
 \idcap{c19}
 
 ¿Cuánto se mueve una acción cuando se mueve el mercado? ¿Gana una estrategia algo más de lo que
-explicaría su exposición al mercado? Ambas preguntas se responden con la herramienta estadística
-más usada del mundo: la regresión lineal.
+explica su exposición al mercado? Las dos preguntas se contestan con la herramienta estadística más
+usada del mundo: la regresión lineal.
 
-\section{El modelo}
+
+\section{El modelo: una recta más ruido}
 
 \begin{definicion}[regresión lineal simple]
 Una \textbf{regresión lineal} supone que una variable $y$ se relaciona con otra $x$ según
 \[ y_i = \alpha + \beta\,x_i + \varepsilon_i, \]
+\lee{«$y$ es una recta en $x$ más un ruido que la recta no explica»}
 donde $\alpha$ es la \emph{ordenada en el origen}, $\beta$ la \emph{pendiente} y $\varepsilon_i$ un
 error aleatorio de media cero, no correlacionado con $x$.
 \end{definicion}
@@ -20,13 +23,15 @@ En finanzas, si $y$ es la rentabilidad de una acción y $x$ la del mercado, $\be
 el \textbf{alfa}: la rentabilidad que no se explica por la exposición al mercado. Un $\beta=1.3$
 significa que la acción tiende a subir un $1.3\,\%$ cuando el mercado sube un $1\,\%$.
 
-\section{Mínimos cuadrados}
+\section{Mínimos cuadrados: elegir la recta}
 
 Para estimar $\alpha$ y $\beta$ se elige la recta que hace mínima la suma de los cuadrados de los
 residuos (las distancias verticales entre los puntos y la recta):
 \[ \min_{\alpha,\beta}\;\sum_i (y_i - \alpha - \beta x_i)^2. \]
+\lee{«Elige la recta que deja la menor suma de errores al cuadrado»}
 Derivando e igualando a cero (lo haremos en el capítulo~\ref{cap:optimizacion}) se obtiene
 \[ \hat\beta = \frac{\widehat{\Cov}(x,y)}{\widehat{\Var}(x)}, \qquad \hat\alpha = \bar y - \hat\beta\,\bar x. \]
+\lee{«La pendiente es cuánto varían juntos $x$ e $y$, por unidad de variación de $x$»}
 La pendiente es la covarianza dividida por la varianza de $x$. Equivalentemente,
 $\hat\beta = \hat\rho\,\hat\sigma_y/\hat\sigma_x$: la beta combina la correlación con el cociente
 de volatilidades.
@@ -47,7 +52,7 @@ print(f"alfa estimada: {alfa * 252:+.2%} anual  (verdadera 0)")
 print("np.polyfit:   ", np.round(np.polyfit(mercado, accion, 1), 5))
 \end{python}
 
-\figura[0.78]{c19-regresion}{Rentabilidades diarias de una acción frente a las del mercado
+\figura[0.66]{c19-regresion}{Rentabilidades diarias de una acción frente a las del mercado
 (simuladas, $\beta=1.3$) y la recta de mínimos cuadrados. La dispersión alrededor de la recta es
 el riesgo específico de la acción.}
 
@@ -83,7 +88,7 @@ La beta se estima con un error de unas centésimas; el alfa tiene un estadístic
 no podemos distinguirlo de cero. De nuevo la asimetría del capítulo~\ref{cap:estimacion}: las
 sensibilidades (betas, volatilidades) se miden bien; las rentabilidades medias (alfas), mal.
 
-\section{Precauciones}
+\section{Precauciones: lo que la recta no dice}
 
 \begin{itemize}
 \item \textbf{Correlación no es causalidad.} Una regresión mide asociación. Que $y$ «dependa» de

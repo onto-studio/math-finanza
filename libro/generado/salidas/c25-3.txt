@@ -1,1 +1,1 @@
-mismo resultado: True; vectorizado 30 veces más rápido
+mismo resultado: True; vectorizado 21 veces más rápido

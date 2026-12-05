@@ -1,12 +1,14 @@
-\chapter{Distribuciones: normal, lognormal y colas gruesas}
+\chapter{Distribuciones: la forma del azar}
 \label{cap:distribuciones}
+\entradilla{La campana de Gauss es la referencia de todo el mundo, y precisamente por eso conviene saber dónde falla.}
 \idcap{c15}
 
-Las rentabilidades pueden tomar cualquier valor real, no solo valores aislados como un dado.
-Para describirlas necesitamos distribuciones continuas. Tres bastan para casi todo: la normal, la
-lognormal y alguna con colas más gruesas que la normal.
+Una rentabilidad puede tomar cualquier valor, no solo los seis de un dado. Para describirla hacen
+falta distribuciones continuas. Con tres basta para casi todo: la normal, la lognormal y alguna con
+colas más gruesas que la normal.
 
-\section{Densidades}
+
+\section{Densidades: la probabilidad como área}
 
 \begin{definicion}[densidad de probabilidad]
 Una variable continua se describe con una \textbf{función de densidad} $f(x)\ge0$: la probabilidad
@@ -19,12 +21,13 @@ El símbolo $\int$ es la integral, la versión continua del sumatorio (capítulo
 de momento basta con leerlo como «área bajo la curva». La densidad no es una probabilidad: puede
 ser mayor que $1$. Lo que es una probabilidad es el área.
 
-\section{La distribución normal}
+\section{La normal: la campana de referencia}
 
 \begin{definicion}[distribución normal]
 Una variable $X$ sigue una \textbf{distribución normal} con media $\mu$ y desviación típica
 $\sigma$, y se escribe $X\sim N(\mu,\sigma^2)$, si su densidad es
 \[ f(x) = \frac{1}{\sigma\sqrt{2\pi}}\exp\!\Big(-\frac{(x-\mu)^2}{2\sigma^2}\Big). \]
+\lee{«La campana de Gauss: centrada en $\mu$ y con una anchura de $\sigma$»}
 Si $\mu=0$ y $\sigma=1$ se llama \textbf{normal estándar}, y se denota $Z$.
 \end{definicion}
 
@@ -48,7 +51,7 @@ Según la normal, un movimiento de más de $5\sigma$ debería ocurrir una vez ca
 días: unos siete mil años de sesiones bursátiles. En los mercados reales ocurren varias veces por
 década.
 
-\section{Colas gruesas}
+\section{Colas gruesas: lo extremo es más frecuente de lo que parece}
 
 Mandelbrot observó ya en 1963 que los cambios de precio tienen muchos más valores extremos de los
 que predice la normal \cite{mandelbrot1963}; es uno de los «hechos estilizados» más robustos de
@@ -86,7 +89,7 @@ Un modelo de riesgo basado en la normal no está ligeramente equivocado en los e
 equivocado por factores de cientos o miles, precisamente en los escenarios que más importan.
 \end{aviso}
 
-\section{La distribución lognormal}
+\section{La lognormal: precios que no pueden ser negativos}
 
 Un precio no puede ser negativo, así que no puede seguir una normal. Pero su logaritmo sí.
 
@@ -101,7 +104,7 @@ su media es mayor que su mediana. La diferencia, el factor $e^{s^2/2}$, es el mi
 volatilidad del capítulo~\ref{cap:rentabilidades} visto desde otro ángulo: la media la arrastran
 unos pocos resultados muy buenos, mientras que el resultado típico es la mediana.
 
-\figura[0.7]{c15-lognormal}{Densidad lognormal de un precio inicial 100 al cabo de un año con
+\figura[0.60]{c15-lognormal}{Densidad lognormal de un precio inicial 100 al cabo de un año con
 volatilidad del $40\,\%$ y $m=\log 100$: la mediana es 100, pero la media es $100\,e^{0.08}\approx108.3$.}
 
 \begin{clave}

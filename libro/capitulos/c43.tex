@@ -1,12 +1,14 @@
 \chapter{Medir el riesgo: VaR y Expected Shortfall}
 \label{cap:var}
+\entradilla{El riesgo no es cuánto se mueve una cartera un día normal, sino cuánto pierde un día malo.}
 \idcap{c43}
 
-La volatilidad mide la dispersión típica, pero a un gestor de riesgos le importan sobre todo los
-días malos: ¿cuánto puedo perder en un mal día?, ¿y en uno muy malo? Dos medidas responden a esas
-preguntas, y la diferencia entre ellas es importante.
+La volatilidad mide la dispersión típica. A quien gestiona riesgos le importan los días malos:
+¿cuánto puedo perder en un mal día? ¿Y en uno muy malo? Dos medidas contestan, y la diferencia entre
+ellas importa.
 
-\section{Valor en riesgo}
+
+\section{Valor en riesgo: dónde empieza la cola}
 
 \begin{definicion}[valor en riesgo]
 El \textbf{valor en riesgo} (VaR) al nivel $\alpha$ (por ejemplo, $99\,\%$) y horizonte de un día es
@@ -19,7 +21,7 @@ Un VaR diario al $99\,\%$ de un millón de euros significa: «en un día de cada
 de un millón». Es una frase clara, y por eso el VaR se convirtió en el estándar regulatorio
 \cite{jorion2006}. Pero no dice \emph{cuánto} más se pierde ese día de cada cien.
 
-\section{Expected Shortfall}
+\section{Expected Shortfall: cuánto pesa la cola}
 
 \begin{definicion}[Expected Shortfall]
 El \textbf{Expected Shortfall} (ES, o VaR condicional) al nivel $\alpha$ es la pérdida media en los
@@ -31,7 +33,7 @@ El VaR dice dónde empieza la cola; el ES, cuánto pesa la cola (figura~\ref{fig
 carteras pueden tener el mismo VaR y colas muy distintas: una que pierde poco más allá del VaR y
 otra que, en esos días, pierde diez veces más. El VaR no las distingue; el ES sí.
 
-\figura[0.78]{c43-var}{Histograma de rentabilidades diarias simuladas con colas gruesas. El VaR al
+\figura[0.66]{c43-var}{Histograma de rentabilidades diarias simuladas con colas gruesas. El VaR al
 $99\,\%$ es el umbral que deja a su izquierda el $1\,\%$ de los días; el ES es la media de esos
 días, más a la izquierda.}
 
@@ -98,7 +100,7 @@ print("VaR95 de un bono:   ", var_discreto(np.array([0, 100]),
 print("VaR95 de la cartera:", var_discreto(perdidas, probs, 0.95))
 \end{python}
 
-\section{Comprobar un modelo de riesgo}
+\section{Comprobar un modelo: contar las excepciones}
 
 Un VaR al $99\,\%$ debe superarse aproximadamente un $1\,\%$ de los días. Contar las
 \textbf{excepciones} en datos posteriores a la estimación es la forma básica de validarlo: con 250

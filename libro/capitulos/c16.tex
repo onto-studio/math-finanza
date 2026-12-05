@@ -1,12 +1,14 @@
-\chapter{La ley de los grandes números y el teorema central del límite}
+\chapter{Grandes números: por qué el promedio se vuelve predecible}
 \label{cap:tcl}
+\entradilla{Una tirada de dado es imprevisible. La media de mil tiradas, casi no.}
 \idcap{c16}
 
-Dos teoremas justifican casi toda la estadística: el primero dice que las medias de muchos datos
-se acercan a la esperanza; el segundo, cómo se distribuye el error que cometemos. Ambos tienen
+Dos teoremas sostienen casi toda la estadística. El primero dice que la media de muchos datos se
+acerca a la esperanza. El segundo, cómo se reparte el error que cometemos. Los dos tienen
 condiciones, y en finanzas esas condiciones a veces fallan.
 
-\section{La ley de los grandes números}
+
+\section{La ley de los grandes números: la media se estabiliza}
 
 \begin{definicion}[ley de los grandes números]
 Si $X_1, X_2,\dots$ son variables independientes con la misma distribución y esperanza $\mu$,
@@ -17,7 +19,7 @@ Es lo que justifica interpretar la probabilidad como frecuencia y la esperanza c
 largo plazo. La figura~\ref{fig:c16-lgn} muestra la media acumulada de lanzamientos de un dado:
 oscila mucho al principio y se estabiliza alrededor de $3.5$.
 
-\figura[0.78]{c16-lgn}{Media acumulada de los lanzamientos de un dado en cinco secuencias
+\figura[0.66]{c16-lgn}{Media acumulada de los lanzamientos de un dado en cinco secuencias
 simuladas. Todas convergen a $3.5$, pero tras 100 lanzamientos todavía pueden estar lejos.}
 
 La ley no dice nada sobre la \emph{velocidad}. Para saber cuántos datos necesitamos usamos la
@@ -25,15 +27,17 @@ varianza de la media: si las $X_i$ son independientes con varianza $\sigma^2$, p
 capítulo~\ref{cap:varianza},
 \[ \Var(\bar X_n) = \frac{1}{n^2}\sum_{i=1}^n\Var(X_i) = \frac{\sigma^2}{n},
    \qquad \sigma_{\bar X_n} = \frac{\sigma}{\sqrt n}. \]
+\lee{«Promediar $n$ datos divide la dispersión por $\sqrt n$, no por $n$»}
 El error de una media decrece con la \textbf{raíz cuadrada} del número de datos: para dividir el
 error por 10 necesitas 100 veces más datos.
 
-\section{El teorema central del límite}
+\section{El teorema central del límite: de dónde sale la campana}
 
 \begin{definicion}[teorema central del límite]
 Si $X_1,\dots,X_n$ son independientes, con la misma distribución, media $\mu$ y varianza finita
 $\sigma^2$, la distribución de la media estandarizada
 \[ \frac{\bar X_n - \mu}{\sigma/\sqrt n} \]
+\lee{«A cuántos errores estándar está la media de su valor verdadero»}
 se acerca a la normal estándar cuando $n$ crece, \emph{sea cual sea la distribución de las
 $X_i$}.
 \end{definicion}

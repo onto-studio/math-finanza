@@ -1,11 +1,13 @@
-\chapter{Probabilidad: sucesos, variables aleatorias y esperanza}
+\chapter{Probabilidad: medir lo que todavía no ha pasado}
 \label{cap:probabilidad}
+\entradilla{La probabilidad no dice qué va a ocurrir. Dice cuánto deberías sorprenderte cuando ocurra.}
 \idcap{c13}
 
-No sabemos qué rentabilidad tendrá mañana una acción. Pero sí podemos decir cosas precisas sobre
-lo que \emph{puede} pasar y con qué frecuencia. La probabilidad es el lenguaje para hacerlo.
+Nadie sabe qué rentabilidad tendrá mañana una acción. Pero sí se pueden decir cosas precisas
+sobre lo que \emph{puede} pasar y con qué frecuencia. La probabilidad es el lenguaje para decirlas.
 
-\section{Experimentos, sucesos y probabilidad}
+
+\section{Sucesos: lo que puede pasar}
 
 Un \textbf{experimento aleatorio} es cualquier proceso cuyo resultado no se conoce de antemano:
 lanzar un dado, observar el precio de cierre de mañana. Un \textbf{suceso} es un conjunto de
@@ -28,7 +30,7 @@ probabilidad de que suba cinco días seguidos es $0.52^5 \approx 0.038$, y la de
 uno de los cinco es $1-0.038 = 0.962$.
 \end{ejemplo}
 
-\section{Variables aleatorias}
+\section{Variables aleatorias: números que dependen del azar}
 
 \begin{definicion}[variable aleatoria]
 Una \textbf{variable aleatoria} $X$ es un número que depende del resultado de un experimento
@@ -41,15 +43,16 @@ La rentabilidad de mañana es una variable aleatoria. La suma de dos dados tambi
 distribución, en la figura~\ref{fig:c13-dados}, ya no es plana como la de un dado: el 7 es seis
 veces más probable que el 2, porque hay seis combinaciones que suman 7 y solo una que suma 2.
 
-\figura[0.78]{c13-dados}{Distribución de la suma de dos dados: probabilidades exactas (barras) y
+\figura[0.66]{c13-dados}{Distribución de la suma de dos dados: probabilidades exactas (barras) y
 frecuencias observadas en 10\,000 lanzamientos simulados (puntos).}
 
-\section{Esperanza}
+\section{Esperanza: el promedio antes de tener datos}
 
 \begin{definicion}[esperanza]
 La \textbf{esperanza} o valor esperado de una variable aleatoria discreta es la media de sus
 valores ponderada por sus probabilidades:
 \[ \E[X] = \sum_i x_i\,p_i. \]
+\lee{«Cada resultado posible, multiplicado por su probabilidad, y todo sumado»}
 \end{definicion}
 
 Para un dado, $\E[X] = (1+2+3+4+5+6)/6 = 3.5$. La esperanza no tiene por qué ser un valor
@@ -72,6 +75,7 @@ print("frecuencia de 7:", (suma == 7).mean(), " exacta:", round(6 / 36, 4))
 
 La esperanza es \textbf{lineal}: para cualesquiera variables $X$, $Y$ y números $a$, $b$,
 \[ \E[aX + bY] = a\,\E[X] + b\,\E[Y], \]
+\lee{«La esperanza de una suma es la suma de las esperanzas, siempre»}
 \emph{tanto si $X$ e $Y$ son independientes como si no}. Por eso la rentabilidad esperada de una
 cartera es la media ponderada de las rentabilidades esperadas de sus activos. Pero en general
 $\E[f(X)] \ne f(\E[X])$: el valor esperado de una función no es la función del valor esperado.

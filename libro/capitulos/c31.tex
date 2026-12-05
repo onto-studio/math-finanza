@@ -1,13 +1,15 @@
 \chapter{Aleatoriedad reproducible: semillas y generadores}
 \label{cap:azar}
+\entradilla{Un resultado que cambia cada vez que lo ejecutas no se puede comprobar.}
 \idcap{c31}
 
-Todo este libro usa números aleatorios: para simular precios, para Monte Carlo, para el bootstrap.
-Un ordenador no produce azar verdadero sino números \emph{pseudoaleatorios}: una secuencia
-determinista que parece aleatoria. Eso, bien usado, es una ventaja enorme: permite que cualquiera
-reproduzca exactamente tus resultados.
+Este libro usa números aleatorios en todas partes: para simular precios, para Monte Carlo, para el
+bootstrap. Un ordenador no produce azar de verdad, sino números \emph{pseudoaleatorios}: una
+secuencia fija que parece aleatoria. Bien usada, es una ventaja enorme: cualquiera puede reproducir
+exactamente tus resultados.
 
-\section{Generadores y semillas}
+
+\section{Semillas: el azar que se repite}
 
 \begin{definicion}[semilla]
 Un \textbf{generador de números pseudoaleatorios} produce una secuencia determinada por un número
@@ -60,7 +62,7 @@ hace \emph{representativo}. Una simulación con una semilla es una muestra de ta
 los resultados posibles. La figura~\ref{fig:c31-semillas} muestra la misma estrategia, sin ninguna
 ventaja, simulada con cinco semillas distintas.
 
-\figura[0.78]{c31-semillas}{Valor de una estrategia con rentabilidad esperada cero y volatilidad
+\figura[0.66]{c31-semillas}{Valor de una estrategia con rentabilidad esperada cero y volatilidad
 del $15\,\%$ durante diez años, con cinco semillas distintas. Según la semilla, la estrategia
 «gana» o «pierde» más de un $50\,\%$. Ninguna de esas historias dice nada sobre la estrategia.}
 

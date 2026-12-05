@@ -1,14 +1,15 @@
 \chapter{Matrices aleatorias: separar señal y ruido}
 \label{cap:matrices}
+\entradilla{Con pocos datos y muchos activos, una matriz de correlaciones está llena de estructura que no existe.}
 \idcap{c40}
 
 En los años cincuenta, Eugene Wigner propuso estudiar los niveles de energía de los núcleos
-atómicos pesados ---demasiado complejos para calcularlos--- como si fueran los valores propios de una
-matriz aleatoria. Cuarenta años después, dos grupos de físicos aplicaron la misma idea a las
-matrices de correlación de las bolsas y encontraron que la mayor parte de lo que contenían era ruido
-\cite{laloux1999,plerou1999}.
+pesados, demasiado complejos para calcularlos, como si fueran los valores propios de una matriz al
+azar. Cuarenta años después, dos grupos de físicos aplicaron la idea a las correlaciones de la
+bolsa. Descubrieron que la mayor parte de lo que contenían era ruido \cite{laloux1999,plerou1999}.
 
-\section{El problema}
+
+\section{El problema: correlaciones de mentira}
 
 Con $N$ activos y $T$ observaciones, la matriz de correlaciones muestral tiene $N(N-1)/2$
 correlaciones distintas, estimadas con $T$ datos cada una. Con 500 acciones y dos años de datos
@@ -19,7 +20,7 @@ cociente $q=N/T$ mide lo mal planteado que está el problema: cuanto más se ace
 correlaciones verdadera sería la identidad, con todos sus valores propios iguales a $1$. Pero la
 estimada no.
 
-\section{La ley de Marčenko-Pastur}
+\section{La ley de Marčenko-Pastur: el espectro del puro ruido}
 
 \begin{definicion}[distribución de Marčenko-Pastur]
 Si $N$ series independientes de varianza 1 se observan durante $T$ periodos, con $N,T\to\infty$ y
@@ -27,6 +28,7 @@ $q=N/T<1$ fijo, los valores propios de su matriz de correlaciones muestral se di
 densidad
 \[ \rho(\lambda) = \frac{\sqrt{(\lambda_+-\lambda)(\lambda-\lambda_-)}}{2\pi q\lambda},
    \qquad \lambda_\pm = (1\pm\sqrt q)^2, \]
+\lee{«Cómo se reparten los valores propios cuando no hay ninguna correlación real»}
 para $\lambda_-\le\lambda\le\lambda_+$, y no hay valores propios fuera de ese intervalo
 \cite{marchenko1967}.
 \end{definicion}
@@ -50,7 +52,7 @@ print(f"teoría: [{l_min:.3f}, {l_max:.3f}]")
 print(f"simulación: [{lam.min():.3f}, {lam.max():.3f}]")
 \end{python}
 
-\figura[0.78]{c40-mp}{Histograma de los valores propios de la matriz de correlaciones de 200 series
+\figura[0.66]{c40-mp}{Histograma de los valores propios de la matriz de correlaciones de 200 series
 independientes observadas 400 veces, y la densidad de Marčenko-Pastur con $q=0.5$. Aunque todos los
 valores propios verdaderos valen 1, los estimados se reparten entre $0.09$ y $2.91$.}
 

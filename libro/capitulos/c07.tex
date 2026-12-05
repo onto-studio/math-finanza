@@ -1,11 +1,12 @@
-\chapter{Cómo se forma el precio: subastas, creadores de mercado e impacto}
+\chapter{Formación del precio: subastas, creadores de mercado e impacto}
 \label{cap:formacion}
+\entradilla{Comprar mueve el precio en tu contra. Cuánto, depende de cuánto compras y de quién está al otro lado.}
 \idcap{c07}
 
-El libro de órdenes nos dice cómo se ejecutan las órdenes, pero no por qué el precio acaba
-donde acaba. En este capítulo vemos los tres mecanismos principales de formación de precios y
-una regularidad empírica sorprendente: el impacto de una orden grande crece con la raíz cuadrada
-de su tamaño.
+El libro de órdenes explica cómo se ejecuta una orden, no por qué el precio acaba donde acaba.
+Este capítulo presenta los tres mecanismos que fijan el precio y una regularidad sorprendente: el
+impacto de una orden grande crece con la raíz cuadrada de su tamaño.
+
 
 \section{Subastas: un precio que maximiza el volumen}
 
@@ -38,7 +39,7 @@ libros de economía, calculado con órdenes reales. (El \py{1e-9} evita que un e
 al comparar números decimales deje fuera una orden; veremos por qué en el
 capítulo~\ref{cap:python}.)
 
-\section{Creadores de mercado}
+\section{Creadores de mercado: cobrar por estar siempre ahí}
 
 En la negociación continua, entre subastas, alguien tiene que estar dispuesto a comprar y vender
 en todo momento. Ese papel lo desempeñan los \textbf{creadores de mercado} (\emph{market
@@ -59,6 +60,7 @@ azar entre el bid y el ask, el precio negociado rebota y los cambios de precio c
 tienden a tener signo contrario. Roll demostró que, bajo supuestos sencillos
 \cite{roll1984},
 \[ s = 2\sqrt{-\Cov(\Delta p_t, \Delta p_{t-1})}, \]
+\lee{«Cuanto más se alternan las subidas y las bajadas, más ancha es la horquilla escondida»}
 donde $\Cov$ es la covarianza (que definiremos en el capítulo~\ref{cap:varianza}) y $s$ la
 horquilla. Comprobémoslo simulando un mercado cuya horquilla conocemos:
 
@@ -86,6 +88,7 @@ Aun así, el precio se mueve en contra de quien la ejecuta. Una de las regularid
 robustas de los mercados es que ese impacto crece aproximadamente con la raíz cuadrada del tamaño
 de la orden \cite{bouchaud2018}:
 \[ \frac{\Delta P}{P} \approx Y\,\sigma\,\sqrt{\frac{Q}{V}}, \]
+\lee{«Comprar cuatro veces más solo mueve el precio el doble»}
 donde $Q$ es la cantidad ejecutada, $V$ el volumen diario negociado, $\sigma$ la volatilidad
 diaria e $Y$ una constante de orden 1.
 
@@ -96,7 +99,7 @@ $0.02\sqrt{0.01} = 0.2\,\%$. Comprar 100\,000 (diez veces más) no cuesta diez v
 $\sqrt{10}\approx3.16$ veces más: un $0.63\,\%$.
 \end{ejemplo}
 
-\figura{c07-impacto}{Impacto relativo de una orden en función de su tamaño como fracción del
+\figura[0.6]{c07-impacto}{Impacto relativo de una orden en función de su tamaño como fracción del
 volumen diario, según la ley de la raíz cuadrada ($Y=1$, $\sigma=2\,\%$). Una ley lineal
 (línea punteada) subestimaría el coste de las órdenes pequeñas y lo sobreestimaría en las grandes.}
 

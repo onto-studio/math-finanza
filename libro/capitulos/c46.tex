@@ -1,13 +1,14 @@
 \chapter{Backtesting I: anatomía de un backtest honesto}
 \label{cap:backtest}
+\entradilla{Un backtest es la herramienta con la que más fácilmente se engaña uno a sí mismo.}
 \idcap{c46}
 
-Un \emph{backtest} simula cómo habría funcionado una estrategia en el pasado. Es imprescindible
----no hay otra forma de evaluar una idea antes de arriesgar dinero---, y es la herramienta con la que
-más fácilmente se engaña uno a sí mismo. Este capítulo construye un backtest paso a paso, con cada
-una de las precauciones del libro en su sitio.
+Un \emph{backtest} simula cómo habría funcionado una estrategia en el pasado. Es imprescindible: no
+hay otra forma de evaluar una idea antes de arriesgar dinero. Este capítulo construye uno paso a
+paso, con cada precaución del libro en su sitio.
 
-\section{Las cinco piezas}
+
+\section{Las cinco piezas: de los datos a la evaluación}
 
 \begin{enumerate}
 \item \textbf{Datos}: precios ajustados, sin supervivientes solamente, a fecha

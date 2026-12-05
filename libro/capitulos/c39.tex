@@ -1,14 +1,15 @@
-\chapter{Información y el criterio de Kelly}
+\chapter{El criterio de Kelly: cuánto apostar cuando tienes ventaja}
 \label{cap:kelly}
+\entradilla{Tener ventaja no basta. Apostando demasiado, una ventaja segura también lleva a la ruina.}
 \idcap{c39}
 
-En 1956 John Kelly, un físico de los Laboratorios Bell, se preguntó cuánto debería apostar un
-jugador que tiene información privilegiada, aunque imperfecta, sobre el resultado de una carrera
-\cite{kelly1956}. Su respuesta, construida sobre la teoría de la información de Shannon
-\cite{shannon1948}, es hoy la base de la gestión del tamaño de las posiciones
-\cite{cover2006,poundstone2005}.
+En 1956, John Kelly, físico de los Laboratorios Bell, se preguntó cuánto debería apostar alguien
+que tiene información buena, pero no perfecta, sobre el resultado de una carrera \cite{kelly1956}.
+Su respuesta, construida sobre la teoría de la información de Shannon \cite{shannon1948}, es hoy la
+base para decidir el tamaño de una posición \cite{cover2006,poundstone2005}.
 
-\section{El problema}
+
+\section{El problema: apostar una y otra vez}
 
 Una moneda sale cara con probabilidad $p>1/2$. Apuestas una fracción $f$ de tu capital: si sale
 cara ganas lo apostado, si sale cruz lo pierdes. ¿Qué $f$ elegir?
@@ -25,9 +26,11 @@ Tras $n$ apuestas con $k$ caras, el capital es $C_n = C_0(1+f)^k(1-f)^{n-k}$. Su
 crecimiento por apuesta es
 \[ \frac1n\log\frac{C_n}{C_0} = \frac kn\log(1+f) + \frac{n-k}{n}\log(1-f)
    \;\longrightarrow\; g(f) = p\log(1+f) + q\log(1-f), \]
+\lee{«El crecimiento medio por apuesta: ganar con probabilidad $p$, perder con probabilidad $q$»}
 con $q=1-p$, por la ley de los grandes números. Derivando e igualando a cero
 (capítulo~\ref{cap:optimizacion}):
 \[ \frac{p}{1+f} - \frac{q}{1-f} = 0 \;\Longrightarrow\; \boxed{f^* = p - q}. \]
+\lee{«Apuesta la diferencia entre la probabilidad de ganar y la de perder»}
 
 \begin{definicion}[criterio de Kelly]
 El \textbf{criterio de Kelly} elige la fracción del capital que maximiza la tasa de crecimiento
@@ -46,7 +49,7 @@ una zona a la derecha en que apostar más \emph{reduce} el crecimiento; y un pun
 a partir del cual el crecimiento es negativo y la ruina es segura a largo plazo, pese a que cada
 apuesta tiene esperanza positiva.
 
-\figura[0.78]{c39-kelly}{Tasa de crecimiento por apuesta en función de la fracción apostada, para
+\figura[0.66]{c39-kelly}{Tasa de crecimiento por apuesta en función de la fracción apostada, para
 $p=0.55$. El máximo está en la fracción de Kelly $f^*=0.10$. Apostar el doble de Kelly da un
 crecimiento aproximadamente nulo, y apostar más, negativo.}
 
@@ -69,6 +72,7 @@ rentabilidades aproximadamente normales, la tasa de crecimiento al invertir una 
 por la aproximación de Taylor del capítulo~\ref{cap:calculo},
 $g(f) \approx r + f(\mu-r) - \tfrac12 f^2\sigma^2$, y su máximo está en
 \[ f^* = \frac{\mu-r}{\sigma^2}, \qquad g(f^*) = r + \frac12\,\mathrm{SR}^2, \]
+\lee{«En los mercados, Kelly apuesta el exceso de rentabilidad dividido por la varianza»}
 donde $\mathrm{SR}=(\mu-r)/\sigma$ es la ratio de Sharpe. La fracción de Kelly puede ser mayor que
 1, lo que indica apalancamiento.
 

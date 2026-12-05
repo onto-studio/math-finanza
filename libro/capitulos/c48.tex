@@ -1,11 +1,12 @@
-\chapter{Decidir cuánto arriesgar}
+\chapter{Tamaño de la posición: decidir cuánto arriesgar}
 \label{cap:tamano}
+\entradilla{Apostar de más es mucho peor que apostar de menos, y casi nadie sabe dónde empieza el «de más».}
 \idcap{c48}
 
-Una buena estrategia con un tamaño de posición equivocado arruina igual que una mala. En el
-capítulo~\ref{cap:kelly} vimos la teoría del criterio de Kelly; aquí la convertimos en reglas
-prácticas para decidir cuánto capital arriesgar, teniendo en cuenta que los parámetros son
-inciertos.
+Una buena estrategia con un tamaño equivocado arruina igual que una mala. En el
+capítulo~\ref{cap:kelly} vimos la teoría de Kelly. Aquí la convertimos en reglas prácticas para
+decidir cuánto arriesgar, sabiendo que los parámetros son inciertos.
+
 
 \section{Kelly con parámetros inciertos}
 
@@ -30,7 +31,7 @@ volatilidad; el doble de Kelly no crece; el triple destruye capital. Como no con
 Sharpe, y lo más probable es que el estimado esté inflado (capítulo~\ref{cap:sobreajuste}), es
 prudente usar una fracción de Kelly calculada con un Sharpe rebajado.
 
-\figura[0.78]{c48-kelly}{Evolución de la riqueza (escala logarítmica) apostando Kelly completo y
+\figura[0.66]{c48-kelly}{Evolución de la riqueza (escala logarítmica) apostando Kelly completo y
 medio Kelly en una inversión con Sharpe 0.4, durante 30 años: mediana (línea) y percentiles 5--95
 (banda) de 2000 simulaciones. Medio Kelly crece algo menos en la mediana, pero su peor escenario es
 mucho mejor.}
@@ -52,11 +53,12 @@ for nombre, f in [("Kelly", f_kelly), ("medio Kelly", f_kelly / 2)]:
     print(f"  máxima caída mediana {np.median(peor):.0%}")
 \end{python}
 
-\section{Objetivo de volatilidad}
+\section{Objetivo de volatilidad: riesgo constante}
 
 Una regla más sencilla, y muy usada, es fijar un \textbf{objetivo de volatilidad}: escalar la
 posición para que la volatilidad prevista de la cartera sea constante,
 \[ \text{posición}_t = \frac{\sigma_{\text{objetivo}}}{\hat\sigma_t}, \]
+\lee{«Más exposición cuando el mercado está tranquilo, menos cuando está agitado»}
 con $\hat\sigma_t$ estimada con EWMA hasta $t$ (capítulo~\ref{cap:volatilidad}). Ya la usamos en el
 backtest del capítulo~\ref{cap:backtest}. Tiene tres ventajas: el riesgo es comparable entre
 activos y a lo largo del tiempo; reduce la exposición automáticamente cuando la volatilidad sube,

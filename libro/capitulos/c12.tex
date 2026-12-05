@@ -1,46 +1,58 @@
-\chapter{Notación: sumatorios, productos, índices y funciones}
+\chapter{Notación: el idioma de las fórmulas}
 \label{cap:notacion}
+\entradilla{Una fórmula se lee como una frase: primero hay que conocer las palabras.}
 \idcap{c12}
 
-Las matemáticas asustan a menudo por la notación, no por las ideas. Este capítulo es un pequeño
-diccionario: cada símbolo que usaremos, qué significa y cómo se escribe en Python. Si un símbolo
-te resulta extraño más adelante, vuelve aquí.
+Las matemáticas casi nunca asustan por las ideas. Asustan por la notación. Este capítulo es un
+diccionario breve: cada símbolo que vas a encontrar, qué significa y cómo se escribe en Python. Si
+más adelante un símbolo te resulta extraño, vuelve aquí.
 
-\section{Variables, índices y subíndices}
+\section{Subíndices: el nombre de cada número}
 
-Una letra como $P$ representa un número que todavía no conocemos o que puede cambiar. Cuando
-tenemos muchos números del mismo tipo ---el precio de cada día, por ejemplo--- los distinguimos
-con un \textbf{subíndice}: $P_1, P_2, \dots, P_T$ son los precios de los días $1$ a $T$, y $P_t$
-es el precio de un día cualquiera $t$. Si hay dos dimensiones, usamos dos subíndices: $r_{i,t}$ es
-la rentabilidad del activo $i$ en el día $t$.
+Una letra como $P$ es un número que todavía no conocemos, o que cambia. Cuando hay muchos números
+del mismo tipo, les ponemos una etiqueta debajo. $P_1, P_2, \dots, P_T$ son los precios de los
+días $1$ a $T$, y $P_t$ es el precio de un día cualquiera $t$.
+
+Si hay dos etiquetas, hay dos subíndices: $r_{i,t}$ es la rentabilidad del activo $i$ el día $t$.
+Por convenio, $t$ cuenta el tiempo, $i$ y $j$ cuentan activos, $N$ es el número de activos y $T$
+el número de observaciones. No es más que un sistema de etiquetas.
 
 \begin{aviso}
-Python numera desde $0$, no desde $1$: el primer elemento de una lista \py{x} es \py{x[0]} y el
-último es \py{x[-1]}. En matemáticas solemos empezar en $1$. Esta diferencia de uno es una fuente
-inagotable de errores; en el texto la señalaremos cuando importe.
+Python cuenta desde $0$, no desde $1$: el primer elemento de \py{x} es \py{x[0]} y el último es
+\py{x[-1]}. En matemáticas se empieza en $1$. Esa diferencia de uno es una fuente inagotable de
+errores, y la señalaremos cada vez que importe.
 \end{aviso}
 
-\section{El sumatorio}
+\section{El sumatorio: sumar sin escribirlo todo}
 
-\begin{definicion}[sumatorio]
-El símbolo $\sum$ (sigma mayúscula) abrevia una suma:
-\[ \sum_{i=1}^{n} x_i = x_1 + x_2 + \dots + x_n. \]
-Se lee «suma de $x_i$ para $i$ desde $1$ hasta $n$». La $i$ es una variable muda: podría
-llamarse $j$ o $k$ sin cambiar nada.
-\end{definicion}
+El símbolo $\sum$ (sigma mayúscula) significa «suma todo esto». Lo de debajo dice dónde empieza el
+contador; lo de arriba, dónde acaba.
+\[ \sum_{i=1}^{n} x_i = x_1 + x_2 + \dots + x_n \]
+\lee{«Suma las $x$, desde la primera hasta la $n$-ésima»}
+Eso es todo. Si $x = (2, 5, 3)$, entonces $\sum_i x_i = 10$. En Python es \py{sum(x)} o
+\py{np.sum(x)}. La $i$ no significa nada por sí misma: podría llamarse $j$ o $k$ y la suma sería
+la misma.
 
-Tres propiedades que usaremos constantemente: las constantes salen fuera,
-$\sum_i c\,x_i = c\sum_i x_i$; las sumas se separan, $\sum_i (x_i+y_i) = \sum_i x_i + \sum_i y_i$;
-y sumar una constante $n$ veces da $\sum_{i=1}^n c = nc$. Con ellas, la \textbf{media} de $n$
-números se escribe
-\[ \bar x = \frac{1}{n}\sum_{i=1}^{n} x_i. \]
+Tres reglas bastan para manejarlo. Las constantes salen fuera: $\sum_i c\,x_i = c\sum_i x_i$. Las
+sumas se separan: $\sum_i (x_i+y_i) = \sum_i x_i + \sum_i y_i$. Y sumar $n$ veces la misma
+constante da $n$ veces la constante: $\sum_{i=1}^n c = nc$. Con esto ya puedes leer la
+\textbf{media}:
+\[ \bar x = \frac{1}{n}\sum_{i=1}^{n} x_i \]
+\lee{«Suma los $n$ datos y divide entre $n$»}
+Cuando veas un sumatorio doble, $\sum_i\sum_j$, recorre todas las parejas posibles: es
+exactamente lo que hace un bucle dentro de otro bucle.
 
-\section{El productorio}
+\section{El productorio: multiplicar en cadena}
 
-Igual que $\sum$ abrevia sumas, $\prod$ (pi mayúscula) abrevia productos:
-$\prod_{t=1}^{T}(1+R_t) = (1+R_1)(1+R_2)\cdots(1+R_T)$. Ya lo hemos usado para encadenar
-rentabilidades simples. Y como el logaritmo convierte productos en sumas,
-\[ \log\prod_{t=1}^{T}(1+R_t) = \sum_{t=1}^{T}\log(1+R_t). \]
+Lo mismo, con productos. El símbolo $\prod$ (pi mayúscula) significa «multiplica todo esto»:
+$\prod_{t=1}^{T}(1+R_t) = (1+R_1)(1+R_2)\cdots(1+R_T)$. Es la forma de encadenar rentabilidades
+simples: lo que vale un euro al cabo de $T$ periodos.
+
+Y como el logaritmo convierte productos en sumas, cualquier productorio se puede escribir como un
+sumatorio:
+\[ \log\prod_{t=1}^{T}(1+R_t) = \sum_{t=1}^{T}\log(1+R_t) \]
+\lee{«El logaritmo de un producto es la suma de los logaritmos»}
+Compruébalo con números:
 
 \begin{python}
 import numpy as np
@@ -52,11 +64,13 @@ print("producto:  ", np.prod(1 + x))
 print("exp(suma de logs):", np.exp(np.log(1 + x).sum()))
 \end{python}
 
-\section{Funciones}
+Las dos últimas líneas dan lo mismo. No es una casualidad: es la regla de arriba.
 
-Una \textbf{función} $f$ asigna a cada valor de entrada $x$ un valor de salida $f(x)$. Escribimos
-$f(x) = x^2$ o, cuando importa dónde vive cada cosa, $f:\R\to\R$ (de números reales a números
-reales). En Python, una función es exactamente eso:
+\section{Funciones: una regla de entrada y salida}
+
+Una \textbf{función} $f$ toma un número $x$ y devuelve otro, $f(x)$. Si $f(x)=x^2$, entonces
+$f(3)=9$. A veces verás $f:\R\to\R$; se lee «$f$ va de los números reales a los números reales» y
+solo dice qué entra y qué sale. En Python, una función es exactamente eso:
 
 \begin{python}
 def f(x):
@@ -65,21 +79,24 @@ def f(x):
 print(f(3), f(-0.5))
 \end{python}
 
-Las funciones que más aparecerán son la exponencial $e^x$ (\py{np.exp}), el logaritmo natural
+Cinco funciones aparecen una y otra vez. La exponencial $e^x$ (\py{np.exp}), el logaritmo natural
 $\log x$ (\py{np.log}), la raíz cuadrada $\sqrt{x}$ (\py{np.sqrt}) y el valor absoluto $|x|$
-(\py{np.abs}). Dos funciones más son típicas de finanzas: $\max(a,b)$, el mayor de dos números,
-que aparece en el valor de las opciones, y la \textbf{función indicadora} $\mathbf{1}\{A\}$, que
-vale $1$ si $A$ es cierto y $0$ si no lo es. En NumPy, \py{(x > 0)} produce un array de valores
-lógicos que se comportan como $1$ y $0$ al sumarlos: \py{(x > 0).mean()} es la fracción de
-elementos positivos.
+(\py{np.abs}). Y una muy de finanzas: $\max(a,b)$, el mayor de dos números, que es la forma del
+pago de una opción.
 
-\section{Letras griegas y otros símbolos}
+Queda una más, discreta y útil: la \textbf{función indicadora} $\mathbf{1}\{A\}$, que vale $1$ si
+$A$ es cierto y $0$ si no. En NumPy, \py{(x > 0)} da un array de verdaderos y falsos que al sumar
+cuentan como $1$ y $0$. Así, \py{(x > 0).mean()} es la fracción de datos positivos.
+
+\section{Letras griegas: el reparto de personajes}
+
+Las letras griegas no esconden nada. Cada una hace casi siempre el mismo papel:
 
 \begin{center}
 \small
 \begin{tabular}{@{}lll@{}}
 \toprule
-Símbolo & Nombre & Uso habitual en este libro \\
+Símbolo & Se lee & Qué significa en este libro \\
 \midrule
 $\mu$ & mu & media o rentabilidad esperada \\
 $\sigma$, $\sigma^2$ & sigma & volatilidad (desviación típica), varianza \\
@@ -92,19 +109,24 @@ $\E[X]$ & esperanza & valor medio de una variable aleatoria \\
 $\approx$ & & aproximadamente igual \\
 $\to$ & & tiende a (en un límite) \\
 $\in$ & & pertenece a: $x\in\R$ \\
-$\hat\theta$ & theta gorro & estimación de $\theta$ a partir de datos \\
+$\hat\theta$ & theta gorro & estimación de $\theta$ hecha con datos \\
 \bottomrule
 \end{tabular}
 \end{center}
 
+\section{El gorro: lo verdadero y lo estimado}
+
 \begin{definicion}[estimador]
-Un acento circunflejo («gorro») indica una \textbf{estimación}: si $\mu$ es la rentabilidad
-esperada verdadera, que no conocemos, $\hat\mu$ es lo que calculamos a partir de los datos. La
-distinción entre $\mu$ y $\hat\mu$ es la base de la estadística (capítulo~\ref{cap:estimacion}).
+Un acento circunflejo («gorro») indica una \textbf{estimación}. Si $\mu$ es la rentabilidad
+esperada verdadera, que nadie conoce, $\hat\mu$ es lo que calculamos con los datos.
 \end{definicion}
 
+La diferencia parece tipográfica y es la más importante del libro. $\mu$ es una propiedad del
+modelo; $\hat\mu$, un número que cambiaría con otros datos. Toda la estadística
+(capítulo~\ref{cap:estimacion}) consiste en saber cuánto se pueden parecer.
+
 \begin{clave}
-$\sum$ suma, $\prod$ multiplica, los subíndices numeran y el gorro distingue lo estimado de lo
-verdadero. En Python: \py{sum}, \py{np.prod}, índices desde cero, y los datos son siempre
-estimaciones.
+$\sum$ suma, $\prod$ multiplica, los subíndices ponen nombre a cada número y el gorro separa lo
+estimado de lo verdadero. En Python: \py{sum}, \py{np.prod}, índices desde cero, y los datos son
+siempre estimaciones.
 \end{clave}

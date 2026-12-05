@@ -1,16 +1,19 @@
 \chapter{Difusión: la raíz del tiempo}
 \label{cap:difusion}
+\entradilla{En el doble de tiempo, el precio no se aleja el doble: se aleja $\sqrt2$ veces más.}
 \idcap{c34}
 
-Una gota de tinta en un vaso de agua se extiende sin que nadie la empuje. Cada molécula de tinta
-sigue un paseo aleatorio, y el conjunto se \emph{difunde}. La ley que gobierna esa difusión es la
-misma regla de la raíz del tiempo que gobierna el riesgo de una inversión.
+Una gota de tinta en un vaso de agua se extiende sin que nadie la empuje. Cada molécula sigue un
+paseo aleatorio, y el conjunto se \emph{difunde}. La ley de esa difusión es la misma regla de la
+raíz del tiempo que gobierna el riesgo de una inversión.
 
-\section{La ley de Einstein}
+
+\section{La ley de Einstein: partículas que se dispersan}
 
 Einstein demostró en 1905 que, para una partícula en movimiento browniano, el desplazamiento
 cuadrático medio crece linealmente con el tiempo \cite{einstein1905}:
 \[ \E\big[(x_t - x_0)^2\big] = 2Dt, \]
+\lee{«La distancia al cuadrado crece en proporción al tiempo»}
 donde $D$ es el \textbf{coeficiente de difusión}, que depende de la temperatura, de la viscosidad
 del líquido y del tamaño de la partícula. La distancia típica recorrida es $\sqrt{2Dt}$: para ir el
 doble de lejos hace falta cuatro veces más tiempo. La predicción permitió a Jean Perrin medir el
@@ -21,6 +24,7 @@ tamaño de los átomos, y le valió el Nobel en 1926.
 Si las rentabilidades logarítmicas son independientes con volatilidad $\sigma$ por unidad de
 tiempo, el logaritmo del precio difunde exactamente igual, con $2D = \sigma^2$:
 \[ \Var\big(\log S_t - \log S_0\big) = \sigma^2 t. \]
+\lee{«La varianza del logaritmo del precio crece en proporción al tiempo»}
 
 \begin{ejemplo}
 Una acción con volatilidad anual del $25\,\%$ tiene una volatilidad diaria de
@@ -29,7 +33,7 @@ $0.25\sqrt{10}\approx79\,\%$ (en rentabilidad logarítmica). El riesgo no crece 
 horizonte, sino con su raíz.
 \end{ejemplo}
 
-\figura[0.78]{c34-difusion}{Desviación típica de 5000 paseos aleatorios gaussianos en función del
+\figura[0.66]{c34-difusion}{Desviación típica de 5000 paseos aleatorios gaussianos en función del
 número de pasos (puntos) y la ley de difusión $\sigma\sqrt t$ (línea), en escala logarítmica en
 ambos ejes, donde una raíz cuadrada es una recta de pendiente $1/2$.}
 
@@ -63,6 +67,7 @@ Si los precios difunden como un paseo aleatorio, la varianza de las rentabilidad
 ser $q$ veces la de un día. El \textbf{cociente de varianzas} lo comprueba
 \cite{lomackinlay1988}:
 \[ VR(q) = \frac{\Var(r_t + \dots + r_{t-q+1})}{q\,\Var(r_t)}. \]
+\lee{«La varianza a $q$ días dividida por $q$ veces la de un día: vale $1$ si el precio pasea al azar»}
 Vale $1$ para un paseo aleatorio, más de $1$ si hay \emph{inercia} (las rentabilidades se
 autocorrelacionan positivamente) y menos de $1$ si hay \emph{reversión a la media}.
 

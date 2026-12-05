@@ -1,14 +1,16 @@
-\chapter{El paseo aleatorio y el movimiento browniano}
+\chapter{El paseo aleatorio: de la moneda al movimiento browniano}
 \label{cap:paseo}
+\entradilla{Sumar lanzamientos de moneda produce algo que, de lejos, se parece mucho a un gráfico de bolsa.}
 \idcap{c33}
 
-En 1827 el botánico Robert Brown observó al microscopio que los granos de polen suspendidos en
-agua se movían sin cesar, de forma errática. En 1900 Louis Bachelier modeló los precios de la
-Bolsa de París con las mismas matemáticas que, cinco años después, Einstein usaría para explicar
-aquel movimiento \cite{bachelier1900,einstein1905}. Esta parte del libro explora esa analogía entre
-partículas y precios: lo mucho que explica y dónde se rompe.
+En 1827, el botánico Robert Brown vio al microscopio que los granos de polen en agua se movían sin
+parar, a saltos. En 1900, Louis Bachelier describió los precios de la Bolsa de París con las mismas
+matemáticas que, cinco años después, usaría Einstein para explicar aquel movimiento
+\cite{bachelier1900,einstein1905}. Esta parte del libro explora esa analogía entre partículas y
+precios: lo mucho que explica y dónde se rompe.
 
-\section{El paseo aleatorio}
+
+\section{El paseo aleatorio: sumar pasos al azar}
 
 \begin{definicion}[paseo aleatorio simple]
 Un \textbf{paseo aleatorio} empieza en $X_0=0$ y en cada paso se mueve $+1$ o $-1$ con
@@ -19,11 +21,12 @@ $X_n = \varepsilon_1+\varepsilon_2+\dots+\varepsilon_n$, con $\varepsilon_i=\pm1
 Cada paso tiene media $0$ y varianza $1$. Por la linealidad de la esperanza y la fórmula de la
 varianza de una suma de variables independientes (capítulo~\ref{cap:varianza}),
 \[ \E[X_n] = 0, \qquad \Var(X_n) = n, \qquad \sigma_{X_n} = \sqrt n. \]
+\lee{«El paseo no va a ninguna parte en promedio, pero se aleja como la raíz del número de pasos»}
 El paseo no tiene tendencia, pero se aleja de su origen, típicamente a una distancia $\sqrt n$.
 La figura~\ref{fig:c33-paseos} muestra varios paseos: cada uno parece tener tendencias, ciclos y
 niveles de soporte, aunque por construcción no tiene ninguno.
 
-\figura[0.78]{c33-paseos}{Cinco paseos aleatorios de 1000 pasos y la banda $\pm2\sqrt n$. Cada
+\figura[0.66]{c33-paseos}{Cinco paseos aleatorios de 1000 pasos y la banda $\pm2\sqrt n$. Cada
 trayectoria «parece» tener tendencias y patrones; ninguna los tiene.}
 
 \begin{python}
