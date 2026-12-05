@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Todo lo que necesitas para entender los mercados</title>
+<meta name="description" content="Los cuatro pilares de las finanzas
+cuantitativas, finanzas, matemáticas, programación y física, explicados desde
+cero. Libro en PDF y código en Google Colab.">
+<style>
+:root { --tinta:#1B2A41; --gris:#5F6B7A; --fondo:#F4F6F8; --borde:#e3e7ec; }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,
+  sans-serif; color:var(--tinta); background:#fff; }
+a { color:inherit; }
+.hero { background:var(--tinta); color:#fff; padding:56px 20px 40px; }
+.hero .w { max-width:920px; margin:0 auto; }
+main { max-width:960px; margin:0 auto; }
+.franja { display:flex; height:6px; }
+.franja span { flex:1; }
+.kicker { font-size:13px; letter-spacing:.14em; text-transform:uppercase;
+  opacity:.75; margin:0 0 12px; }
+h1 { font-size:clamp(32px,6vw,52px); line-height:1.05; margin:0 0 16px;
+  letter-spacing:-.02em; }
+.sub { font-size:19px; max-width:640px; opacity:.9; margin:0 0 28px; }
+.stats { display:flex; flex-wrap:wrap; gap:28px; margin:0 0 32px; }
+.stats b { display:block; font-size:34px; line-height:1; }
+.stats span { font-size:13px; opacity:.75; }
+.botones { display:flex; flex-wrap:wrap; gap:12px; }
+.btn { display:inline-block; padding:12px 20px; border-radius:6px;
+  text-decoration:none; font-weight:600; border:1px solid rgba(255,255,255,.4); }
+.btn.prim { background:#fff; color:var(--tinta); border-color:#fff; }
+.btn:hover { opacity:.88; }
+main { padding:40px 20px 64px; }
+h2 { font-size:24px; margin:40px 0 16px; }
+.rasgos { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:16px; }
+.rasgo { background:var(--fondo); border-radius:8px; padding:16px 18px; }
+.rasgo h4 { margin:0 0 6px; font-size:16px; }
+.rasgo p { margin:0; font-size:14.5px; color:var(--gris); }
+.parte { border:1px solid var(--borde); border-left:4px solid var(--c);
+  border-radius:8px; margin:0 0 20px; overflow:hidden; }
+.parte header { display:flex; gap:16px; padding:18px 20px 8px; }
+.parte .num { font-size:34px; font-weight:800; color:var(--c); min-width:52px;
+  line-height:1; }
+.pilar { margin:0; font-size:12.5px; font-weight:700; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--c); }
+.parte h3 { margin:2px 0 4px; font-size:20px; }
+.desc { margin:0; color:var(--gris); font-size:14.5px; }
+.parte ol { list-style:none; margin:8px 0 0; padding:0 20px; }
+.parte li { display:flex; align-items:baseline; gap:12px; padding:7px 0;
+  border-top:1px solid var(--borde); font-size:15px; }
+.parte li .n { color:var(--gris); font-variant-numeric:tabular-nums;
+  min-width:22px; text-align:right; font-size:13px; }
+.parte li .t { flex:1; }
+.parte li a { font-size:13px; font-weight:600; color:var(--c);
+  text-decoration:none; white-space:nowrap; }
+.parte li a:hover { text-decoration:underline; }
+.ej { margin:0; padding:8px 20px 14px 54px; font-size:13.5px; color:var(--gris);
+  border-top:1px solid var(--borde); }
+footer { border-top:1px solid var(--borde); color:var(--gris); font-size:13.5px;
+  padding:24px 20px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="franja"><span style="background:#1F6FB2"></span>
+<span style="background:#2E8B57"></span><span style="background:#8E44AD"></span>
+<span style="background:#D35400"></span><span style="background:#B03A2E"></span></div>
+<div class="hero"><div class="w">
+  <p class="kicker">Finanzas · Matemáticas · Programación · Física</p>
+  <h1>Todo lo que necesitas para entender los mercados</h1>
+  <p class="sub">Los cuatro pilares de las finanzas cuantitativas, explicados
+  desde cero. Con definiciones precisas, ejemplos que puedes comprobar y código
+  en Python listo para ejecutar.</p>
+  <div class="stats">
+    <div><b>184</b><span>páginas</span></div>
+    <div><b>49</b><span>capítulos</span></div>
+    <div><b>40</b><span>gráficas</span></div>
+    <div><b>0</b><span>requisitos previos</span></div>
+  </div>
+  <div class="botones">
+    <a class="btn prim" href="libro.pdf">Descargar el libro (PDF)</a>
+    <a class="btn" href="https://github.com/ontoterrorist/Math-Slop-finanza">Código fuente en GitHub</a>
+    <a class="btn" href="https://github.com/ontoterrorist/Math-Slop-finanza/blob/gh-pages/verificacion-fuentes.md">Verificación de las fuentes</a>
+  </div>
+</div></div>
+<main>
+  <div class="rasgos">
+    <div class="rasgo"><h4>Definiciones precisas</h4><p>Cada idea se explica
+    desde cero, con rigor y sin saltarse pasos.</p></div>
+    <div class="rasgo"><h4>Ejemplos que puedes comprobar</h4><p>Ejemplos
+    numéricos para ver cada concepto funcionando con números de verdad.</p></div>
+    <div class="rasgo"><h4>Código listo para ejecutar</h4><p>Cada capítulo
+    tiene su cuaderno de Google Colab: se abre en el navegador sin instalar
+    nada.</p></div>
+    <div class="rasgo"><h4>Ejercicios con solución</h4><p>En cada parte, para
+    comprobar que lo has entendido antes de seguir.</p></div>
+  </div>
+  <h2>Contenido</h2>
+  
+<section class="parte" style="--c:#1F6FB2">
+  <header>
+    <div class="num">I</div>
+    <div><p class="pilar">Parte I · Finanzas</p>
+      <h3>Qué es un precio y de dónde sale</h3><p class="desc">Bonos, acciones, libros de órdenes, costes reales, datos que mienten y derivados.</p></div>
+  </header>
+  <ol><li><span class="n">1</span><span class="t">Qué es un mercado y qué es un precio</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c01.ipynb" title="Abrir el código del capítulo 1 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">2</span><span class="t">El valor del dinero en el tiempo</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c02.ipynb" title="Abrir el código del capítulo 2 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">3</span><span class="t">Bonos: precio, rendimiento y duración</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c03.ipynb" title="Abrir el código del capítulo 3 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">4</span><span class="t">Acciones: propiedad, dividendos y valoración</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c04.ipynb" title="Abrir el código del capítulo 4 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">5</span><span class="t">Rentabilidades: simples, logarítmicas y cómo agregarlas</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c05.ipynb" title="Abrir el código del capítulo 5 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">6</span><span class="t">El libro de órdenes: bid, ask y spread</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c06.ipynb" title="Abrir el código del capítulo 6 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">7</span><span class="t">Cómo se forma el precio: subastas, creadores de mercado e impacto</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c07.ipynb" title="Abrir el código del capítulo 7 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">8</span><span class="t">Costes reales: comisiones, horquilla, deslizamiento e impuestos</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c08.ipynb" title="Abrir el código del capítulo 8 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">9</span><span class="t">Datos que mienten</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c09.ipynb" title="Abrir el código del capítulo 9 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">10</span><span class="t">Derivados I: contratos a plazo y futuros</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c10.ipynb" title="Abrir el código del capítulo 10 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">11</span><span class="t">Derivados II: opciones y paridad put-call</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c11.ipynb" title="Abrir el código del capítulo 11 en Google Colab">Colab&nbsp;↗</a></li></ol>
+  <p class="ej">+ Ejercicios con solución de la parte I</p>
+</section>
+
+<section class="parte" style="--c:#2E8B57">
+  <header>
+    <div class="num">II</div>
+    <div><p class="pilar">Parte II · Matemáticas</p>
+      <h3>Solo las que se usan de verdad</h3><p class="desc">La notación, la probabilidad, la estadística, el álgebra lineal y el cálculo que se usan de verdad, y ninguno más.</p></div>
+  </header>
+  <ol><li><span class="n">12</span><span class="t">Notación: sumatorios, productos, índices y funciones</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c12.ipynb" title="Abrir el código del capítulo 12 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">13</span><span class="t">Probabilidad: sucesos, variables aleatorias y esperanza</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c13.ipynb" title="Abrir el código del capítulo 13 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">14</span><span class="t">Varianza, covarianza y correlación</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c14.ipynb" title="Abrir el código del capítulo 14 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">15</span><span class="t">Distribuciones: normal, lognormal y colas gruesas</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c15.ipynb" title="Abrir el código del capítulo 15 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">16</span><span class="t">La ley de los grandes números y el teorema central del límite</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c16.ipynb" title="Abrir el código del capítulo 16 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">17</span><span class="t">Estimación: error estándar e intervalos de confianza</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c17.ipynb" title="Abrir el código del capítulo 17 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">18</span><span class="t">Contrastes de hipótesis y comparaciones múltiples</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c18.ipynb" title="Abrir el código del capítulo 18 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">19</span><span class="t">Regresión lineal y mínimos cuadrados</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c19.ipynb" title="Abrir el código del capítulo 19 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">20</span><span class="t">Álgebra lineal: vectores, matrices y carteras</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c20.ipynb" title="Abrir el código del capítulo 20 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">21</span><span class="t">Valores propios y componentes principales</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c21.ipynb" title="Abrir el código del capítulo 21 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">22</span><span class="t">Cálculo: derivadas, exponenciales y series de Taylor</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c22.ipynb" title="Abrir el código del capítulo 22 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">23</span><span class="t">Optimización: la cartera de mínima varianza</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c23.ipynb" title="Abrir el código del capítulo 23 en Google Colab">Colab&nbsp;↗</a></li></ol>
+  <p class="ej">+ Ejercicios con solución de la parte II</p>
+</section>
+
+<section class="parte" style="--c:#8E44AD">
+  <header>
+    <div class="num">III</div>
+    <div><p class="pilar">Parte III · Programación</p>
+      <h3>Python sin errores silenciosos</h3><p class="desc">NumPy, pandas y matplotlib, con los errores que no dan ningún mensaje de error y aun así invalidan un análisis.</p></div>
+  </header>
+  <ol><li><span class="n">24</span><span class="t">Python mínimo: tipos, funciones y números decimales</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c24.ipynb" title="Abrir el código del capítulo 24 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">25</span><span class="t">NumPy: arrays, vectorización y broadcasting</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c25.ipynb" title="Abrir el código del capítulo 25 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">26</span><span class="t">Errores silenciosos en NumPy</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c26.ipynb" title="Abrir el código del capítulo 26 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">27</span><span class="t">pandas: Series, DataFrames e índices de fechas</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c27.ipynb" title="Abrir el código del capítulo 27 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">28</span><span class="t">Alineación de índices y otros errores silenciosos en pandas</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c28.ipynb" title="Abrir el código del capítulo 28 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">29</span><span class="t">Series temporales en pandas y el sesgo de anticipación</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c29.ipynb" title="Abrir el código del capítulo 29 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">30</span><span class="t">matplotlib: gráficas que no mienten</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c30.ipynb" title="Abrir el código del capítulo 30 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">31</span><span class="t">Aleatoriedad reproducible: semillas y generadores</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c31.ipynb" title="Abrir el código del capítulo 31 en Google Colab">Colab&nbsp;↗</a></li></ol>
+  <p class="ej">+ Ejercicios con solución de la parte III</p>
+</section>
+
+<section class="parte" style="--c:#D35400">
+  <header>
+    <div class="num">IV</div>
+    <div><p class="pilar">Parte IV · Física</p>
+      <h3>Y dónde se rompe la analogía</h3><p class="desc">Difusión, la ecuación del calor dentro de Black-Scholes, Kelly, Monte Carlo y matrices aleatorias.</p></div>
+  </header>
+  <ol><li><span class="n">32</span><span class="t">Estructurar un análisis: funciones, comprobaciones y pruebas</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c32.ipynb" title="Abrir el código del capítulo 32 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">33</span><span class="t">El paseo aleatorio y el movimiento browniano</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c33.ipynb" title="Abrir el código del capítulo 33 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">34</span><span class="t">Difusión: la raíz del tiempo</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c34.ipynb" title="Abrir el código del capítulo 34 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">35</span><span class="t">Movimiento browniano geométrico y el lema de Itô</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c35.ipynb" title="Abrir el código del capítulo 35 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">36</span><span class="t">La ecuación del calor</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c36.ipynb" title="Abrir el código del capítulo 36 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">37</span><span class="t">Black-Scholes: de la cobertura a la ecuación del calor</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c37.ipynb" title="Abrir el código del capítulo 37 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">38</span><span class="t">Monte Carlo: integrar tirando dados</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c38.ipynb" title="Abrir el código del capítulo 38 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">39</span><span class="t">Información y el criterio de Kelly</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c39.ipynb" title="Abrir el código del capítulo 39 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">40</span><span class="t">Matrices aleatorias: separar señal y ruido</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c40.ipynb" title="Abrir el código del capítulo 40 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">41</span><span class="t">Dónde se rompe la analogía</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c41.ipynb" title="Abrir el código del capítulo 41 en Google Colab">Colab&nbsp;↗</a></li></ol>
+  <p class="ej">+ Ejercicios con solución de la parte IV</p>
+</section>
+
+<section class="parte" style="--c:#B03A2E">
+  <header>
+    <div class="num">V</div>
+    <div><p class="pilar">Parte V · La práctica</p>
+      <h3>Los cuatro pilares, trabajando juntos</h3><p class="desc">Medir el riesgo de verdad, hacer un backtest sin engañarte y decidir cuánto arriesgar.</p></div>
+  </header>
+  <ol><li><span class="n">42</span><span class="t">Volatilidad: estimarla y predecirla</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c42.ipynb" title="Abrir el código del capítulo 42 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">43</span><span class="t">Medir el riesgo: VaR y Expected Shortfall</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c43.ipynb" title="Abrir el código del capítulo 43 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">44</span><span class="t">La ratio de Sharpe, su incertidumbre y las caídas</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c44.ipynb" title="Abrir el código del capítulo 44 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">45</span><span class="t">Carteras: la diversificación en la práctica</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c45.ipynb" title="Abrir el código del capítulo 45 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">46</span><span class="t">Backtesting I: anatomía de un backtest honesto</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c46.ipynb" title="Abrir el código del capítulo 46 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">47</span><span class="t">Backtesting II: sobreajuste y el Sharpe deflactado</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c47.ipynb" title="Abrir el código del capítulo 47 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">48</span><span class="t">Decidir cuánto arriesgar</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c48.ipynb" title="Abrir el código del capítulo 48 en Google Colab">Colab&nbsp;↗</a></li>
+<li><span class="n">49</span><span class="t">Juntándolo todo: un caso de principio a fin</span><a href="https://colab.research.google.com/github/ontoterrorist/Math-Slop-finanza/blob/gh-pages/notebooks/c49.ipynb" title="Abrir el código del capítulo 49 en Google Colab">Colab&nbsp;↗</a></li></ol>
+  <p class="ej">+ Ejercicios con solución de la parte V</p>
+</section>
+  <h2>Fuentes</h2>
+  <p>Las 52 referencias de la bibliografía se han comprobado una a una contra
+  su registro oficial: los DOI en Crossref y los ISBN en Open Library. El
+  informe completo, con lo que devolvió cada registro, está en
+  <a href="https://github.com/ontoterrorist/Math-Slop-finanza/blob/gh-pages/verificacion-fuentes.md">verificacion-fuentes.md</a>.</p>
+</main>
+<footer>Material educativo. Nada de lo que contiene es una recomendación de
+inversión. Los datos de los ejemplos son simulados para que cualquiera pueda
+reproducirlos.</footer>
+</body>
+</html>
